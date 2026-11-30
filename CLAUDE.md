@@ -3,7 +3,7 @@
 App móvil para practicar Lengua de Señas Chilena (LSCh) con IA, más su portal web y Supabase.
 
 - Antes de tocar código lee la skill `senaplay-frontend`; para cualquier cambio visual, de UX o de movimiento, `senaplay-ui`. Ellas definen la arquitectura, los tokens y la verificación obligatoria.
-- Para cualquier pieza gráfica o copy de redes sociales (post, carrusel, story, portada), `senaplay-instagram-diseno`: paleta, logo, formatos, voz de marca y checklist con verificador. Los logos oficiales van en `docs/marca/logos/`.
+- Para cualquier pieza gráfica o copy de redes sociales (post, carrusel, story, portada), `senaplay-instagram-diseno`: paleta, logo, formatos, voz de marca y checklist con verificador. Para proponer bocetos de esas piezas en Claude Design (3 direcciones lado a lado), `senaplay-bocetos-design`. Los logos oficiales van en `docs/marca/logos/`; `scripts/instalarSkillsMarca.sh` instala ambas skills en `~/.claude/skills` o las empaqueta para claude.ai.
 - La documentación completa está en `docs/` (arquitectura, design system, config remota y guía de desarrollo).
 
 ## Skills externas

@@ -80,7 +80,7 @@ Poppins siempre (la fuente de la app). Títulos en **Black 900 o ExtraBold 800**
 
 - Si el fondo cambia entre láminas, cambia la versión y, si hace falta, la esquina. Nunca se omite.
 - Nunca sobre texto ni rostros (marca rostros con `data-zona="rostro"`). Sobre degradado morado las manos moradas pierden fuerza: si la composición lo permite, deja la esquina del logo sobre una zona `#140A1A`.
-- Un solo logo por pieza.
+- Un solo logotipo por pieza. El **ícono oficial** (`senaplay_icono_*.svg`, las manos sobre su tile) puede ir además como protagonista gráfico. Úsalo tal cual, sin recortar las manos fuera del tile, sin tapar texto y en la versión que contraste: `senaplay_icono_claro.svg` (tile morado) sobre amarillo o blanco, `senaplay_icono_oscuro.svg` (tile amarillo) sobre oscuro o morado. Nunca dibujes manos propias.
 
 ## 6. Contenido en LSCh
 

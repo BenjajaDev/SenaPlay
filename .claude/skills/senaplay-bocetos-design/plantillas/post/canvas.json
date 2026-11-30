@@ -1,0 +1,17 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "<AHORA_ISO_8601>" },
+  "title": "Bocetos · <TEMA>",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1080, "h": 1350, "title": "A · Tipográfico — <TEMA>" },
+    "boceto-b.dc.html": { "x": 1160, "y": 0, "w": 1080, "h": 1350, "title": "B · Manos — <TEMA>" },
+    "boceto-c.dc.html": { "x": 2320, "y": 0, "w": 1080, "h": 1350, "title": "C · Minimalista — <TEMA>" }
+  },
+  "order": ["Main.dc.html", "boceto-b.dc.html", "boceto-c.dc.html"],
+  "notes": {
+    "titulo": { "x": 0, "y": -300, "text": "Bocetos · <TEMA>", "kind": "title1", "maxW": 3400 }
+  },
+  "designSystems": []
+}

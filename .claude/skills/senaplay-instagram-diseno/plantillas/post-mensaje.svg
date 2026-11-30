@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" data-formato="post" data-muestra-sena="no">
+  <title>Practica LSCh un ratito cada día</title>
+  <style>
+    .antetitulo { font-family: Poppins; font-weight: 700; font-size: 40px; letter-spacing: 0.08em; fill: #FFCF55; }
+    .titulo { font-family: Poppins; font-weight: 900; font-size: 96px; letter-spacing: -0.01em; fill: #FFFFFF; }
+    .cuerpo { font-family: Poppins; font-weight: 500; font-size: 44px; fill: #D2C9E4; }
+    .boton { font-family: Poppins; font-weight: 700; font-size: 44px; fill: #140A1A; }
+  </style>
+  <defs>
+    <linearGradient id="morado" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8F1EAE" />
+      <stop offset="1" stop-color="#D032FC" />
+    </linearGradient>
+    <linearGradient id="amarillo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFBC10" />
+      <stop offset="1" stop-color="#FFCF55" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1080" height="1350" fill="#140A1A" />
+  <circle cx="1010" cy="1330" r="230" fill="url(#morado)" />
+  <rect x="98.55" y="500" width="72" height="10" rx="5" fill="url(#amarillo)" />
+
+  <text class="antetitulo" x="98.55" y="590">PRÁCTICA DIARIA</text>
+  <text class="titulo" x="98.55" y="720">
+    <tspan x="98.55">Practica LSCh</tspan>
+    <tspan x="98.55" dy="106">un ratito</tspan>
+    <tspan x="98.55" dy="106">cada día</tspan>
+  </text>
+  <text class="cuerpo" x="98.55" y="1020">
+    <tspan x="98.55">Niveles cortos, juegos y cámara</tspan>
+    <tspan x="98.55" dy="58">con IA, a tu ritmo.</tspan>
+  </text>
+
+  <rect x="98.55" y="1170" width="300" height="88" rx="44" fill="url(#amarillo)" />
+  <text class="boton" x="248.55" y="1229" text-anchor="middle">Síguenos</text>
+
+  <image id="logo" href="senaplay_logotipo_oscuro.svg" x="830.25" y="64.8" width="151.2" height="128.8" />
+</svg>

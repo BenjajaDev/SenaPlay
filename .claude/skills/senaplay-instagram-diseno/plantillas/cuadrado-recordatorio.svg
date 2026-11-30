@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" data-formato="cuadrado" data-muestra-sena="no">
+  <title>Tu racha te espera</title>
+  <style>
+    .titulo { font-family: Poppins; font-weight: 900; font-size: 96px; letter-spacing: -0.01em; fill: #140A1A; }
+    .cuerpo { font-family: Poppins; font-weight: 500; font-size: 44px; fill: #140A1A; }
+  </style>
+  <defs>
+    <linearGradient id="amarillo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFBC10" />
+      <stop offset="1" stop-color="#FFCF55" />
+    </linearGradient>
+    <linearGradient id="morado" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8F1EAE" />
+      <stop offset="1" stop-color="#D032FC" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1080" height="1080" fill="url(#amarillo)" />
+  <circle cx="110" cy="110" r="210" fill="url(#morado)" />
+
+  <text class="titulo" x="199.8" y="500">
+    <tspan x="199.8">Tu racha</tspan>
+    <tspan x="199.8" dy="106">te espera</tspan>
+  </text>
+  <text class="cuerpo" x="199.8" y="720">
+    <tspan x="199.8">Unos minutos de LSCh</tspan>
+    <tspan x="199.8" dy="58">al día la mantienen viva.</tspan>
+  </text>
+
+  <image id="logo" href="senaplay_logotipo_claro.svg" x="729" y="886.4" width="151.2" height="128.8" />
+</svg>

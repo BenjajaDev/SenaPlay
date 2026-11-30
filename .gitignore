@@ -80,3 +80,6 @@ ai_module/.venv/
 .expo-export-check/
 # ai_module: respaldos automáticos del modelo dinámico exportado
 ai_module/models_saved/historial/
+
+# Exportaciones de piezas de redes (se entregan, no se versionan)
+docs/marca/instagram/**/salida/

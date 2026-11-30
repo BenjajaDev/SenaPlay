@@ -1,0 +1,112 @@
+---
+name: senaplay-instagram-diseno
+description: Reglas de diseño para TODA pieza gráfica de redes sociales de SeñaPlay (Instagram y similares) — publicación, post, carrusel, story, historia, reel, portada de reel, destacada, banner, anuncio, flyer digital o cualquier imagen para redes. Úsala SIEMPRE que se pida diseñar, redactar, revisar o exportar una pieza para redes de SeñaPlay, aunque no se diga «Instagram» ni «diseño» (ej. «haz un post sobre la racha», «arma un carrusel de los juegos», «una story para anunciar el taller», «la portada del reel», «un copy para la publicación de mañana»). Define paleta, tipografía, logo en esquina, formatos y zonas seguras, accesibilidad, voz de marca (práctica, nunca «aprender»), reglas de contenido LSCh, entrega (SVG + PNG + alt + copy) y la checklist obligatoria antes de entregar.
+---
+
+# Piezas de redes de SeñaPlay
+
+SeñaPlay es un espacio de **práctica** de la Lengua de Señas Chilena (LSCh): niveles cortos, juegos y cámara con IA para ejercitarla todos los días y fomentar su uso, a tu ritmo. Se construye junto a la comunidad sorda de Talca.
+
+Esta skill manda en las piezas de redes. Su paleta es un subconjunto de la identidad de la app (`src/shared/theme/tokens/`, `docs/07-design-system.md`); `senaplay-ui` sigue mandando dentro de la app y del portal. Las skills externas de diseño (`frontend-design`, `ui-ux-pro-max`…) sirven para composición y jerarquía, nunca para cambiar colores, fuentes ni estas reglas.
+
+Referencias: `references/marca-y-voz.md` (tono, vocabulario, qué se puede afirmar, copy y alt) · `references/formatos-y-zonas.md` (medidas exactas, coordenadas del logo, escala tipográfica) · `plantillas/` (un SVG + ficha por formato).
+
+## 1. Antes de diseñar
+
+Define, sin preguntar lo que ya esté claro: **formato** (por defecto post 4:5), **el único mensaje** de la pieza (una frase), si **muestra una seña**, y en un carrusel cuántas láminas (5–7, una idea por lámina). Si el pedido trae dos mensajes, propón dos piezas o un carrusel.
+
+## 2. Voz
+
+- Nunca «aprender» ni sus formas (aprende, aprendizaje…). Di practicar, ejercitar, jugar, usar.
+- Cercano, inclusivo y lúdico. Personas sordas como protagonistas: «junto a la comunidad sorda de Talca», nunca «ayudar a los sordos». «Lengua de señas», no «lenguaje».
+- Solo funciones que la app ya tiene; la tabla de qué se puede afirmar está en `references/marca-y-voz.md`. Ante la duda, pregunta antes de prometer.
+
+## 3. Paleta (única)
+
+| Rol | Color |
+|---|---|
+| Degradado morado | `#8F1EAE → #D032FC` |
+| Degradado amarillo | `#FFBC10 → #FFCF55` |
+| Fondo oscuro | `#140A1A` |
+| Blanco | `#FFFFFF` |
+| Neutros **solo para texto** | `#F4F0FF`, `#D2C9E4` (sobre oscuro) · `#2B1733` (sobre claro) |
+
+- Degradados en diagonal (arriba-izquierda → abajo-derecha), siempre entre los dos extremos de un mismo par. No mezcles morado con amarillo en un degradado ni uses tonos intermedios sueltos.
+- Sin sombras de color, sin otros tonos, sin transparencias que fabriquen colores nuevos.
+- El magenta de redes es `#D032FC` (el del logo); en la app el token equivalente es `primaryAlt #D333FF`. No los mezcles.
+
+**Texto sobre cada fondo** (contraste WCAG medido; «grande» = ≥ 52 px en negrita o ≥ 67 px en regular):
+
+| Fondo | Cualquier tamaño | Solo texto grande | Nunca |
+|---|---|---|---|
+| `#140A1A` | `#FFFFFF`, `#FFCF55`, `#FFBC10`, `#F4F0FF`, `#D2C9E4`, `#D032FC` | — | `#8F1EAE` (2,7:1) |
+| `#FFFFFF` | `#140A1A`, `#2B1733`, `#8F1EAE` | `#D032FC` | amarillos |
+| Degradado morado | — (texto chico: sobre un panel `#140A1A`) | `#FFFFFF`, `#F4F0FF` | `#140A1A`, amarillos |
+| Degradado amarillo | `#140A1A`, `#2B1733` | `#8F1EAE` | blanco |
+
+## 4. Tipografía
+
+Poppins siempre (la fuente de la app). Títulos en **Black 900 o ExtraBold 800**, cuerpo en Medium 500, antetítulos en Bold 700 en mayúsculas. Mínimo **40 px** en lienzo de 1080 de ancho, máximo **~20 palabras** en la imagen, un solo mensaje. Escala completa en `references/formatos-y-zonas.md`.
+
+## 5. Logo
+
+- Archivos oficiales en `docs/marca/logos/` (SVG: ícono y logotipo, claro y oscuro). **Nunca** lo redibujes, recolorees, recortes, rotes, deformes ni le agregues sombra, contorno o fondo.
+- En la esquina va el **logotipo** (manos + «SeñaPlay»), siempre, en **una** esquina de la zona útil (margen 6 % del ancho medido desde la zona segura), con ancho entre **12 % y 16 %** del lienzo (por defecto 14 % = 151,2 px) y su proporción original.
+- **Versión según el fondo de esa esquina:**
+
+| Fondo bajo el logo | Archivo |
+|---|---|
+| Oscuro `#140A1A` o morado | `senaplay_logotipo_oscuro.svg` (texto amarillo) |
+| Blanco o amarillo | `senaplay_logotipo_claro.svg` (texto morado) |
+
+- Si el fondo cambia entre láminas, cambia la versión y, si hace falta, la esquina. Nunca se omite.
+- Nunca sobre texto ni rostros (marca rostros con `data-zona="rostro"`). Sobre degradado morado las manos moradas pierden fuerza: si la composición lo permite, deja la esquina del logo sobre una zona `#140A1A`.
+- Un solo logo por pieza.
+
+## 6. Contenido en LSCh
+
+- **No inventes señas.** No dibujes manos en posiciones que se lean como una seña, no describas cómo se hace una seña y no uses la fuente `LenguaDeSenasChilenaHef` ni fotos de manos salvo material validado.
+- Fuente preferida: los clips del Club de Sordos de Talca (`docs/11-contenido-club-talca.md`), con crédito.
+- Si la pieza muestra una seña o una letra del alfabeto manual: `data-muestra-sena="si"` y en `## Notas` de la ficha: **«La seña debe validarla la comunidad sorda de Talca antes de publicar.»** El verificador lo exige.
+- Personas en foto o video: con consentimiento escrito, rostro y manos visibles, sin elementos encima. En reels, todo con subtítulos: nada se comunica solo con audio.
+
+## 7. Flujo de trabajo
+
+1. Copia la plantilla del formato desde `plantillas/` a `docs/marca/instagram/AAAA-MM-DD-tema/` (carrusel: `01-portada.svg`, `02-….svg`…).
+2. Edita el SVG respetando las convenciones (abajo). Diseña con las medidas de `references/formatos-y-zonas.md`.
+3. Escribe la ficha `.md` con el mismo nombre: `## Texto alternativo`, `## Copy`, `## Notas`. En un carrusel, cada lámina lleva su alt y solo la `01-` lleva el copy.
+4. Verifica y exporta (requiere `pnpm install` para tener Poppins, y Playwright):
+
+```bash
+node .claude/skills/senaplay-instagram-diseno/scripts/pieza.mjs exportar docs/marca/instagram/AAAA-MM-DD-tema/*.svg
+```
+
+5. Mira cada PNG (Read) y pasa la checklist manual (§8).
+6. Entrega: SVG autocontenido y PNG de `salida/` (con SendUserFile en la nube), y en la respuesta el alt y el copy listos para pegar. `salida/` no se commitea.
+
+**Convenciones del SVG** (las plantillas ya las cumplen):
+
+- Raíz: `width`, `height` y `viewBox="0 0 W H"` exactos, `data-formato="post|cuadrado|story"`, `data-muestra-sena="si|no"`.
+- Logo: `<image id="logo" href="senaplay_logotipo_<versión>.svg" x y width height>`; el verificador lo busca en `docs/marca/logos/`.
+- Texto como `<text>` real (no trazado), `font-family: Poppins`, con `fill` explícito; colores solo de la paleta.
+- Degradados con `<linearGradient>` y `stop-color` de la paleta.
+- Rostros en fotos: un `<rect data-zona="rostro" fill="none">` encima del rostro.
+
+## 8. Checklist antes de entregar
+
+El verificador revisa lo automático y sale con error si algo falla; no entregues con un ✕.
+
+| Punto | Automático (`pieza.mjs`) | Revisa tú en el PNG |
+|---|---|---|
+| Formato | lienzo y `viewBox` exactos para post, cuadrado o story | que sea el formato pedido |
+| Logo en esquina | uno solo, logotipo SVG, en una esquina de la zona útil, 12–16 % del ancho, proporción original, sin tapar texto ni rostros | que se lea completo y respire |
+| Versión correcta | oscuro sobre oscuro o morado, claro sobre blanco o amarillo | — |
+| Paleta | todos los rellenos, trazos y degradados; neutros solo en texto | que no haya fotos o imágenes con colores que rompan la paleta |
+| Zona segura | todo texto dentro de la zona útil | lo decorativo no compite con el mensaje |
+| Contraste | peor píxel de fondo bajo cada texto: 4,5:1, o 3:1 si es grande | nada se comunica solo con color |
+| Tamaño de texto | ≥ 40 px, Poppins cargada | jerarquía clara: un protagonista |
+| Palabras | ≤ 20 en la imagen | un solo mensaje |
+| Vocabulario | sin «aprender» ni términos ofensivos; avisos de promesas | que no prometa funciones que la app no tiene |
+| Ficha | alt, copy ≤ 150 palabras con invitación a seguir, nota de validación si hay seña | alt fiel al texto de la imagen; ninguna seña inventada |
+
+Si un punto no puede cumplirse (por ejemplo, faltan los SVG del logo), detente y dilo: no lo reemplaces por una aproximación.

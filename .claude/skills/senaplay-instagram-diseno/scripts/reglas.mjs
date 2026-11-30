@@ -26,7 +26,9 @@ export const NEUTROS_TEXTO = Object.freeze({
   tintaOscura: '#2B1733',
 });
 
+/** @type {ReadonlySet<string>} */
 const COLORES_PERMITIDOS = new Set([...Object.values(PALETA), ...Object.values(NEUTROS_TEXTO)]);
+/** @type {ReadonlySet<string>} */
 const COLORES_SOLO_TEXTO = new Set(Object.values(NEUTROS_TEXTO));
 
 // Fondos sobre los que va el logo con texto amarillo; en el resto, el morado.

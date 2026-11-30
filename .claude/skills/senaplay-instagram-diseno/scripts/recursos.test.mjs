@@ -1,0 +1,76 @@
+// @ts-check
+// node --test .claude/skills/senaplay-instagram-diseno/scripts/*.test.mjs
+import assert from 'node:assert/strict';
+import { join, resolve } from 'node:path';
+import { describe, it } from 'node:test';
+import {
+  CARPETA_SKILL,
+  buscarArchivo,
+  carpetasDeLogos,
+  estadoDeLogos,
+  mensajePedirArchivos,
+  resolverImagen,
+  rutaPoppins,
+} from './recursos.mjs';
+
+const existeEn = (/** @type {string[]} */ rutas) => (/** @type {string} */ ruta) => rutas.includes(ruta);
+
+describe('carpetas de logos', () => {
+  it('prioriza --logos, luego $SENAPLAY_LOGOS, el proyecto y la skill', () => {
+    const carpetas = carpetasDeLogos({ opcion: '/a', entorno: '/b', cwd: '/proyecto', carpetaSkill: '/skill' });
+    assert.deepEqual(carpetas, ['/a', '/b', '/proyecto/docs/marca/logos', '/skill/logos']);
+  });
+
+  it('omite las opciones vacías', () => {
+    assert.deepEqual(carpetasDeLogos({ entorno: '', cwd: '/p', carpetaSkill: '/s' }), ['/p/docs/marca/logos', '/s/logos']);
+  });
+});
+
+describe('búsqueda', () => {
+  const carpetas = ['/a', '/b'];
+
+  it('devuelve la primera coincidencia', () => {
+    assert.equal(buscarArchivo('x.svg', carpetas, existeEn(['/b/x.svg', '/a/x.svg'])), '/a/x.svg');
+    assert.equal(buscarArchivo('x.svg', carpetas, existeEn([])), null);
+  });
+
+  it('resuelve imágenes relativas a la pieza antes que por nombre', () => {
+    const relativa = resolve('/piezas', 'fotos/club.jpg');
+    assert.equal(resolverImagen('fotos/club.jpg', '/piezas', carpetas, existeEn([relativa])), relativa);
+    assert.equal(resolverImagen('../x/logo.svg', '/piezas', carpetas, existeEn(['/b/logo.svg'])), '/b/logo.svg');
+    assert.equal(resolverImagen('falta.png', '/piezas', carpetas, existeEn([])), null);
+  });
+
+  it('informa qué logos faltan', () => {
+    const { logotipos, iconos } = estadoDeLogos(['/l'], existeEn(['/l/senaplay_logotipo_oscuro.svg']));
+    assert.deepEqual(
+      logotipos.map((l) => l.ruta),
+      ['/l/senaplay_logotipo_oscuro.svg', null],
+    );
+    assert.ok(iconos.every((i) => i.ruta === null));
+  });
+});
+
+describe('mensaje para pedir archivos', () => {
+  it('pide los SVG oficiales cuando faltan logos', () => {
+    const texto = mensajePedirArchivos(['senaplay_logotipo_claro.svg'], ['/l']);
+    assert.match(texto, /pide a la persona los SVG oficiales/);
+    assert.match(texto, /No los redibujes/);
+  });
+
+  it('pide el archivo, sin sustitutos, cuando falta otra imagen', () => {
+    assert.match(mensajePedirArchivos(['club.jpg'], ['/l']), /No los reemplaces por imágenes generadas/);
+  });
+});
+
+describe('Poppins', () => {
+  it('encuentra las fuentes empaquetadas en la skill', () => {
+    const ruta = rutaPoppins(900, { cwd: '/nada' });
+    assert.equal(ruta, join(CARPETA_SKILL, 'fuentes', 'Poppins_900Black.ttf'));
+  });
+
+  it('acepta la estructura del paquete npm', () => {
+    const ruta = '/np/700Bold/Poppins_700Bold.ttf';
+    assert.equal(rutaPoppins(700, { cwd: '/x', opcion: '/np', carpetaSkill: '/s' }, existeEn([ruta])), ruta);
+  });
+});

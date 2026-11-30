@@ -1,6 +1,6 @@
 ---
 name: senaplay-instagram-diseno
-description: Reglas de diseño para TODA pieza gráfica de redes sociales de SeñaPlay (Instagram y similares) — publicación, post, carrusel, story, historia, reel, portada de reel, destacada, banner, anuncio, flyer digital o cualquier imagen para redes. Úsala SIEMPRE que se pida diseñar, redactar, revisar o exportar una pieza para redes de SeñaPlay, aunque no se diga «Instagram» ni «diseño» (ej. «haz un post sobre la racha», «arma un carrusel de los juegos», «una story para anunciar el taller», «la portada del reel», «un copy para la publicación de mañana»). Define paleta, tipografía, logo en esquina, formatos y zonas seguras, accesibilidad, voz de marca (práctica, nunca «aprender»), reglas de contenido LSCh, entrega (SVG + PNG + alt + copy) y la checklist obligatoria antes de entregar.
+description: Reglas de diseño para TODA pieza gráfica de redes sociales de SeñaPlay (Instagram y similares) — publicación, post, carrusel, story, historia, reel, portada de reel, destacada, banner, anuncio, flyer digital o cualquier imagen para redes. Úsala SIEMPRE que se pida diseñar, redactar, revisar o exportar una pieza para redes de SeñaPlay, aunque no se diga «Instagram» ni «diseño» (ej. «haz un post sobre la racha», «arma un carrusel de los juegos», «una story para anunciar el taller», «la portada del reel», «un copy para la publicación de mañana»). Define paleta, tipografía, logo en esquina, formatos y zonas seguras, accesibilidad, voz de marca (práctica, nunca «aprender»), reglas de contenido LSCh, entrega (SVG + PNG + alt + copy) y la checklist obligatoria. Si no encuentra los logos oficiales u otra imagen necesaria, se detiene y los pide.
 ---
 
 # Piezas de redes de SeñaPlay
@@ -9,7 +9,26 @@ SeñaPlay es un espacio de **práctica** de la Lengua de Señas Chilena (LSCh): 
 
 Esta skill manda en las piezas de redes. Su paleta es un subconjunto de la identidad de la app (`src/shared/theme/tokens/`, `docs/07-design-system.md`); `senaplay-ui` sigue mandando dentro de la app y del portal. Las skills externas de diseño (`frontend-design`, `ui-ux-pro-max`…) sirven para composición y jerarquía, nunca para cambiar colores, fuentes ni estas reglas.
 
-Referencias: `references/marca-y-voz.md` (tono, vocabulario, qué se puede afirmar, copy y alt) · `references/formatos-y-zonas.md` (medidas exactas, coordenadas del logo, escala tipográfica) · `plantillas/` (un SVG + ficha por formato).
+Referencias: `references/marca-y-voz.md` (tono, vocabulario, qué se puede afirmar, copy y alt) · `references/formatos-y-zonas.md` (medidas exactas, coordenadas del logo, escala tipográfica) · `plantillas/` (un SVG + ficha por formato) · `fuentes/` (Poppins, licencia OFL).
+
+La skill se instala en el repo de SeñaPlay, en `~/.claude/skills/` y en claude.ai. En esta guía, `<skill>` es la carpeta donde está este archivo.
+
+## 0. Logos e imágenes: búscalos y, si faltan, pídelos
+
+**Antes de diseñar**, ubica los logos oficiales. Si hay terminal, ejecuta `node <skill>/scripts/pieza.mjs logos`. Si no, búscalos tú en este orden:
+
+1. La carpeta que indique la persona (`--logos <dir>` o `$SENAPLAY_LOGOS`).
+2. `docs/marca/logos/` del proyecto abierto.
+3. `<skill>/logos/`.
+4. Archivos adjuntos en la conversación o en el conocimiento del proyecto de claude.ai (carpeta `logos/`).
+
+Se necesitan como mínimo `senaplay_logotipo_oscuro.svg` y `senaplay_logotipo_claro.svg`.
+
+**Si falta alguno, detente y pídelo, siempre**, nombrando los archivos exactos y que deben ser los SVG oficiales. No diseñes «mientras tanto». No los redibujes ni los recrees con texto o formas. No uses los PNG de la app, capturas, logos de internet ni un marcador provisorio. El verificador hace lo mismo: sale con código 3 y el mensaje de qué pedir.
+
+Lo mismo con cualquier otra imagen que la pieza necesite (fotos, clips o capturas de la app): si no está, pídela. Nunca la reemplaces por una imagen generada con IA, de stock o aproximada; menos aún si muestra personas o manos.
+
+Cuando la persona entregue los logos, guárdalos en `docs/marca/logos/` del proyecto y ofrece copiarlos a `<skill>/logos/`, para que la skill los tenga en cualquier instalación.
 
 ## 1. Antes de diseñar
 
@@ -50,7 +69,7 @@ Poppins siempre (la fuente de la app). Títulos en **Black 900 o ExtraBold 800**
 
 ## 5. Logo
 
-- Archivos oficiales en `docs/marca/logos/` (SVG: ícono y logotipo, claro y oscuro). **Nunca** lo redibujes, recolorees, recortes, rotes, deformes ni le agregues sombra, contorno o fondo.
+- Solo los SVG oficiales ubicados en el §0 (ícono y logotipo, claro y oscuro); si faltan, se piden. **Nunca** lo redibujes, recolorees, recortes, rotes, deformes ni le agregues sombra, contorno o fondo.
 - En la esquina va el **logotipo** (manos + «SeñaPlay»), siempre, en **una** esquina de la zona útil (margen 6 % del ancho medido desde la zona segura), con ancho entre **12 % y 16 %** del lienzo (por defecto 14 % = 151,2 px) y su proporción original.
 - **Versión según el fondo de esa esquina:**
 
@@ -72,22 +91,24 @@ Poppins siempre (la fuente de la app). Títulos en **Black 900 o ExtraBold 800**
 
 ## 7. Flujo de trabajo
 
-1. Copia la plantilla del formato desde `plantillas/` a `docs/marca/instagram/AAAA-MM-DD-tema/` (carrusel: `01-portada.svg`, `02-….svg`…).
-2. Edita el SVG respetando las convenciones (abajo). Diseña con las medidas de `references/formatos-y-zonas.md`.
-3. Escribe la ficha `.md` con el mismo nombre: `## Texto alternativo`, `## Copy`, `## Notas`. En un carrusel, cada lámina lleva su alt y solo la `01-` lleva el copy.
-4. Verifica y exporta (requiere `pnpm install` para tener Poppins, y Playwright):
+1. Ubica los logos y las imágenes (§0). Si falta algo, pídelo y espera.
+2. Copia la plantilla del formato desde `<skill>/plantillas/` a la carpeta de la pieza. Dentro del repo de SeñaPlay es `docs/marca/instagram/AAAA-MM-DD-tema/`; fuera, una carpeta de trabajo. En un carrusel: `01-portada.svg`, `02-….svg`…
+3. Edita el SVG respetando las convenciones (abajo). Diseña con las medidas de `references/formatos-y-zonas.md`.
+4. Escribe la ficha `.md` con el mismo nombre: `## Texto alternativo`, `## Copy`, `## Notas`. En un carrusel, cada lámina lleva su alt y solo la `01-` lleva el copy.
+5. Verifica y exporta. Necesita Node y Playwright; las fuentes vienen en la skill.
 
 ```bash
-node .claude/skills/senaplay-instagram-diseno/scripts/pieza.mjs exportar docs/marca/instagram/AAAA-MM-DD-tema/*.svg
+node <skill>/scripts/pieza.mjs exportar <carpeta-de-la-pieza>/*.svg
 ```
 
-5. Mira cada PNG (Read) y pasa la checklist manual (§8).
-6. Entrega: SVG autocontenido y PNG de `salida/` (con SendUserFile en la nube), y en la respuesta el alt y el copy listos para pegar. `salida/` no se commitea.
+   Códigos de salida: 0 bien · 1 la pieza tiene errores (corrígelos) · 3 faltan logos o imágenes (pídelos, §0). Si no hay terminal o falta Playwright (por ejemplo, en claude.ai sin ejecución de código), aplica la checklist del §8 a mano y di en la entrega que no se pudo verificar automáticamente.
+6. Mira cada PNG (Read) y pasa la checklist manual (§8).
+7. Entrega: el SVG autocontenido y el PNG de `salida/` (con SendUserFile en la nube), y en la respuesta el alt y el copy listos para pegar. `salida/` no se commitea.
 
 **Convenciones del SVG** (las plantillas ya las cumplen):
 
 - Raíz: `width`, `height` y `viewBox="0 0 W H"` exactos, `data-formato="post|cuadrado|story"`, `data-muestra-sena="si|no"`.
-- Logo: `<image id="logo" href="senaplay_logotipo_<versión>.svg" x y width height>`; el verificador lo busca en `docs/marca/logos/`.
+- Logo: `<image id="logo" href="senaplay_logotipo_<versión>.svg" x y width height>`; el verificador lo busca por nombre en las carpetas del §0.
 - Texto como `<text>` real (no trazado), `font-family: Poppins`, con `fill` explícito; colores solo de la paleta.
 - Degradados con `<linearGradient>` y `stop-color` de la paleta.
 - Rostros en fotos: un `<rect data-zona="rostro" fill="none">` encima del rostro.
@@ -109,4 +130,4 @@ El verificador revisa lo automático y sale con error si algo falla; no entregue
 | Vocabulario | sin «aprender» ni términos ofensivos; avisos de promesas | que no prometa funciones que la app no tiene |
 | Ficha | alt, copy ≤ 150 palabras con invitación a seguir, nota de validación si hay seña | alt fiel al texto de la imagen; ninguna seña inventada |
 
-Si un punto no puede cumplirse (por ejemplo, faltan los SVG del logo), detente y dilo: no lo reemplaces por una aproximación.
+Si un punto no puede cumplirse (por ejemplo, faltan los SVG del logo o una foto), detente y pide lo que falta: no lo reemplaces por una aproximación.

@@ -1,5 +1,5 @@
 // @ts-check
-// node --test .claude/skills/senaplay-instagram-diseno/scripts/reglas.test.mjs
+// node --test .claude/skills/senaplay-instagram-diseno/scripts/*.test.mjs
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {

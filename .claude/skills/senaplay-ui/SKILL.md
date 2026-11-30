@@ -1,11 +1,11 @@
 ---
 name: senaplay-ui
-description: Sistema de diseño, UX, accesibilidad y animaciones de SeñaPlay (app React Native para aprender Lengua de Señas Chilena y su portal web). Úsala SIEMPRE que se cree o modifique cualquier pantalla, componente visual, estilo, color, degradé, tipografía, modal/diálogo, confirmación, botón, tarjeta, input, carga (spinner/skeleton), feedback de acierto/error, vibración, transición o animación — en la app o en web/ — aunque el usuario no diga "diseño" ni "UI" (ej. "haz que el quiz se vea mejor", "agrega una celebración", "el botón se ve feo en modo oscuro", "pide confirmación antes de borrar", "anima las vidas", "muestra que está cargando"). También para revisar accesibilidad o consistencia visual.
+description: Sistema de diseño, UX, accesibilidad y animaciones de SeñaPlay (app React Native para practicar Lengua de Señas Chilena y su portal web). Úsala SIEMPRE que se cree o modifique cualquier pantalla, componente visual, estilo, color, degradé, tipografía, modal/diálogo, confirmación, botón, tarjeta, input, carga (spinner/skeleton), feedback de acierto/error, vibración, transición o animación — en la app o en web/ — aunque el usuario no diga "diseño" ni "UI" (ej. "haz que el quiz se vea mejor", "agrega una celebración", "el botón se ve feo en modo oscuro", "pide confirmación antes de borrar", "anima las vidas", "muestra que está cargando"). También para revisar accesibilidad o consistencia visual.
 ---
 
 # SeñaPlay UI / UX / Animaciones
 
-SeñaPlay enseña LSCh. Muchos usuarios son personas Sordas: la interfaz es **visual primero** y todo feedback es **multimodal** (color + icono + texto + vibración + anuncio al lector de pantalla), nunca solo audio ni solo color.
+SeñaPlay es un espacio para practicar LSCh (nunca «aprender» en textos de marca; ver `senaplay-instagram-diseno/references/marca-y-voz.md`). Muchos usuarios son personas Sordas: la interfaz es **visual primero** y todo feedback es **multimodal** (color + icono + texto + vibración + anuncio al lector de pantalla), nunca solo audio ni solo color.
 
 Referencia completa: `docs/07-design-system.md`. Detalle de componentes: `references/components.md`. Animaciones: `references/animations.md`.
 
@@ -52,7 +52,7 @@ const { confirm, runBlocking, notify, showMessage } = useFeedback();
 - Anuncios: `announce(texto)` junto al feedback visual.
 - `useReducedMotion()` en toda animación nueva.
 
-## 5. UX para aprender señas
+## 5. UX para practicar señas
 
 - La seña es protagonista: `SignImage` grande, fondo neutro, nada encima de la mano, nada se mueve solo.
 - Pistas: botón flotante con ampolleta (`HintFab` + `HintPopover`, no bloquean) y mantener presionada una seña.

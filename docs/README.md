@@ -1,6 +1,6 @@
 # Documentación técnica — SeñaPlay
 
-SeñaPlay es una plataforma para aprender **Lengua de Señas Chilena (LSCh)**, compuesta por tres piezas:
+SeñaPlay es una plataforma para practicar **Lengua de Señas Chilena (LSCh)**, compuesta por tres piezas:
 
 | Pieza | Tecnología | Carpeta |
 |---|---|---|

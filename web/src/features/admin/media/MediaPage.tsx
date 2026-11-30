@@ -150,7 +150,7 @@ export function MediaPage() {
 
   return (
     <>
-      <PageHeader title="Medios" subtitle="Videos, imágenes y documentos de aprendizaje" actions={<Button icon={Upload} onClick={() => inputRef.current?.click()}>Subir archivo</Button>} />
+      <PageHeader title="Medios" subtitle="Videos, imágenes y documentos para practicar" actions={<Button icon={Upload} onClick={() => inputRef.current?.click()}>Subir archivo</Button>} />
 
       <div
         className="dropzone"

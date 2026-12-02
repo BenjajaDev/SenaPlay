@@ -1,6 +1,6 @@
 ---
 name: senaplay-instagram-diseno
-description: Reglas de diseño para TODA pieza gráfica de redes sociales de SeñaPlay (Instagram y similares) — publicación, post, carrusel, story, historia, reel, portada de reel, destacada, banner, anuncio, flyer digital o cualquier imagen para redes. Úsala SIEMPRE que se pida diseñar, redactar, revisar o exportar una pieza para redes de SeñaPlay, aunque no se diga «Instagram» ni «diseño» (ej. «haz un post sobre la racha», «arma un carrusel de los juegos», «una story para anunciar el taller», «la portada del reel», «un copy para la publicación de mañana»). Define paleta, tipografía, logo en esquina, formatos y zonas seguras, accesibilidad, voz de marca (práctica, nunca «aprender»), reglas de contenido LSCh, entrega (SVG + PNG + alt + copy) y la checklist obligatoria. Si no encuentra los logos oficiales u otra imagen necesaria, se detiene y los pide.
+description: Reglas de diseño para TODA pieza gráfica de redes sociales de SeñaPlay (Instagram y similares) — publicación, post, carrusel, story, historia, reel, portada de reel, destacada, banner, anuncio, flyer digital, video, intro o cierre animado del logo, o cualquier imagen para redes. Úsala SIEMPRE que se pida diseñar, redactar, revisar o exportar una pieza para redes de SeñaPlay, aunque no se diga «Instagram» ni «diseño» (ej. «haz un post sobre la racha», «arma un carrusel de los juegos», «una story para anunciar el taller», «la portada del reel», «un copy para la publicación de mañana»). Define paleta, tipografía, logo en esquina, formatos y zonas seguras, accesibilidad, voz de marca (práctica, nunca «aprender»), reglas de contenido LSCh, entrega (SVG + PNG + alt + copy) y la checklist obligatoria. Si no encuentra los logos oficiales u otra imagen necesaria, se detiene y los pide.
 ---
 
 # Piezas de redes de SeñaPlay
@@ -131,3 +131,30 @@ El verificador revisa lo automático y sale con error si algo falla; no entregue
 | Ficha | alt, copy ≤ 150 palabras con invitación a seguir, nota de validación si hay seña | alt fiel al texto de la imagen; ninguna seña inventada |
 
 Si un punto no puede cumplirse (por ejemplo, faltan los SVG del logo o una foto), detente y pide lo que falta: no lo reemplaces por una aproximación.
+
+## 9. Video: logo animado para intro y cierre
+
+El logo se anima con `scripts/logoAnimado.mjs`, a partir de los SVG oficiales. Es la única forma de moverlo: nunca lo animes a mano ni lo rehagas en otra herramienta (§5).
+
+```bash
+node <skill>/scripts/logoAnimado.mjs --salida <carpeta-de-la-pieza>/salida
+```
+
+Necesita Node, Playwright y ffmpeg. Por defecto genera los dos formatos (`story` 9:16 y `post` 4:5) y los dos perfiles; con `--variante claro` usa el logotipo claro, sobre fondo blanco; con `--formato cuadrado` el 1:1.
+
+| Perfil | Duración | Úsalo para |
+|---|---|---|
+| `corto` | 4,2 s | abrir una publicación o un reel |
+| `completo` | 7 s | cerrar una publicación; el logo queda quieto más tiempo |
+
+Guion: las manos aparecen de frente y saludan, giran hasta quedar como en el logo, se presionan una contra otra, salen los arcos, aparece «SeñaPlay» y el logo queda quieto. Se escribe en `scripts/animacionLogo.mjs`, que tiene pruebas.
+
+Reglas:
+
+- **El último fotograma es el logo oficial.** El generador lo compara con el SVG y falla si más de 0,01 % de los píxeles difiere (solo el borde entre las dos manos). Se entrega también el PNG de ese fotograma, para portada.
+- **Las manos nunca se separan más que en el logo.** El SVG oficial trae la mano de abajo parcialmente tapada: el movimiento solo las acerca, así no hay que inventar la parte oculta. Si se pide un movimiento que las separe, o dos manos de frente por separado, hace falta el dibujo completo de cada mano: pídelo, no lo dibujes.
+- **Es una seña.** El gesto alude a la seña «seña»: la ficha lleva `data-muestra-sena="si"` y la nota de validación de la comunidad sorda de Talca (§6).
+- **Todo dentro de la zona segura** del formato y **sin audio**: nada se comunica solo con sonido. El único texto es el del logo.
+- **Un video grabado como referencia del gesto** (de una persona del equipo) sirve solo para el ritmo y el movimiento. No se publica, no se comparte y no se calca.
+- Para unir la intro o el cierre con otro video, la resolución y los 30 fps coinciden con los de la publicación; el fondo `#140A1A` es el mismo del logo oscuro.
+

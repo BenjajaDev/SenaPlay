@@ -149,6 +149,8 @@ Necesita Node, Playwright y ffmpeg. Por defecto genera los dos formatos (`story`
 
 Guion: la mano con el play aparece sola, de pie, y saluda; gira hasta quedar horizontal; la otra mano asoma desde detrás, ya horizontal; las dos se presionan una contra otra (la seña); salen los arcos, aparece «SeñaPlay» y el logo queda quieto. Se escribe en `scripts/animacionLogo.mjs`, que tiene pruebas.
 
+**Sin fondo, para poner sobre otra publicación:** agrega `--transparente`. Genera, por cada formato y perfil, `…_sin_fondo.webm` (VP9 con alfa, de ~1 MB) y `…_sin_fondo.mov` (ProRes 4444, de 30 a 60 MB, el más compatible con editores de video), más el fotograma final en PNG transparente. Instagram no importa transparencia: la superposición se hace en un editor de video que la admita. Elige la variante por el fondo de la pieza sobre la que va (`oscuro` sobre oscuro o morado; `claro` sobre blanco o amarillo) y mira que el logo contraste con lo que tiene detrás: el video solo lleva el logo, así que no puede ir sobre fotos ni sobre texto (§5).
+
 Reglas:
 
 - **El último fotograma es el logo oficial.** El generador lo compara con el SVG y falla si más de 0,01 % de los píxeles difiere (solo el borde entre las dos manos). Se entrega también el PNG de ese fotograma, para portada.

@@ -3,19 +3,24 @@
 // Genera el video del logo animado de SeñaPlay a partir de los SVG oficiales.
 //
 //   node logoAnimado.mjs [--variante oscuro|claro] [--formato story,post,cuadrado]
-//                        [--perfil corto,completo] [--salida <dir>] [--logos <dir>] [--fps 30]
+//                        [--perfil corto,completo] [--transparente]
+//                        [--salida <dir>] [--logos <dir>] [--fps 30]
 //
 // Escribe en <salida>, por cada formato y perfil:
 //   senaplay_logo_animado_<variante>_<formato>_<perfil>.mp4 y su fotograma final en PNG.
+// Con --transparente no hay fondo y se escribe, en su lugar, <nombre>_sin_fondo.webm
+// (VP9 con alfa, liviano) y <nombre>_sin_fondo.mov (ProRes 4444, para editores de
+// video), más el fotograma final en PNG transparente.
 // «corto» (4,2 s) abre una publicación; «completo» (7 s) la cierra. Requiere
 // Node, Playwright y ffmpeg. El guion del movimiento está en animacionLogo.mjs.
 // Códigos de salida: 0 bien · 1 error · 2 uso incorrecto · 3 faltan los logos.
 
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import { ANGULO_SALUDO, FPS, PERFILES, PRESION, esPerfil, estadoEn, totalDeFotogramas } from './animacionLogo.mjs';
+import { CONTENEDORES_CON_ALFA, argumentosFfmpeg } from './codificacion.mjs';
 import { buscarArchivo, carpetasDeLogos, mensajePedirArchivos } from './recursos.mjs';
 import { FORMATOS, esFormato, zonaUtil } from './reglas.mjs';
 
@@ -199,14 +204,16 @@ function cargarPlaywright() {
 
 /**
  * Compara dos PNG en el navegador. Devuelve cuántos píxeles difieren más de `umbral` por canal.
+ * Con `fondo`, los dos se componen antes sobre ese color (para comparar PNG transparentes).
  * @param {import('playwright').Page} pagina
  * @param {string} rutaA
  * @param {string} rutaB
+ * @param {string | undefined} fondo
  */
-async function compararPng(pagina, rutaA, rutaB, umbral = 6) {
+async function compararPng(pagina, rutaA, rutaB, fondo, umbral = 6) {
   const [a, b] = [rutaA, rutaB].map((r) => readFileSync(r).toString('base64'));
   return pagina.evaluate(
-    async (/** @type {{ a: string, b: string, umbral: number }} */ { a, b, umbral }) => {
+    async (/** @type {{ a: string, b: string, fondo: string | undefined, umbral: number }} */ { a, b, fondo, umbral }) => {
       const leer = async (/** @type {string} */ b64) => {
         const img = new Image();
         img.src = `data:image/png;base64,${b64}`;
@@ -215,6 +222,10 @@ async function compararPng(pagina, rutaA, rutaB, umbral = 6) {
         c.width = img.width;
         c.height = img.height;
         const ctx = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
+        if (fondo) {
+          ctx.fillStyle = fondo;
+          ctx.fillRect(0, 0, c.width, c.height);
+        }
         ctx.drawImage(img, 0, 0);
         return ctx.getImageData(0, 0, img.width, img.height).data;
       };
@@ -228,7 +239,7 @@ async function compararPng(pagina, rutaA, rutaB, umbral = 6) {
       }
       return { distintos, maximo, total: da.length / 4 };
     },
-    { a, b, umbral },
+    { a, b, fondo, umbral },
   );
 }
 
@@ -239,21 +250,21 @@ const fuera = (caja, zona) => Math.max(zona.x0 - caja.x0, zona.y0 - caja.y0, caj
  * @param {import('playwright').Browser} navegador
  * @param {ReturnType<typeof leerLogo>} logo
  * @param {string} svgOriginal
- * @param {{ variante: string, formato: Formato, perfil: keyof typeof PERFILES, salida: string, fps: number }} o
+ * @param {{ variante: string, formato: Formato, perfil: keyof typeof PERFILES, salida: string, fps: number, transparente: boolean }} o
  */
-async function generar(navegador, logo, svgOriginal, { variante, formato, perfil, salida, fps }) {
+async function generar(navegador, logo, svgOriginal, { variante, formato, perfil, salida, fps, transparente }) {
   const { ancho, alto } = FORMATOS[formato];
   const lado = ancho; // el dibujo de 1024 ocupa todo el ancho del lienzo
   const escala = lado / LADO_LOGO;
   const x = 0;
   const y = alto / 2 - CENTRO_DIBUJO_Y * escala;
-  const nombre = `senaplay_logo_animado_${variante}_${formato}_${perfil}`;
+  const nombre = `senaplay_logo_animado_${variante}_${formato}_${perfil}${transparente ? '_sin_fondo' : ''}`;
   const carpetaFotogramas = join(salida, `.fotogramas_${nombre}`);
   mkdirSync(carpetaFotogramas, { recursive: true });
 
   const pagina = await navegador.newPage({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 1 });
   try {
-    await pagina.setContent(paginaHtml(logo.fondo, '', ancho, alto, lado, x, y));
+    await pagina.setContent(paginaHtml(transparente ? 'transparent' : logo.fondo, '', ancho, alto, lado, x, y));
     await pagina.evaluate(prepararEnPagina, { logo, saludo: POSICION_SALUDO, muneca: MUNECA, anguloSaludo: ANGULO_SALUDO, medidas: { contorno: GROSOR_CONTORNO, costura: FRANJA_COSTURA, ...PRESION } });
 
     const zona = zonaUtil(formato);
@@ -263,22 +274,21 @@ async function generar(navegador, logo, svgOriginal, { variante, formato, perfil
       await pagina.evaluate((/** @type {import('./animacionLogo.mjs').EstadoLogo} */ e) => /** @type {VentanaLogo} */ (/** @type {unknown} */ (window)).aplicarEstado(e), estadoEn(i / fps, perfil));
       const caja = await pagina.evaluate(() => /** @type {VentanaLogo} */ (/** @type {unknown} */ (window)).cajaVisible());
       if (caja) peorExceso = Math.max(peorExceso, fuera(caja, zona));
-      await pagina.screenshot({ path: join(carpetaFotogramas, `f${String(i).padStart(4, '0')}.png`), type: 'png' });
+      await pagina.screenshot({ path: join(carpetaFotogramas, `f${String(i).padStart(4, '0')}.png`), type: 'png', omitBackground: transparente });
     }
 
-    const video = join(salida, `${nombre}.mp4`);
-    const ffmpeg = spawnSync(
-      'ffmpeg',
-      [
-        '-y', '-loglevel', 'error', '-framerate', String(fps), '-i', join(carpetaFotogramas, 'f%04d.png'),
-        '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p',
-        '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-        '-movflags', '+faststart', video,
-      ],
-      { encoding: 'utf8' },
-    );
-    if (ffmpeg.status !== 0) throw new ErrorLogo(`ffmpeg falló: ${ffmpeg.stderr || ffmpeg.error?.message}`);
+    /** @type {string[]} */
+    const videos = [];
+    for (const contenedor of transparente ? CONTENEDORES_CON_ALFA : /** @type {const} */ (['mp4'])) {
+      const video = join(salida, `${nombre}.${contenedor}`);
+      const ffmpeg = spawnSync(
+        'ffmpeg',
+        argumentosFfmpeg({ entrada: join(carpetaFotogramas, 'f%04d.png'), salida: video, fps, contenedor }),
+        { encoding: 'utf8' },
+      );
+      if (ffmpeg.status !== 0) throw new ErrorLogo(`ffmpeg falló: ${ffmpeg.stderr || ffmpeg.error?.message}`);
+      videos.push(`${relative(process.cwd(), video)} (${(statSync(video).size / 1e6).toFixed(1)} MB)`);
+    }
 
     const final = join(salida, `${nombre}_final.png`);
     copyFileSync(join(carpetaFotogramas, `f${String(total - 1).padStart(4, '0')}.png`), final);
@@ -287,9 +297,9 @@ async function generar(navegador, logo, svgOriginal, { variante, formato, perfil
     const referencia = join(carpetaFotogramas, 'referencia.png');
     await pagina.setContent(paginaHtml(logo.fondo, svgOriginal.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>[\s\S]*$/g, ''), ancho, alto, lado, x, y));
     await pagina.screenshot({ path: referencia, type: 'png' });
-    const diferencia = await compararPng(pagina, final, referencia);
+    const diferencia = await compararPng(pagina, final, referencia, transparente ? logo.fondo : undefined);
 
-    return { video: relative(process.cwd(), video), final: relative(process.cwd(), final), fotogramas: total, peorExceso, diferencia, zona };
+    return { videos, final: relative(process.cwd(), final), fotogramas: total, peorExceso, diferencia, zona };
   } finally {
     await pagina.close();
     rmSync(carpetaFotogramas, { recursive: true, force: true });
@@ -302,9 +312,10 @@ async function principal() {
   const formatos = (opcion(args, '--formato') ?? 'story,post').split(',').map((f) => f.trim());
   const perfiles = (opcion(args, '--perfil') ?? 'corto,completo').split(',').map((f) => f.trim());
   const fps = Number(opcion(args, '--fps') ?? FPS);
+  const transparente = args.includes('--transparente');
   const salida = resolve(opcion(args, '--salida') ?? 'salida');
   if (!['oscuro', 'claro'].includes(variante) || !formatos.every(esFormato) || !perfiles.every(esPerfil) || !Number.isFinite(fps) || fps < 12) {
-    console.error('uso: node logoAnimado.mjs [--variante oscuro|claro] [--formato story,post,cuadrado] [--perfil corto,completo] [--salida <dir>] [--logos <dir>] [--fps 30]');
+    console.error('uso: node logoAnimado.mjs [--variante oscuro|claro] [--formato story,post,cuadrado] [--perfil corto,completo] [--transparente] [--salida <dir>] [--logos <dir>] [--fps 30]');
     process.exit(2);
   }
 
@@ -323,10 +334,11 @@ async function principal() {
   let codigo = 0;
   try {
     for (const [formato, perfil] of /** @type {Formato[]} */ (formatos).flatMap((f) => perfiles.map((p) => /** @type {const} */ ([f, p])))) {
-      const r = await generar(navegador, logo, svgOriginal, { variante, formato, perfil: /** @type {keyof typeof PERFILES} */ (perfil), salida, fps });
+      const r = await generar(navegador, logo, svgOriginal, { variante, formato, perfil: /** @type {keyof typeof PERFILES} */ (perfil), salida, fps, transparente });
       const iguales = r.diferencia.distintos <= r.diferencia.total * TOLERANCIA_FIDELIDAD;
       const dentro = r.peorExceso <= 2;
-      console.log(`\n${formato} · ${perfil} · ${r.fotogramas} fotogramas a ${fps} fps → ${r.video}`);
+      console.log(`\n${formato} · ${perfil} · ${r.fotogramas} fotogramas a ${fps} fps`);
+      for (const video of r.videos) console.log(`  → ${video}`);
       console.log(`  ${iguales ? '✓' : '✕'} último fotograma = logo oficial (${r.diferencia.distintos} px de borde distintos de ${r.diferencia.total}; máx. ${r.diferencia.maximo}/255)`);
       console.log(`  ${dentro ? '✓' : '✕'} todo el movimiento dentro de la zona segura (peor exceso ${r.peorExceso.toFixed(1)} px)`);
       if (!iguales || !dentro) codigo = 1;

@@ -2,13 +2,15 @@
 
 Formato: video 9:16 (1080×1920) y 4:5 (1080×1350), 30 fps, sin audio · Fondo: oscuro `#140A1A` con el logotipo oscuro, o blanco `#FFFFFF` con el logotipo claro · Muestra seña: sí
 
-Dos fondos: usa la versión oscura (`…_oscuro_…`) después de una publicación oscura o morada, y la clara (`…_claro_…`) después de una blanca o amarilla. Dos duraciones: **corto** (4,2 s) para abrir una publicación y **completo** (7 s) para cerrarla. En los dos, el último fotograma es el logo oficial y queda quieto al menos 0,8 s.
+Dos fondos: usa la versión oscura (`…_oscuro_…`) después de una publicación oscura o morada, y la clara (`…_claro_…`) después de una blanca o amarilla. También hay una versión **sin fondo** (`…_sin_fondo.webm` y `.mov`), para ponerla sobre otra publicación en un editor de video: elige oscuro o claro según el fondo de esa publicación. Dos duraciones: **corto** (4,2 s) para abrir una publicación y **completo** (7 s) para cerrarla. En los dos, el último fotograma es el logo oficial y queda quieto al menos 0,8 s.
 
 ## Texto alternativo
 
 Video sobre fondo oscuro. Una mano morada con contorno amarillo y un símbolo de play amarillo en la palma saluda de pie. Gira hasta quedar horizontal y asoma debajo una segunda mano morada. Las dos manos se presionan una contra otra, mientras aparecen dos arcos amarillos a cada lado. Al final queda quieto el logo de SeñaPlay, con el texto «SeñaPlay» en amarillo debajo.
 
 Versión clara: el mismo video sobre fondo blanco. La mano con el símbolo de play es amarilla con contorno morado, el play es morado, los arcos son morados y el texto «SeñaPlay» final es morado.
+
+Versión sin fondo: el mismo video con el fondo transparente, que no cambia el texto alternativo.
 
 ## Copy
 

@@ -3,6 +3,7 @@
 // Verifica y exporta piezas de Instagram de SeñaPlay.
 //
 //   node pieza.mjs logos                         dice dónde están los logos oficiales
+//   node pieza.mjs ajustar-logos <dir>           copia los logotipos con la caja ajustada al dibujo (para subirlos a Design)
 //   node pieza.mjs verificar <pieza.svg> [...]   revisa la checklist
 //   node pieza.mjs exportar  <pieza.svg> [...]   revisa y, si pasa, escribe
 //                                                salida/<nombre>.svg (autocontenido) y .png
@@ -38,7 +39,7 @@ import {
   varianteRequerida,
   zonaUtil,
 } from './reglas.mjs';
-import { carpetasDeLogos, esPesoPoppins, estadoDeLogos, mensajePedirArchivos, resolverImagen, rutaPoppins } from './recursos.mjs';
+import { CAJA_LOGOTIPO, LOGOTIPOS, ajustarCajaLogotipo, buscarArchivo, carpetasDeLogos, esPesoPoppins, estadoDeLogos, mensajePedirArchivos, resolverImagen, rutaPoppins } from './recursos.mjs';
 
 /** @typedef {import('./reglas.mjs').Hallazgo} Hallazgo */
 /** @typedef {import('./reglas.mjs').Caja} Caja */
@@ -78,8 +79,11 @@ class ErrorArchivosFaltantes extends ErrorPieza {}
 
 // ─── Preparación del SVG ────────────────────────────────────────────────────
 
-/** @param {string} ruta */
-function aDataUri(ruta) {
+/**
+ * @param {string} ruta
+ * @param {boolean} [cajaAjustada] el logotipo oficial se incrusta con la caja ajustada al dibujo
+ */
+function aDataUri(ruta, cajaAjustada = false) {
   const tipos = /** @type {Record<string, string>} */ ({
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
@@ -89,7 +93,8 @@ function aDataUri(ruta) {
   });
   const tipo = tipos[extname(ruta).toLowerCase()];
   if (!tipo) throw new ErrorPieza(`formato de imagen no soportado: ${ruta}`);
-  return `data:${tipo};base64,${readFileSync(ruta).toString('base64')}`;
+  const contenido = cajaAjustada ? Buffer.from(ajustarCajaLogotipo(readFileSync(ruta, 'utf8'))) : readFileSync(ruta);
+  return `data:${tipo};base64,${contenido.toString('base64')}`;
 }
 
 /**
@@ -129,11 +134,9 @@ function incrustarImagenes(svg, carpetaPieza, carpetasLogos) {
       faltantes.push(basename(href));
       return etiqueta;
     }
-    if (/\sid\s*=\s*"logo"/.test(etiqueta) && extname(ruta) === '.svg') {
-      const caja = /viewBox\s*=\s*"\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(readFileSync(ruta, 'utf8'));
-      if (caja) proporcionLogo = Number(caja[2]) / Number(caja[1]);
-    }
-    return etiqueta.replace(href, aDataUri(ruta));
+    const esLogo = /\sid\s*=\s*"logo"/.test(etiqueta) && extname(ruta) === '.svg';
+    if (esLogo) proporcionLogo = CAJA_LOGOTIPO.alto / CAJA_LOGOTIPO.ancho;
+    return etiqueta.replace(href, aDataUri(ruta, esLogo));
   });
   if (faltantes.length > 0) throw new ErrorArchivosFaltantes(mensajePedirArchivos(faltantes, carpetasLogos));
   return { svg: salida, variante, proporcionLogo, hallazgosLogo };
@@ -493,6 +496,32 @@ function informarLogos(carpetas) {
   return 3;
 }
 
+/**
+ * Escribe copias de los logotipos con la caja ajustada al dibujo (solo cambia el viewBox).
+ * @param {string[]} carpetas
+ * @param {string | undefined} destino
+ */
+function ajustarLogos(carpetas, destino) {
+  if (!destino) {
+    console.error('uso: node pieza.mjs ajustar-logos <carpeta-de-destino>');
+    return 2;
+  }
+  const faltantes = [];
+  mkdirSync(destino, { recursive: true });
+  for (const nombre of LOGOTIPOS) {
+    const ruta = buscarArchivo(nombre, carpetas, existsSync);
+    if (!ruta) {
+      faltantes.push(nombre);
+      continue;
+    }
+    writeFileSync(join(destino, nombre), ajustarCajaLogotipo(readFileSync(ruta, 'utf8')));
+    console.log(`✓ ${relative(process.cwd(), join(destino, nombre))}`);
+  }
+  if (faltantes.length === 0) return 0;
+  console.error(mensajePedirArchivos(faltantes, carpetas));
+  return 3;
+}
+
 async function principal() {
   const [accion, ...resto] = process.argv.slice(2);
   const conValor = new Set(['--fuentes', '--logos']);
@@ -501,6 +530,7 @@ async function principal() {
   const logos = carpetasDeLogos({ opcion: opcion(resto, '--logos'), entorno: process.env.SENAPLAY_LOGOS, cwd });
 
   if (accion === 'logos') process.exit(informarLogos(logos));
+  if (accion === 'ajustar-logos') process.exit(ajustarLogos(logos, rutas[0]));
   if ((accion !== 'verificar' && accion !== 'exportar') || rutas.length === 0) {
     console.error('uso: node pieza.mjs <logos | verificar <pieza.svg>… | exportar <pieza.svg>…> [--logos <dir>] [--fuentes <dir>]');
     process.exit(2);

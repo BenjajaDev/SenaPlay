@@ -70,6 +70,7 @@ Poppins siempre (la fuente de la app). Títulos en **Black 900 o ExtraBold 800**
 ## 5. Logo
 
 - Solo los SVG oficiales ubicados en el §0 (ícono y logotipo, claro y oscuro); si faltan, se piden. **Nunca** lo redibujes, recolorees, recortes, rotes, deformes ni le agregues sombra, contorno o fondo.
+- **Caja del logotipo.** El SVG oficial es un cuadrado de 1024 con márgenes vacíos; las medidas de abajo (esquina, 12–16 %, proporción) se aplican al **dibujo**, que ocupa la caja `viewBox="153.75 219 716 610"` (proporción 0,852). `pieza.mjs` la aplica solo al incrustar el logo; para subirlo a Claude Design usa `node <skill>/scripts/pieza.mjs ajustar-logos <carpeta>`. Solo cambia el `viewBox`: las formas no se tocan.
 - En la esquina va el **logotipo** (manos + «SeñaPlay»), siempre, en **una** esquina de la zona útil (margen 6 % del ancho medido desde la zona segura), con ancho entre **12 % y 16 %** del lienzo (por defecto 14 % = 151,2 px) y su proporción original.
 - **Versión según el fondo de esa esquina:**
 

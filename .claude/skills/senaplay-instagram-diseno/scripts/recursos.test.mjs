@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import {
+  CAJA_LOGOTIPO,
   CARPETA_SKILL,
+  ajustarCajaLogotipo,
   buscarArchivo,
   carpetasDeLogos,
   estadoDeLogos,
@@ -72,5 +74,25 @@ describe('Poppins', () => {
   it('acepta la estructura del paquete npm', () => {
     const ruta = '/np/700Bold/Poppins_700Bold.ttf';
     assert.equal(rutaPoppins(700, { cwd: '/x', opcion: '/np', carpetaSkill: '/s' }, existeEn([ruta])), ruta);
+  });
+});
+
+describe('caja ajustada del logotipo', () => {
+  const oficial = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><path d="M0 0"/></svg>';
+
+  it('solo cambia el viewBox y el tamaño de la raíz', () => {
+    const ajustado = ajustarCajaLogotipo(oficial);
+    assert.match(ajustado, /viewBox="153.75 219 716 610" width="716" height="610"/);
+    assert.ok(ajustado.endsWith('<path d="M0 0"/></svg>'), 'las formas quedan igual');
+  });
+
+  it('deja igual un SVG que no es el logotipo oficial', () => {
+    const otro = '<svg viewBox="0 0 100 100" width="100" height="100"></svg>';
+    assert.equal(ajustarCajaLogotipo(otro), otro);
+    assert.equal(ajustarCajaLogotipo(ajustarCajaLogotipo(oficial)), ajustarCajaLogotipo(oficial));
+  });
+
+  it('la proporción coincide con la que usan las plantillas (≈ 0,852)', () => {
+    assert.ok(Math.abs(CAJA_LOGOTIPO.alto / CAJA_LOGOTIPO.ancho - 0.852) < 0.001);
   });
 });

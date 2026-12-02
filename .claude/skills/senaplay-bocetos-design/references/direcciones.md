@@ -2,7 +2,7 @@
 
 Todo en píxeles del artboard. La zona útil, el margen y el tamaño del logo vienen de `senaplay-instagram-diseno/references/formatos-y-zonas.md`. Si esa tabla cambia, manda ella.
 
-Logo: ancho `w = 151,2` (14 %), alto `h = w × proporción del SVG oficial` (`alto/ancho` de su `viewBox`; con el logotipo actual ≈ 0,852 → 128,8). Ajusta `h` y las coordenadas que dependen de él al SVG real.
+Logo: ancho `w = 151,2` (14 %), alto `h = 128,8` (proporción 0,852 de la caja ajustada al dibujo; el SVG se sube con `pieza.mjs ajustar-logos`).
 
 ## A · Tipográfico (degradado morado)
 

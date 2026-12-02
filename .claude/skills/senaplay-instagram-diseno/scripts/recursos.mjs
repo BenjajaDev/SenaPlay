@@ -10,6 +10,29 @@ import { fileURLToPath } from 'node:url';
 
 export const CARPETA_SKILL = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/**
+ * El SVG oficial del logotipo es un cuadrado de 1024 con el dibujo en el centro y márgenes
+ * vacíos. Las reglas de tamaño y de esquina hablan del dibujo, así que las piezas usan su
+ * caja ajustada: solo cambia el `viewBox` del SVG, las formas no se tocan.
+ */
+export const CAJA_LOGOTIPO = Object.freeze({ x: 153.75, y: 219, ancho: 716, alto: 610 });
+
+/**
+ * Devuelve el SVG del logotipo con su caja ajustada al dibujo. Si el archivo no es el
+ * logotipo oficial (otro `viewBox`), lo deja igual.
+ * @param {string} svg
+ */
+export function ajustarCajaLogotipo(svg) {
+  const { x, y, ancho, alto } = CAJA_LOGOTIPO;
+  const raiz = /<svg\b[^>]*>/.exec(svg)?.[0];
+  if (!raiz || !/viewBox="0 0 1024 1024"/.test(raiz)) return svg;
+  const nueva = raiz
+    .replace('viewBox="0 0 1024 1024"', `viewBox="${x} ${y} ${ancho} ${alto}"`)
+    .replace(/\swidth="1024"/, ` width="${ancho}"`)
+    .replace(/\sheight="1024"/, ` height="${alto}"`);
+  return svg.replace(raiz, nueva);
+}
+
 /** Logotipos que toda pieza necesita (uno de los dos va en la esquina). */
 export const LOGOTIPOS = Object.freeze(['senaplay_logotipo_oscuro.svg', 'senaplay_logotipo_claro.svg']);
 /** Íconos: opcionales, solo para usos de ícono. */

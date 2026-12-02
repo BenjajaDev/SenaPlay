@@ -16,6 +16,8 @@ Nace como proyecto piloto 2026 desde la Universidad Autónoma de Chile, sede Tal
 
 Queremos que la LSCh se vea, se use y se comparta más.
 
+SeñaPlay no reemplaza a ninguna institución ni a intérpretes de lengua de señas. Solo busca ayudar a cerrar un poco la brecha de comunicación.
+
 Sigue el proyecto para conocer cada avance 💜💛
 
 #LSCh #LenguaDeSeñasChilena #SeñaPlay #ComunidadSorda #Talca

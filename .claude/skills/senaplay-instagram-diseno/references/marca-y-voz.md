@@ -41,6 +41,16 @@ Funciones que existen hoy en la app (`src/features/`):
 
 Pide confirmación antes de afirmar: que la app está en una tienda, fechas de lanzamiento, cifras de usuarios, la precisión de la IA (las métricas de la tesis se citan exactas y con contexto, nunca redondeadas hacia arriba), alianzas o financiamiento. Nunca prometas: traducción de conversaciones, reconocer cualquier seña, certificaciones.
 
+## Aviso de alcance (disclaimer)
+
+SeñaPlay no sustituye a instituciones ni a intérpretes. Toda pieza que **presente el proyecto** o hable de la cámara con IA lo dice en el copy (la descripción), no en la imagen, con estas palabras o muy parecidas:
+
+> SeñaPlay no reemplaza a ninguna institución ni a intérpretes de lengua de señas. Solo busca ayudar a cerrar un poco la brecha de comunicación.
+
+- Va antes de la invitación a seguir el proyecto.
+- Cuenta dentro de las 150 palabras del copy.
+- Las piezas que muestran una sola función (por ejemplo, un juego) no lo necesitan, pero no deben decir nada que lo contradiga: ver «traducir» e «intérprete» en el vocabulario de arriba.
+
 ## Comunidad sorda de Talca
 
 - Da crédito cuando se usa su material: «Videos del Club de Sordos de Talca».

@@ -38,6 +38,7 @@ Define, sin preguntar lo que ya esté claro: **formato** (por defecto post 4:5),
 
 - Nunca «aprender» ni sus formas (aprende, aprendizaje…). Di practicar, ejercitar, jugar, usar.
 - Cercano, inclusivo y lúdico. Personas sordas como protagonistas: «junto a la comunidad sorda de Talca», nunca «ayudar a los sordos». «Lengua de señas», no «lenguaje».
+- Las piezas que presentan el proyecto llevan en el copy el **aviso de alcance**: SeñaPlay no reemplaza a instituciones ni a intérpretes (texto exacto en `references/marca-y-voz.md`).
 - Solo funciones que la app ya tiene; la tabla de qué se puede afirmar está en `references/marca-y-voz.md`. Ante la duda, pregunta antes de prometer.
 
 ## 3. Paleta (única)

@@ -144,6 +144,13 @@ describe('texto', () => {
     assert.deepEqual(revisarVocabulario('Practica señas a tu ritmo', 'imagen'), []);
     assert.equal(revisarVocabulario('niños sordomudos', 'copy')[0]?.nivel, 'error');
     assert.equal(revisarVocabulario('el lenguaje de señas', 'copy')[0]?.nivel, 'aviso');
+    assert.equal(revisarVocabulario('Nuestra IA actúa como intérprete', 'copy')[0]?.nivel, 'aviso');
+  });
+
+  it('acepta el aviso de alcance, que nombra a los intérpretes para decir que no los reemplaza', () => {
+    const aviso = 'SeñaPlay no reemplaza a ninguna institución ni a intérpretes de lengua de señas. Solo busca cerrar la brecha.';
+    assert.deepEqual(revisarVocabulario(aviso, 'copy'), []);
+    assert.equal(revisarVocabulario(`${aviso} Aprende con nosotros.`, 'copy')[0]?.nivel, 'error');
   });
 });
 

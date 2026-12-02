@@ -256,6 +256,15 @@ const DESACONSEJADAS = [
 ];
 
 /**
+ * Quita las frases que niegan un reemplazo («no reemplaza a … intérpretes»): el aviso de
+ * alcance del proyecto nombra a los intérpretes justamente para decir que no los sustituye.
+ * @param {string} texto
+ */
+export function sinAvisoDeAlcance(texto) {
+  return texto.replace(/[^.!?\n]*\bno\s+(?:reemplaza|sustituye)\b[^.!?\n]*[.!?]?/giu, ' ');
+}
+
+/**
  * @param {string} texto
  * @param {string} origen dónde está el texto (para el mensaje)
  * @returns {Hallazgo[]}
@@ -263,6 +272,7 @@ const DESACONSEJADAS = [
 export function revisarVocabulario(texto, origen) {
   /** @type {Hallazgo[]} */
   const hallazgos = [];
+  texto = sinAvisoDeAlcance(texto);
   for (const { patron, motivo } of PROHIBIDAS) {
     for (const m of texto.matchAll(patron)) {
       hallazgos.push({ nivel: 'error', regla: 'vocabulario', detalle: `${origen}: «${m[0]}» (${motivo})` });

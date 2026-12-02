@@ -6,7 +6,7 @@ Dos duraciones: **corto** (4,2 s) para abrir una publicación y **completo** (7 
 
 ## Texto alternativo
 
-Video sobre fondo oscuro. Dos manos moradas con contorno amarillo saludan de frente, giran hasta quedar una sobre otra como en el logo de SeñaPlay y se presionan entre sí, mientras aparecen dos arcos amarillos a cada lado. Al final queda quieto el logo, con el texto «SeñaPlay» en amarillo debajo.
+Video sobre fondo oscuro. Una mano morada con contorno amarillo y un símbolo de play amarillo en la palma saluda de pie. Gira hasta quedar horizontal y asoma debajo una segunda mano morada. Las dos manos se presionan una contra otra, mientras aparecen dos arcos amarillos a cada lado. Al final queda quieto el logo de SeñaPlay, con el texto «SeñaPlay» en amarillo debajo.
 
 ## Copy
 
@@ -22,4 +22,4 @@ Así se saluda en SeñaPlay 👋 Un espacio para practicar Lengua de Señas Chil
 - **Logo:** en esta pieza el logo es el protagonista y va centrado, no en una esquina. Se anima sin alterarlo: el último fotograma coincide con el SVG oficial (30 px de borde de más de 2 millones).
 - **Sin audio:** nada se comunica solo con sonido; el único texto es el del logo.
 - **Referencia de movimiento:** el video de referencia que grabó el equipo se usó solo para el ritmo y el gesto. No se usa ni se publica.
-- **Manos:** el SVG oficial trae la mano de abajo parcialmente tapada, por lo que el saludo de frente muestra las dos manos superpuestas, como en el logo. Para mostrarlas separadas hace falta el dibujo completo de cada mano.
+- **Manos:** saluda primero la mano del play, sola y de pie. La segunda aparece después, ya horizontal, desde detrás de la primera. El SVG oficial trae la mano de abajo parcialmente tapada, así que nunca se la muestra separada de la otra; para eso haría falta el dibujo completo de cada mano.

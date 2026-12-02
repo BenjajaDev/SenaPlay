@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
-import { FPS, PERFILES, PRESION, esPerfil, estadoEn, totalDeFotogramas } from './animacionLogo.mjs';
+import { ANGULO_SALUDO, FPS, PERFILES, PRESION, esPerfil, estadoEn, totalDeFotogramas } from './animacionLogo.mjs';
 import { buscarArchivo, carpetasDeLogos, mensajePedirArchivos } from './recursos.mjs';
 import { FORMATOS, esFormato, zonaUtil } from './reglas.mjs';
 
@@ -24,9 +24,9 @@ import { FORMATOS, esFormato, zonaUtil } from './reglas.mjs';
 /** @typedef {Window & { aplicarEstado: (e: import('./animacionLogo.mjs').EstadoLogo) => void, cajaVisible: () => Caja | null }} VentanaLogo */
 
 const LADO_LOGO = 1024;
-/** Centro de las dos manos en el SVG: alrededor de él giran y saludan. */
-const CENTRO_MANOS = { x: 507.5, y: 403.5 };
-/** Muñeca: el extremo de las manos del que sale el antebrazo (donde se apoya el saludo). */
+/** Dónde queda el centro de la mano de arriba mientras saluda de pie, antes de girar a su lugar en el logo. */
+const POSICION_SALUDO = { x: 512, y: 430 };
+/** Muñeca: el extremo de las manos del que sale el antebrazo (donde se apoya el saludo y pivota la presión). */
 const MUNECA = { x: 660, y: 480 };
 /** Centro vertical del dibujo completo (manos + texto) dentro del SVG. */
 const CENTRO_DIBUJO_Y = 524;
@@ -74,7 +74,7 @@ const FRANJA_COSTURA = 0.8;
 
 /** Código que corre en el navegador: arma las capas y define cómo se aplica cada estado. */
 function prepararEnPagina(
-  /** @type {{ logo: ReturnType<typeof leerLogo>, centro: {x: number, y: number}, muneca: {x: number, y: number}, medidas: {contorno: number, costura: number, desplazamiento: number, giro: number} }} */ datos,
+  /** @type {{ logo: ReturnType<typeof leerLogo>, saludo: {x: number, y: number}, muneca: {x: number, y: number}, anguloSaludo: number, medidas: {contorno: number, costura: number, desplazamiento: number, giro: number} }} */ datos,
 ) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = /** @type {SVGSVGElement} */ (/** @type {unknown} */ (document.getElementById('logo')));
@@ -86,7 +86,7 @@ function prepararEnPagina(
     svg.appendChild(p);
     const b = p.getBBox();
     p.remove();
-    return { d, x0: b.x, x1: b.x + b.width, cy: b.y + b.height / 2, area: b.width * b.height };
+    return { d, x0: b.x, x1: b.x + b.width, cx: b.x + b.width / 2, cy: b.y + b.height / 2, area: b.width * b.height };
   };
   const partes = logo.rellenos.d.split(/(?=M)/).filter(Boolean).map(medir);
   if (partes.length !== 3) throw new Error('el relleno debería tener 3 subtrazados (mano de arriba, mano de abajo y play)');
@@ -125,9 +125,10 @@ function prepararEnPagina(
     </g>
     <g id="palabra"><path fill="${logo.palabra.fill}" fill-rule="evenodd" d="${logo.palabra.d}"/></g>`;
 
-  const { centro: c, muneca: w } = datos;
+  const { saludo: g, muneca: w, anguloSaludo } = datos;
+  /** Centro de la mano de arriba: gira sobre él del saludo a la posición del logo. */
+  const c = { x: manoA.cx, y: manoA.cy };
   const porId = (/** @type {string} */ id) => /** @type {SVGGraphicsElement} */ (/** @type {unknown} */ (document.getElementById(id)));
-  const manos = porId('manos');
   const manoArriba = porId('manoArriba');
   const manoAbajo = porId('manoAbajo');
   const arcosIzq = porId('arcosIzq');
@@ -135,7 +136,7 @@ function prepararEnPagina(
   const palabra = porId('palabra');
   const trazosArco = [...svg.querySelectorAll('.arco')];
 
-  /** Muñeca después de girar `grados` alrededor del centro de las manos. */
+  /** Muñeca después de girar `grados` alrededor del centro de la mano de arriba. */
   const munecaGirada = (/** @type {number} */ grados) => {
     const r = (grados * Math.PI) / 180;
     const dx = w.x - c.x;
@@ -146,14 +147,20 @@ function prepararEnPagina(
   /** @param {import('./animacionLogo.mjs').EstadoLogo} e */
   /** @type {VentanaLogo} */ (/** @type {unknown} */ (window)).aplicarEstado = (e) => {
     const m = munecaGirada(e.giro);
-    // Cada mano pivota sobre la muñeca y baja o sube hacia la otra; el signo distingue la de arriba (+) de la de abajo (−).
-    const mano = (/** @type {number} */ sentido) =>
-      `translate(0 ${e.manosSubida}) translate(${c.x} ${c.y}) scale(${e.manosEscala}) translate(${-c.x} ${-c.y}) ` +
-      `rotate(${e.onda} ${m.x} ${m.y}) rotate(${e.giro} ${c.x} ${c.y}) ` +
-      `translate(0 ${sentido * e.presion * medidas.desplazamiento}) rotate(${-sentido * e.presion * medidas.giro} ${w.x} ${w.y})`;
-    manos.setAttribute('opacity', String(e.manosOpacidad));
-    manoArriba.setAttribute('transform', mano(1));
-    manoAbajo.setAttribute('transform', mano(-1));
+    const avance = e.giro / anguloSaludo;
+    const [tx, ty] = [(g.x - c.x) * avance, (g.y - c.y) * avance];
+    const presion = e.presion * medidas.desplazamiento;
+    const giroPresion = e.presion * medidas.giro;
+    // La mano de arriba saluda de pie, gira sobre su centro hasta el logo y, ya ahí, se presiona hacia la de abajo.
+    manoArriba.setAttribute(
+      'transform',
+      `translate(${tx} ${ty + e.superiorSubida}) translate(${c.x} ${c.y}) scale(${e.superiorEscala}) translate(${-c.x} ${-c.y}) ` +
+        `rotate(${e.onda} ${m.x} ${m.y}) rotate(${e.giro} ${c.x} ${c.y}) translate(0 ${presion}) rotate(${-giroPresion} ${w.x} ${w.y})`,
+    );
+    manoArriba.setAttribute('opacity', String(e.superiorOpacidad));
+    // La de abajo asoma desde detrás de la otra (siempre hacia ella, nunca hacia donde su parte tapada quedaría a la vista).
+    manoAbajo.setAttribute('transform', `translate(0 ${-e.inferiorDesplazamiento - presion}) rotate(${giroPresion} ${w.x} ${w.y})`);
+    manoAbajo.setAttribute('opacity', String(e.inferiorOpacidad));
     arcosIzq.setAttribute('transform', `translate(0 ${e.arcosIzquierdaDy})`);
     arcosDer.setAttribute('transform', `translate(0 ${e.arcosDerechaDy})`);
     trazosArco.forEach((t, i) => t.setAttribute('opacity', String(e.arcos[i] ?? 0)));
@@ -165,16 +172,12 @@ function prepararEnPagina(
   /** @type {VentanaLogo} */ (/** @type {unknown} */ (window)).cajaVisible = () => {
     /** @type {{ x0: number, y0: number, x1: number, y1: number } | null} */
     let caja = null;
-    for (const el of [manos, arcosIzq, arcosDer, palabra]) {
-      if (Number(el.getAttribute('opacity') ?? 1) === 0 && el !== arcosIzq && el !== arcosDer) continue;
-      const hijos = el === arcosIzq || el === arcosDer ? [...el.children] : [el];
-      for (const h of hijos) {
-        if (Number(h.getAttribute('opacity') ?? 1) === 0) continue;
-        const r = h.getBoundingClientRect();
-        caja = caja
-          ? { x0: Math.min(caja.x0, r.left), y0: Math.min(caja.y0, r.top), x1: Math.max(caja.x1, r.right), y1: Math.max(caja.y1, r.bottom) }
-          : { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
-      }
+    for (const el of [manoArriba, manoAbajo, palabra, ...arcosIzq.children, ...arcosDer.children]) {
+      if (Number(el.getAttribute('opacity') ?? 1) === 0) continue;
+      const r = el.getBoundingClientRect();
+      caja = caja
+        ? { x0: Math.min(caja.x0, r.left), y0: Math.min(caja.y0, r.top), x1: Math.max(caja.x1, r.right), y1: Math.max(caja.y1, r.bottom) }
+        : { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
     }
     return caja;
   };
@@ -251,7 +254,7 @@ async function generar(navegador, logo, svgOriginal, { variante, formato, perfil
   const pagina = await navegador.newPage({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 1 });
   try {
     await pagina.setContent(paginaHtml(logo.fondo, '', ancho, alto, lado, x, y));
-    await pagina.evaluate(prepararEnPagina, { logo, centro: CENTRO_MANOS, muneca: MUNECA, medidas: { contorno: GROSOR_CONTORNO, costura: FRANJA_COSTURA, ...PRESION } });
+    await pagina.evaluate(prepararEnPagina, { logo, saludo: POSICION_SALUDO, muneca: MUNECA, anguloSaludo: ANGULO_SALUDO, medidas: { contorno: GROSOR_CONTORNO, costura: FRANJA_COSTURA, ...PRESION } });
 
     const zona = zonaUtil(formato);
     let peorExceso = -Infinity;

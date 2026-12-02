@@ -147,12 +147,12 @@ Necesita Node, Playwright y ffmpeg. Por defecto genera los dos formatos (`story`
 | `corto` | 4,2 s | abrir una publicación o un reel |
 | `completo` | 7 s | cerrar una publicación; el logo queda quieto más tiempo |
 
-Guion: las manos aparecen de frente y saludan, giran hasta quedar como en el logo, se presionan una contra otra, salen los arcos, aparece «SeñaPlay» y el logo queda quieto. Se escribe en `scripts/animacionLogo.mjs`, que tiene pruebas.
+Guion: la mano con el play aparece sola, de pie, y saluda; gira hasta quedar horizontal; la otra mano asoma desde detrás, ya horizontal; las dos se presionan una contra otra (la seña); salen los arcos, aparece «SeñaPlay» y el logo queda quieto. Se escribe en `scripts/animacionLogo.mjs`, que tiene pruebas.
 
 Reglas:
 
 - **El último fotograma es el logo oficial.** El generador lo compara con el SVG y falla si más de 0,01 % de los píxeles difiere (solo el borde entre las dos manos). Se entrega también el PNG de ese fotograma, para portada.
-- **Las manos nunca se separan más que en el logo.** El SVG oficial trae la mano de abajo parcialmente tapada: el movimiento solo las acerca, así no hay que inventar la parte oculta. Si se pide un movimiento que las separe, o dos manos de frente por separado, hace falta el dibujo completo de cada mano: pídelo, no lo dibujes.
+- **La mano de abajo nunca se ve separada de la de arriba.** El SVG oficial la trae parcialmente tapada: asoma siempre desde detrás de la otra y el movimiento solo las acerca, así no hay que inventar la parte oculta. Si se pide un movimiento que las separe, o las dos manos de pie por separado, hace falta el dibujo completo de cada mano: pídelo, no lo dibujes.
 - **Es una seña.** El gesto alude a la seña «seña»: la ficha lleva `data-muestra-sena="si"` y la nota de validación de la comunidad sorda de Talca (§6).
 - **Todo dentro de la zona segura** del formato y **sin audio**: nada se comunica solo con sonido. El único texto es el del logo.
 - **Un video grabado como referencia del gesto** (de una persona del equipo) sirve solo para el ritmo y el movimiento. No se publica, no se comparte y no se calca.

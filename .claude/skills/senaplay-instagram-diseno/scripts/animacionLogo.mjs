@@ -4,10 +4,11 @@
 // oficial y toma una captura por fotograma; aquí no hay nada del navegador.
 //
 // Guion, igual en los dos perfiles (los tiempos están en PERFILES):
-//   entrada  las manos aparecen de frente, con los dedos hacia arriba
-//   saludo   vaivenes laterales desde la muñeca
-//   giro     giran hasta la orientación del logo
-//   vaivén   las manos se presionan una contra otra, en sentidos opuestos, y vuelven; salen los arcos
+//   entrada  aparece la mano de arriba (la del play), de pie y de frente
+//   saludo   la mano saluda con vaivenes laterales desde la muñeca
+//   giro     la mano gira hasta quedar horizontal, como en el logo
+//   inferior aparece la otra mano, ya horizontal, desde detrás de la primera
+//   vaivén   las manos se presionan una contra otra, en sentidos opuestos: la seña
 //   palabra  aparece «SeñaPlay» debajo
 //   reposo   logo estático, idéntico al SVG oficial
 
@@ -22,6 +23,8 @@ const AMPLITUD_ONDA = 10;
  * destapa la parte de la mano de abajo que el dibujo oficial deja oculta.
  */
 export const PRESION = Object.freeze({ desplazamiento: 16, giro: 5 });
+/** Cuánto asoma la mano de abajo, hacia arriba, antes de ocupar su lugar: siempre queda tapada por la de arriba. */
+const ENTRADA_INFERIOR = 70;
 const ARCOS_SIGUEN_A_LAS_MANOS = 0.5;
 
 /**
@@ -31,6 +34,7 @@ const ARCOS_SIGUEN_A_LAS_MANOS = 0.5;
  * @property {readonly [number, number]} saludo
  * @property {number} periodoOnda      el saludo dura un número entero de periodos
  * @property {readonly [number, number]} giro
+ * @property {readonly [number, number]} inferior  aparición de la mano de abajo
  * @property {readonly [number, number]} vaiven
  * @property {number} ciclosVaiven
  * @property {number} arcos            instante en que salen los arcos
@@ -46,10 +50,11 @@ export const PERFILES = Object.freeze({
     saludo: [0.35, 2.15],
     periodoOnda: 0.45,
     giro: [2.15, 3],
-    vaiven: [3, 4.7],
+    inferior: [2.9, 3.5],
+    vaiven: [3.5, 5.1],
     ciclosVaiven: 3,
-    arcos: 3,
-    palabra: [4.7, 5.3],
+    arcos: 3.5,
+    palabra: [5.1, 5.7],
   },
   /** Para abrir una publicación: 4,2 s. */
   corto: {
@@ -58,10 +63,11 @@ export const PERFILES = Object.freeze({
     saludo: [0.25, 1.25],
     periodoOnda: 1 / 3,
     giro: [1.25, 1.8],
-    vaiven: [1.8, 2.9],
+    inferior: [1.7, 2.15],
+    vaiven: [2.15, 3.05],
     ciclosVaiven: 2,
-    arcos: 1.8,
-    palabra: [2.9, 3.4],
+    arcos: 2.15,
+    palabra: [3.05, 3.5],
   },
 });
 
@@ -88,11 +94,13 @@ const sobre = (u, borde) => suave(entre0y1(u / borde)) * suave(entre0y1((1 - u) 
 
 /**
  * @typedef {object} EstadoLogo
- * @property {number} manosOpacidad
- * @property {number} manosEscala         alrededor del centro de las manos
- * @property {number} manosSubida         unidades del logo (1024); positivo = hacia abajo
- * @property {number} giro                grados que faltan para la orientación del logo
- * @property {number} onda                grados de saludo, las dos manos a la vez
+ * @property {number} superiorOpacidad    mano de arriba (la del play)
+ * @property {number} superiorEscala      alrededor del centro de la mano
+ * @property {number} superiorSubida      unidades del logo (1024); positivo = hacia abajo
+ * @property {number} giro                grados que le faltan a la mano de arriba para quedar horizontal
+ * @property {number} onda                grados de saludo
+ * @property {number} inferiorOpacidad    mano de abajo
+ * @property {number} inferiorDesplazamiento unidades que le faltan para ocupar su lugar; positivo = hacia arriba
  * @property {number} presion             0 = posición del logo, 1 = manos lo más presionadas una contra otra
  * @property {readonly [number, number, number, number]} arcos opacidad de cada arco: dos a la izquierda y dos a la derecha
  * @property {number} arcosIzquierdaDy
@@ -109,6 +117,7 @@ const sobre = (u, borde) => suave(entre0y1(u / borde)) * suave(entre0y1((1 - u) 
 export function estadoEn(t, perfil = 'completo') {
   const p = PERFILES[perfil];
   const entrada = salida(progreso(t, p.entrada));
+  const inferior = progreso(t, p.inferior);
 
   const envolventeSaludo = sobre(progreso(t, p.saludo), 0.15);
   const onda = AMPLITUD_ONDA * envolventeSaludo * Math.sin((2 * Math.PI * (t - p.saludo[0])) / p.periodoOnda);
@@ -119,17 +128,19 @@ export function estadoEn(t, perfil = 'completo') {
   const arco = (/** @type {number} */ i) => salida(entre0y1((t - p.arcos - 0.07 * i) / 0.3));
 
   return {
-    manosOpacidad: entrada,
-    manosEscala: 0.86 + 0.14 * entrada,
-    manosSubida: 36 * (1 - entrada),
+    superiorOpacidad: entrada,
+    superiorEscala: 0.86 + 0.14 * entrada,
+    superiorSubida: 36 * (1 - entrada),
     giro: ANGULO_SALUDO * (1 - entradaYSalida(progreso(t, p.giro))),
     onda,
+    inferiorOpacidad: suave(entre0y1(inferior / 0.6)),
+    inferiorDesplazamiento: ENTRADA_INFERIOR * (1 - salida(inferior)),
     presion,
     arcos: [arco(0), arco(1), arco(2), arco(3)],
     arcosIzquierdaDy: -presion * PRESION.desplazamiento * ARCOS_SIGUEN_A_LAS_MANOS,
     arcosDerechaDy: presion * PRESION.desplazamiento * ARCOS_SIGUEN_A_LAS_MANOS,
     palabraOpacidad: salida(progreso(t, p.palabra)),
-    palabraSubida: 26 * (1 - salida(entre0y1((t - p.palabra[0]) / 0.6))),
+    palabraSubida: 26 * (1 - salida(progreso(t, p.palabra))),
   };
 }
 

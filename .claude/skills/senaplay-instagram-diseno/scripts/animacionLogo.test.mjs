@@ -10,9 +10,10 @@ const perfiles = /** @type {const} */ (['completo', 'corto']);
 for (const perfil of perfiles) {
   const p = PERFILES[perfil];
   describe(`línea de tiempo «${perfil}»`, () => {
-    it('empieza con fondo vacío y las manos de frente', () => {
+    it('empieza con fondo vacío y solo la mano de arriba, de pie', () => {
       const e = estadoEn(0, perfil);
-      assert.equal(e.manosOpacidad, 0);
+      assert.equal(e.superiorOpacidad, 0);
+      assert.equal(e.inferiorOpacidad, 0);
       assert.equal(e.giro, ANGULO_SALUDO);
       assert.deepEqual(e.arcos, [0, 0, 0, 0]);
       assert.equal(e.palabraOpacidad, 0);
@@ -22,9 +23,11 @@ for (const perfil of perfiles) {
       assert.ok(p.duracion - p.palabra[1] >= 0.7, 'queda en reposo');
       for (const t of [p.palabra[1] + 0.1, p.duracion - 0.2, p.duracion]) {
         const e = estadoEn(t, perfil);
-        assert.equal(e.manosOpacidad, 1);
-        assert.equal(e.manosEscala, 1);
-        casiCero(e.manosSubida);
+        assert.equal(e.superiorOpacidad, 1);
+        assert.equal(e.superiorEscala, 1);
+        casiCero(e.superiorSubida);
+        assert.equal(e.inferiorOpacidad, 1);
+        casiCero(e.inferiorDesplazamiento);
         casiCero(e.giro);
         casiCero(e.onda);
         casiCero(e.presion);
@@ -36,9 +39,11 @@ for (const perfil of perfiles) {
       }
     });
 
-    it('saluda de frente, sin vaivén vertical ni arcos', () => {
+    it('saluda con una sola mano, de pie, sin presión ni arcos', () => {
       const e = estadoEn(p.saludo[0] + p.periodoOnda / 4, perfil);
       assert.equal(e.giro, ANGULO_SALUDO);
+      assert.ok(e.superiorOpacidad > 0.9, 'la mano de arriba ya se ve');
+      assert.equal(e.inferiorOpacidad, 0);
       assert.ok(Math.abs(e.onda) > 1, 'las manos se balancean');
       casiCero(e.presion);
       assert.deepEqual(e.arcos, [0, 0, 0, 0]);
@@ -53,6 +58,17 @@ for (const perfil of perfiles) {
         maxima = Math.max(maxima, e.presion);
       }
       assert.ok(maxima > 0.9, 'llega casi al máximo');
+    });
+
+    it('la mano de abajo aparece cuando la de arriba ya casi está horizontal, y siempre asoma hacia arriba', () => {
+      const casiHorizontal = estadoEn(p.inferior[0], perfil);
+      assert.ok(casiHorizontal.giro < 5, `giro ${casiHorizontal.giro}`);
+      assert.equal(estadoEn(p.giro[0], perfil).inferiorOpacidad, 0);
+      for (let t = p.inferior[0]; t <= p.inferior[1]; t += 1 / FPS) {
+        const e = estadoEn(t, perfil);
+        assert.ok(e.inferiorDesplazamiento >= -1e-9, 'nunca se desplaza hacia abajo, donde destaparía su parte oculta');
+      }
+      assert.equal(estadoEn(p.vaiven[0], perfil).inferiorOpacidad, 1);
     });
 
     it('la palabra entra después del vaivén', () => {

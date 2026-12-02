@@ -33,6 +33,24 @@ export function ajustarCajaLogotipo(svg) {
   return svg.replace(raiz, nueva);
 }
 
+/**
+ * El SVG oficial del logotipo trae un rectángulo de fondo (oscuro o blanco) del tamaño
+ * completo. En una pieza el fondo lo pone la pieza, así que se quita ese rectángulo:
+ * el dibujo no cambia.
+ * @param {string} svg
+ */
+export function quitarFondoLogotipo(svg) {
+  return svg.replace(/<rect\b[^>]*\bwidth="1024"[^>]*\bheight="1024"[^>]*\/>/, '');
+}
+
+/**
+ * El logotipo como se usa en una pieza: caja ajustada al dibujo y sin fondo.
+ * @param {string} svg
+ */
+export function prepararLogotipo(svg) {
+  return quitarFondoLogotipo(ajustarCajaLogotipo(svg));
+}
+
 /** Logotipos que toda pieza necesita (uno de los dos va en la esquina). */
 export const LOGOTIPOS = Object.freeze(['senaplay_logotipo_oscuro.svg', 'senaplay_logotipo_claro.svg']);
 /** Íconos: opcionales, solo para usos de ícono. */

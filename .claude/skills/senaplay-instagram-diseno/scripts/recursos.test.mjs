@@ -7,6 +7,8 @@ import {
   CAJA_LOGOTIPO,
   CARPETA_SKILL,
   ajustarCajaLogotipo,
+  prepararLogotipo,
+  quitarFondoLogotipo,
   buscarArchivo,
   carpetasDeLogos,
   estadoDeLogos,
@@ -94,5 +96,21 @@ describe('caja ajustada del logotipo', () => {
 
   it('la proporción coincide con la que usan las plantillas (≈ 0,852)', () => {
     assert.ok(Math.abs(CAJA_LOGOTIPO.alto / CAJA_LOGOTIPO.ancho - 0.852) < 0.001);
+  });
+});
+
+describe('logotipo sin fondo', () => {
+  const conFondo = '<svg viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="#140A1A"/><path fill="#FFBC10" d="M0 0"/></svg>';
+
+  it('quita solo el rectángulo de fondo', () => {
+    assert.equal(quitarFondoLogotipo(conFondo), '<svg viewBox="0 0 1024 1024" width="1024" height="1024"><path fill="#FFBC10" d="M0 0"/></svg>');
+    assert.equal(quitarFondoLogotipo('<svg><rect width="10" height="10"/></svg>'), '<svg><rect width="10" height="10"/></svg>');
+  });
+
+  it('prepara el logotipo: caja ajustada y sin fondo', () => {
+    const listo = prepararLogotipo(conFondo);
+    assert.match(listo, /viewBox="153.75 219 716 610"/);
+    assert.doesNotMatch(listo, /<rect/);
+    assert.match(listo, /<path fill="#FFBC10" d="M0 0"\/>/);
   });
 });

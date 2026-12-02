@@ -3,7 +3,7 @@
 // Verifica y exporta piezas de Instagram de SeñaPlay.
 //
 //   node pieza.mjs logos                         dice dónde están los logos oficiales
-//   node pieza.mjs ajustar-logos <dir>           copia los logotipos con la caja ajustada al dibujo (para subirlos a Design)
+//   node pieza.mjs ajustar-logos <dir>           escribe los logotipos sin fondo y con la caja ajustada al dibujo (senaplay_logotipo_<v>_sin_fondo.svg)
 //   node pieza.mjs verificar <pieza.svg> [...]   revisa la checklist
 //   node pieza.mjs exportar  <pieza.svg> [...]   revisa y, si pasa, escribe
 //                                                salida/<nombre>.svg (autocontenido) y .png
@@ -39,7 +39,7 @@ import {
   varianteRequerida,
   zonaUtil,
 } from './reglas.mjs';
-import { CAJA_LOGOTIPO, LOGOTIPOS, ajustarCajaLogotipo, buscarArchivo, carpetasDeLogos, esPesoPoppins, estadoDeLogos, mensajePedirArchivos, resolverImagen, rutaPoppins } from './recursos.mjs';
+import { CAJA_LOGOTIPO, LOGOTIPOS, buscarArchivo, carpetasDeLogos, esPesoPoppins, estadoDeLogos, mensajePedirArchivos, prepararLogotipo, resolverImagen, rutaPoppins } from './recursos.mjs';
 
 /** @typedef {import('./reglas.mjs').Hallazgo} Hallazgo */
 /** @typedef {import('./reglas.mjs').Caja} Caja */
@@ -93,7 +93,7 @@ function aDataUri(ruta, cajaAjustada = false) {
   });
   const tipo = tipos[extname(ruta).toLowerCase()];
   if (!tipo) throw new ErrorPieza(`formato de imagen no soportado: ${ruta}`);
-  const contenido = cajaAjustada ? Buffer.from(ajustarCajaLogotipo(readFileSync(ruta, 'utf8'))) : readFileSync(ruta);
+  const contenido = cajaAjustada ? Buffer.from(prepararLogotipo(readFileSync(ruta, 'utf8'))) : readFileSync(ruta);
   return `data:${tipo};base64,${contenido.toString('base64')}`;
 }
 
@@ -497,7 +497,7 @@ function informarLogos(carpetas) {
 }
 
 /**
- * Escribe copias de los logotipos con la caja ajustada al dibujo (solo cambia el viewBox).
+ * Escribe copias de los logotipos sin fondo y con la caja ajustada al dibujo (las formas no se tocan).
  * @param {string[]} carpetas
  * @param {string | undefined} destino
  */
@@ -514,8 +514,9 @@ function ajustarLogos(carpetas, destino) {
       faltantes.push(nombre);
       continue;
     }
-    writeFileSync(join(destino, nombre), ajustarCajaLogotipo(readFileSync(ruta, 'utf8')));
-    console.log(`✓ ${relative(process.cwd(), join(destino, nombre))}`);
+    const salida = join(destino, nombre.replace('.svg', '_sin_fondo.svg'));
+    writeFileSync(salida, prepararLogotipo(readFileSync(ruta, 'utf8')));
+    console.log(`✓ ${relative(process.cwd(), salida)}`);
   }
   if (faltantes.length === 0) return 0;
   console.error(mensajePedirArchivos(faltantes, carpetas));

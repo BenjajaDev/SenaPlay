@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" data-formato="post" data-muestra-sena="no">
+  <title>Lo construimos junto a la comunidad sorda de Talca</title>
+  <style>
+    .titulo { font-family: Poppins; font-weight: 900; font-size: 88px; letter-spacing: -0.01em; fill: #FFFFFF; }
+    .acento { fill: #FFBC10; }
+  </style>
+  <defs>
+    <linearGradient id="morado" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8F1EAE" />
+      <stop offset="1" stop-color="#D032FC" />
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="#140A1A" />
+  <circle cx="1080" cy="0" r="300" fill="url(#morado)" />
+
+  <rect x="98.55" y="400" width="96" height="12" rx="6" fill="url(#morado)" />
+  <text class="titulo" x="101.5" y="530">
+    <tspan x="101.5" y="530">Lo construimos</tspan>
+    <tspan x="101.5" y="627">junto a la</tspan>
+    <tspan x="101.5" y="724">comunidad sorda</tspan>
+    <tspan class="acento" x="101.5" y="821">de Talca</tspan>
+  </text>
+
+  <image id="logo" href="senaplay_logotipo_oscuro.svg" x="830.25" y="1156.4" width="151.2" height="128.8" />
+</svg>

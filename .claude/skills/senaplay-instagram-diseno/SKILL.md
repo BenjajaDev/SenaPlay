@@ -70,7 +70,7 @@ Poppins siempre (la fuente de la app). Títulos en **Black 900 o ExtraBold 800**
 ## 5. Logo
 
 - Solo los SVG oficiales ubicados en el §0 (ícono y logotipo, claro y oscuro); si faltan, se piden. **Nunca** lo redibujes, recolorees, recortes, rotes, deformes ni le agregues sombra, contorno o fondo.
-- **Caja del logotipo.** El SVG oficial es un cuadrado de 1024 con márgenes vacíos; las medidas de abajo (esquina, 12–16 %, proporción) se aplican al **dibujo**, que ocupa la caja `viewBox="153.75 219 716 610"` (proporción 0,852). `pieza.mjs` la aplica solo al incrustar el logo; para subirlo a Claude Design usa `node <skill>/scripts/pieza.mjs ajustar-logos <carpeta>`. Solo cambia el `viewBox`: las formas no se tocan.
+- **Caja y fondo del logotipo.** El SVG oficial es un cuadrado de 1024 con márgenes vacíos y un rectángulo de fondo. Las medidas de abajo (esquina, 12–16 %, proporción) se aplican al **dibujo**, que ocupa la caja `viewBox="153.75 219 716 610"` (proporción 0,852), y el logo va **sin fondo**, porque el fondo lo pone la pieza. `pieza.mjs` ajusta la caja y quita el fondo solo al incrustar el logo. Para usarlo en otra herramienta (Claude Design, Canva…), los derivados ya están en `docs/marca/logos/senaplay_logotipo_{oscuro,claro}_sin_fondo.svg` y `.png`; si faltan, `node <skill>/scripts/pieza.mjs ajustar-logos <carpeta>` los genera. Solo cambia el `viewBox` y se quita el rectángulo: las formas no se tocan.
 - En la esquina va el **logotipo** (manos + «SeñaPlay»), siempre, en **una** esquina de la zona útil (margen 6 % del ancho medido desde la zona segura), con ancho entre **12 % y 16 %** del lienzo (por defecto 14 % = 151,2 px) y su proporción original.
 - **Versión según el fondo de esa esquina:**
 

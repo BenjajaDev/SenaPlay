@@ -36,6 +36,21 @@ Logo: ancho `w = 151,2` (14 %), alto `h = 128,8` (proporción 0,852 de la caja a
   3. Bajada opcional en Poppins 500 `#D2C9E4`.
 - Mucho aire: el texto ocupa menos de un tercio del lienzo.
 
+## D · Tipográfico minimalista (la mezcla de A y C)
+
+Es la dirección preferida cuando se pide combinar la fuerza tipográfica de A con el aire de C.
+
+- Fondo: `#140A1A` plano.
+- Gráfico: un círculo con el degradado morado, de radio 300 y centrado en la esquina superior derecha (se sale del lienzo), siempre igual en toda la serie. Texto y logo nunca lo tocan.
+- Logo: `senaplay_logotipo_oscuro`, esquina **inferior derecha**, la misma en todas las láminas.
+- Jerarquía:
+  1. Texto clave en Poppins 900 de 88–120 px, blanco, con la palabra o frase que importa en `#FFBC10`.
+  2. Barra de acento de 96×12 px con el degradado morado sobre el texto (o, en una lámina con antetítulo, bajo él).
+  3. Bajada opcional en Poppins 500 de 44 px, `#D2C9E4`.
+  4. Si hay invitación, un botón «Síguenos» (píldora amarilla) o «Desliza →» en `#FFCF55`.
+- Un mensaje por lámina, de 8 palabras o menos; la serie de 5 láminas es: portada, el espacio, qué hay en la app, la comunidad, cierre.
+- El bloque de texto arranca alrededor de y = 400–560 y deja libre la mitad de abajo: el aire es parte del diseño.
+
 ## Coordenadas por formato
 
 | | post 4:5 (1080×1350) | cuadrado 1:1 (1080×1080) | story 9:16 (1080×1920) |

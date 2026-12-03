@@ -3,6 +3,7 @@
 #   - secret   HF_TOKEN  : token de Hugging Face con permiso de escritura
 #   - variable HF_SPACE  : opcional; por defecto "senaplay-ia" en la cuenta del token
 # El log del paso "Subir ai_module al Space" muestra la URL final del servidor.
+# En los pull requests a main solo corre el job `pruebas`; nunca se despliega.
 # Ver docs/05-despliegue.md.
 name: Desplegar IA
 
@@ -12,10 +13,17 @@ on:
     paths:
       - 'ai_module/**'
       - '.github/workflows/desplegar-ia.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ai_module/**'
+      - '.github/workflows/desplegar-ia.yml'
   workflow_dispatch:
 
+# Un grupo por rama: una ejecución nueva del mismo PR cancela la anterior, pero las de
+# un PR (refs/pull/N/merge) nunca cancelan un despliegue de main (refs/heads/main).
 concurrency:
-  group: desplegar-ia
+  group: desplegar-ia-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,6 +55,7 @@ jobs:
 
   desplegar:
     needs: pruebas
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

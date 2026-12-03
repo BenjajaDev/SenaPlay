@@ -82,6 +82,10 @@ def ruta_meta(ruta_pt: str) -> str:
     return os.path.splitext(ruta_pt)[0] + ".meta.json"
 
 
+def ruta_onnx(ruta_pt: str) -> str:
+    return os.path.splitext(ruta_pt)[0] + ".onnx"
+
+
 class PayloadLegado(TypedDict):
     """Lo que guarda scripts/train_model.py en data/models/dinamico_tcn.pt."""
 

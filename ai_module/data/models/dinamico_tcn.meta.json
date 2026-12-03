@@ -1,0 +1,85 @@
+{
+  "formato": "legado",
+  "arquitectura": "tcn",
+  "hiperparametros": {
+    "canales": [
+      64,
+      64,
+      96,
+      96
+    ],
+    "kernel_size": 3,
+    "dropout": 0.4,
+    "causal": false,
+    "proyeccion": null,
+    "pooling": "media",
+    "cabeza_oculta": 64
+  },
+  "clases": [
+    "G",
+    "J",
+    "Mi",
+    "Nombre",
+    "Presento",
+    "S",
+    "X",
+    "Yo",
+    "Z",
+    "ninguna"
+  ],
+  "T": 60,
+  "dim_entrada": 527,
+  "feature_spec_version": "1.0",
+  "preprocesamiento": {
+    "feature_spec_version": "1.0",
+    "extraccion": {
+      "fps_muestreo": 30,
+      "confianza_deteccion": 0.5,
+      "confianza_landmarks": 0.5
+    },
+    "partes": {
+      "pose_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "cara": {
+        "grupos": [
+          "labios",
+          "ojo_izq",
+          "ojo_der",
+          "ceja_izq",
+          "ceja_der",
+          "nariz"
+        ],
+        "indices_extra": []
+      }
+    },
+    "normalizacion": {
+      "marco_manos": "local",
+      "referencia_sin_pose": "neutral"
+    },
+    "remuestreo": {
+      "T": 60
+    },
+    "bloques_temporales": {
+      "posicion": true,
+      "velocidad": false,
+      "aceleracion": false
+    }
+  }
+}

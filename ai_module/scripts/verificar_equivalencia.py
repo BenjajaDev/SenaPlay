@@ -14,6 +14,10 @@ responde lo mismo que gestilingo-dev@d9f6cd4? (docs/ai/integracion_diseno.md §4
     git archive d9f6cd4 ai_module | tar -x -C <dir_ref>
     .venv/Scripts/python.exe -m scripts.verificar_equivalencia --referencia <dir_ref>/ai_module
 
+Con `--motor onnx` el candidato sirve el modelo con onnxruntime (MOTOR_INFERENCIA);
+la referencia siempre usa torch, así que la comparación mide también la diferencia
+entre motores (tolerancia de confianza 1e-4).
+
 Salidas (por defecto en docs/tesis/resultados_ia/integracion/):
     equivalencia.csv           una fila por caso
     equivalencia_resumen.json  conteos por categoría y resultado, commits
@@ -317,8 +321,11 @@ def _commit(arbol: str) -> str:
     return commit + ("-dirty" if sucio else "")
 
 
-def _correr(arbol: str, modo: str, casos_dir: str, salida: str) -> dict[str, dict]:
-    entorno = {**os.environ, "MODELO_DINAMICO": "tcn", "PYTHONIOENCODING": "utf-8"}
+def _correr(arbol: str, modo: str, casos_dir: str, salida: str,
+            motor: str = "torch") -> dict[str, dict]:
+    # La referencia ignora MOTOR_INFERENCIA: su servidor solo sabe de torch.
+    entorno = {**os.environ, "MODELO_DINAMICO": "tcn", "MOTOR_INFERENCIA": motor,
+               "PYTHONIOENCODING": "utf-8"}
     entorno.pop("PRECARGAR_MODELOS", None)
     proceso = subprocess.run([sys.executable, "-P", CONDUCTOR, "--arbol", arbol, "--modo", modo,
                               "--casos", casos_dir, "--salida", salida],
@@ -342,6 +349,8 @@ def _entorno() -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--referencia", required=True, help="ai_module de gestilingo-dev@d9f6cd4")
+    parser.add_argument("--motor", choices=["torch", "onnx"], default="torch",
+                        help="motor de inferencia del candidato (MOTOR_INFERENCIA)")
     parser.add_argument("--trabajo", default=None, help="carpeta para casos y respuestas (temporal)")
     parser.add_argument("--salidas", default=os.path.join(DIR_MODULO, "..", "docs", "tesis",
                                                           "resultados_ia", "integracion"))
@@ -355,7 +364,8 @@ def main(argv: list[str] | None = None) -> int:
 
     referencia = _correr(os.path.abspath(args.referencia), "referencia", casos_dir,
                          os.path.join(trabajo, "referencia.jsonl"))
-    candidato = _correr(DIR_MODULO, "candidato", casos_dir, os.path.join(trabajo, "candidato.jsonl"))
+    candidato = _correr(DIR_MODULO, "candidato", casos_dir, os.path.join(trabajo, "candidato.jsonl"),
+                        args.motor)
 
     filas = []
     for caso in casos:
@@ -390,6 +400,7 @@ def main(argv: list[str] | None = None) -> int:
         "commit_referencia": _commit(os.path.abspath(args.referencia)),
         "commit_candidato": _commit(DIR_MODULO),
         "modelo_dinamico": "tcn",
+        "motor_inferencia": args.motor,
         "tolerancias": {"confianza": TOL_CONFIANZA, "movimiento_muñeca": TOL_MOVIMIENTO},
         "casos": len(tabla),
         "por_resultado": dict(Counter(tabla.resultado)),

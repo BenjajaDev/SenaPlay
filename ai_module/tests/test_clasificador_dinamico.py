@@ -46,7 +46,7 @@ def _vectores() -> npt.NDArray[np.float32]:
     return np.zeros((12, 527), dtype=np.float32)
 
 
-def test_softmax_calza_con_la_definicion() -> None:
+def testsoftmax_calza_con_la_definicion() -> None:
     logits = [1.5, -0.3, 0.2]
     clasificador, _ = _clasificador(logits)
     ranking = clasificador.ranking_vectores_v1(_vectores())
@@ -60,7 +60,7 @@ def test_softmax_calza_con_la_definicion() -> None:
 
 @pytest.mark.parametrize("logits,ganadora", [([1000.0, 1001.0, 999.0], "b"),
                                              ([-1000.0, -1001.0, -999.0], "c")])
-def test_softmax_estable_con_logits_extremos(logits: list[float], ganadora: str) -> None:
+def testsoftmax_estable_con_logits_extremos(logits: list[float], ganadora: str) -> None:
     clasificador, _ = _clasificador(logits)
     ranking = clasificador.ranking_vectores_v1(_vectores())
     probabilidades = [p for _, p in ranking]

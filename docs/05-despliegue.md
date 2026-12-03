@@ -150,4 +150,6 @@ docker build -t senaplay-ia ai_module
 docker run --rm -p 7860:7860 senaplay-ia
 ```
 
+**Motor de inferencia.** El Space calcula los logits con PyTorch (`MOTOR_INFERENCIA=torch`, el valor por defecto). Con `MOTOR_INFERENCIA=onnx` usa onnxruntime desde `models_saved/dinamico.onnx` y `data/models/dinamico_tcn.onnx` (que `subir_space.py` ya sube) y `HILOS_ONNX` (defecto `1`) fija sus hilos de CPU. Tras reentrenar hay que correr `python -m training.exportar_onnx` y commitear los `.onnx`; la guía está en `ai_module/README.md` §3.4. Las imágenes siguen trayendo torch hasta que se cambie el `Dockerfile`.
+
 Las versiones de `ai_module/requirements-server.txt` están fijas a las del entrenamiento: `models_saved/estatico.pkl` es un pickle de scikit-learn y debe cargarse con la misma versión. Si se reentrena con otras versiones, actualizar ese archivo en el mismo commit.

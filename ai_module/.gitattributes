@@ -1,0 +1,5 @@
+# El .onnx guarda el SHA-256 del .meta.json (training/exportar_onnx.py): con otro
+# fin de línea (autocrlf en Windows) el hash no calzaría y el servidor no arrancaría.
+*.meta.json text eol=lf
+*.onnx binary
+*.pt binary

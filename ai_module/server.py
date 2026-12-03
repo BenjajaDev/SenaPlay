@@ -45,6 +45,7 @@ from inferencia.respuestas import (
     respuesta_estatica,
 )
 from preprocessing import extraction
+from preprocessing.detectores import FuenteDetectores
 from preprocessing.extraction import SecuenciaCruda
 
 logger = logging.getLogger("senaplay.ia")
@@ -97,6 +98,13 @@ def _modelo_dinamico(request: Request) -> ModeloDinamico:
     return modelo
 
 
+def _fuente_detectores(request: Request) -> FuenteDetectores:
+    fuente = getattr(request.app.state, "fuente_detectores", None)
+    if fuente is None:
+        raise HTTPException(503, "Modelo dinámico no disponible.")
+    return fuente
+
+
 @asynccontextmanager
 async def _ciclo_de_vida(app: FastAPI):
     _configurar_log()
@@ -124,9 +132,15 @@ async def _ciclo_de_vida(app: FastAPI):
             "está desactivada y cualquier tramo con movimiento recibe alguna seña. Úsalo solo "
             "para pruebas locales (antes de producción faltan negativos reales y recalibrar "
             "umbrales: tareas 4 y 5 de docs/ai/pendientes_integracion.md).", modelo.nombre)
-    if ajustes.precargar_modelos:
-        _obtener_modelo_estatico(app)
-    yield
+    # Detectores de MediaPipe: con la reserva se empiezan a crear aquí, en segundo plano.
+    app.state.fuente_detectores = extraction.crear_fuente_detectores(
+        modelo.cfg_extraccion, ajustes.reserva_detectores)
+    try:
+        if ajustes.precargar_modelos:
+            _obtener_modelo_estatico(app)
+        yield
+    finally:
+        app.state.fuente_detectores.cerrar()
 
 
 # ── Esquemas de entrada/salida (Pydantic) ─────────────────────────────────────
@@ -200,7 +214,7 @@ def inicio(request: Request):
         "total_señas": len(SEÑAS_REFERENCIA),
         "modelo_dinamico": None if modelo is None else modelo.nombre,
         "clases_dinamicas": [] if modelo is None else list(modelo.clases),
-        # En modo lstm, modelo_sin_seña es false: ese modelo no tiene clase de rechazo.
+        # Con un modelo exportado sin la clase «ninguna», modelo_sin_seña es false.
         "barreras_activas": None if modelo is None else barreras.barreras_activas(modelo.clase_rechazo),
     }
 
@@ -279,6 +293,7 @@ def clasificar_seña_video(req: VideoSena, request: Request):
     del modelo activo, y responde igual que /clasificar_frames.
     """
     modelo = _modelo_dinamico(request)
+    fuente = _fuente_detectores(request)
     ajustes = request.app.state.ajustes
 
     datos, sufijo = entrada.validar_video(req.video_base64, req.mime, ajustes.max_bytes_video)
@@ -289,7 +304,7 @@ def clasificar_seña_video(req: VideoSena, request: Request):
             ruta_temp = archivo_temp.name
         # Sin ffprobe: no se ejecuta un programa externo sobre un archivo del cliente.
         cruda = extraction.extraer_video(ruta_temp, modelo.cfg_extraccion, con_dispositivo=False,
-                                         max_cuadros=ajustes.max_cuadros_video)
+                                         max_cuadros=ajustes.max_cuadros_video, fuente=fuente)
     except extraction.DemasiadosCuadros as error:
         raise entrada.EntradaInvalida(
             413, f"El video tiene más de {error.maximo} cuadros; el máximo es {error.maximo}")
@@ -320,12 +335,13 @@ def clasificar_tramo_movimiento(req: TramoMovimiento, request: Request):
     seña con movimiento" y sigue con el modelo estático.
     """
     modelo = _modelo_dinamico(request)
+    fuente = _fuente_detectores(request)
     ajustes = request.app.state.ajustes
     # Todo el tramo se valida antes de crear el detector o decodificar nada.
     jpegs = entrada.validar_cuadros(req.frames, ajustes.max_cuadros_tramo, ajustes.max_bytes_cuadro)
     cuadros = entrada.decodificar_cuadros(jpegs)
 
-    cruda = extraction.extraer_cuadros(cuadros, req.fps, modelo.cfg_extraccion)
+    cruda = extraction.extraer_cuadros(cuadros, req.fps, modelo.cfg_extraccion, fuente=fuente)
     return _respuesta_dinamica(modelo, cruda)
 
 

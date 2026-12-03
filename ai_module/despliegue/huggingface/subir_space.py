@@ -2,7 +2,7 @@
 Publica el servidor de IA (ai_module/) en un Hugging Face Space con SDK Docker.
 
 Copia a una carpeta temporal SOLO lo que el servidor usa en producción
-(código, config, modelos, Dockerfile) más el README con la cabecera del Space,
+(paquetes de Python, config, modelos, Dockerfile) más el README con la cabecera del Space,
 y la sube en un único commit. Los archivos de esos tipos que ya no existen en
 el repo se borran del Space, para que quede igual a `main`.
 
@@ -19,34 +19,45 @@ import os
 import shutil
 import tempfile
 
-from huggingface_hub import HfApi
-
 DIR_AI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 README_SPACE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md")
 
-ARCHIVOS = [
+# Paquetes que el servidor importa (también los imports perezosos: `model.predict`
+# desde inferencia/modelos.py, `scripts.dataset_config_utils` para la TCN legada y
+# `models.tcn/lstm/gru` por nombre desde models/factory.py). Se suben completos:
+# `<paquete>/**/*.py`. training/, data/, tests/ y despliegue/ quedan fuera
+# (tests/test_importaciones.py documenta qué no debe entrar al servidor).
+PAQUETES = ["inferencia", "preprocessing", "models", "model", "common", "scripts"]
+
+# Archivos que no son código y que el servidor lee al arrancar o al clasificar.
+DATOS = [
     "Dockerfile",
     ".dockerignore",
     "requirements-server.txt",
     "server.py",
     "signs_reference.json",
     "config/dataset_config.yaml",
-    "model/*.py",
-    "scripts/*.py",
     "models_saved/estatico.pkl",
-    "models_mediapipe/*.task",
+    "models_saved/dinamico.pt",
+    "models_saved/dinamico.meta.json",
+    "models_saved/dinamico.onnx",
     "data/models/dinamico_tcn.pt",
+    "data/models/dinamico_tcn.onnx",
+    "data/models/dinamico_tcn.meta.json",
+    "models_mediapipe/*.task",
 ]
 
 # Lo que se borra del Space si ya no está en la subida (no toca .gitattributes).
-TIPOS_SINCRONIZADOS = ["*.py", "*.yaml", "*.json", "*.txt", "*.pkl", "*.pt", "*.task",
+TIPOS_SINCRONIZADOS = ["*.py", "*.yaml", "*.json", "*.txt", "*.pkl", "*.pt", "*.onnx", "*.task",
                        "Dockerfile", ".dockerignore"]
 
 
 def preparar(destino: str) -> list[str]:
-    copiados = []
-    for patron in ARCHIVOS:
-        coincidencias = glob.glob(os.path.join(DIR_AI, patron))
+    """Copia a `destino` los paquetes y datos del servidor; devuelve sus rutas relativas."""
+    copiados: list[str] = []
+    patrones = [f"{paquete}/**/*.py" for paquete in PAQUETES] + DATOS
+    for patron in patrones:
+        coincidencias = glob.glob(os.path.join(DIR_AI, patron), recursive=True)
         if not coincidencias:
             raise SystemExit(f"Falta {patron} en ai_module/ — ¿está commiteado?")
         for origen in coincidencias:
@@ -59,6 +70,8 @@ def preparar(destino: str) -> list[str]:
 
 
 def main(space: str, mensaje: str) -> None:
+    from huggingface_hub import HfApi  # acá y no arriba: preparar() se prueba sin él
+
     token = os.environ.get("HF_TOKEN")
     if not token:
         raise SystemExit("Falta la variable HF_TOKEN (token de Hugging Face con permiso de escritura).")

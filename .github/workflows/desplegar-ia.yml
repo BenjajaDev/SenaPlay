@@ -3,6 +3,7 @@
 #   - secret   HF_TOKEN  : token de Hugging Face con permiso de escritura
 #   - variable HF_SPACE  : opcional; por defecto "senaplay-ia" en la cuenta del token
 # El log del paso "Subir ai_module al Space" muestra la URL final del servidor.
+# En los pull requests a main solo corre el job `pruebas`; nunca se despliega.
 # Ver docs/05-despliegue.md.
 name: Desplegar IA
 
@@ -12,14 +13,53 @@ on:
     paths:
       - 'ai_module/**'
       - '.github/workflows/desplegar-ia.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ai_module/**'
+      - '.github/workflows/desplegar-ia.yml'
   workflow_dispatch:
 
+# Un grupo por rama: una ejecución nueva del mismo PR cancela la anterior, pero las de
+# un PR (refs/pull/N/merge) nunca cancelan un despliegue de main (refs/heads/main).
 concurrency:
-  group: desplegar-ia
+  group: desplegar-ia-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Antes de publicar: toda la suite, incluida tests/test_subida_space.py, que
+  # levanta el servidor con lo que subir_space.py sube al Space.
+  pruebas:
+    runs-on: ubuntu-latest
+    # La misma imagen base del Dockerfile del Space. En el runner de Ubuntu, importar
+    # mediapipe falla: arrastra sounddevice, que intenta conectarse a PulseAudio.
+    container: python:3.11-slim
+    defaults:
+      run:
+        working-directory: ai_module
+    steps:
+      - uses: actions/checkout@v4
+
+      # Las mismas librerías del sistema que instala el Dockerfile (mediapipe).
+      - name: Instalar librerías del sistema
+        run: apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 libportaudio2
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-py311-${{ hashFiles('ai_module/requirements-test.txt', 'ai_module/requirements-server.txt') }}
+
+      # --only-binary :all: evita ejecutar setup.py de sdists al instalar (cadena de
+      # suministro); todas las dependencias publican wheels para cp311 manylinux.
+      - name: Instalar dependencias
+        run: 'pip install --only-binary :all: --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-test.txt'
+
+      - name: Correr las pruebas
+        run: python -m pytest
+
   desplegar:
+    needs: pruebas
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +68,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      - run: pip install huggingface_hub
+      # Solo wheels y versión fija: este job tiene el token de escritura del Space,
+      # así que no puede tomar una versión nueva sin revisarla.
+      - run: 'pip install --only-binary :all: huggingface_hub==2.5.0'
 
       - name: Subir ai_module al Space
         env:

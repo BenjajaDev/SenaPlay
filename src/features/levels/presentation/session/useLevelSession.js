@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import announce from '../../../../core/a11y/announce';
 import haptics from '../../../../core/feedback/haptics';
-import { normalizeHint } from '../../../signs/domain/signDescription';
 import { ANSWER_STATUS, evaluateAnswer } from '../../domain/evaluateAnswer';
+import { resolveHint } from '../../domain/exerciseHint';
 import { computeScore, computeStars } from '../../domain/scoring';
 import { createInitialSession, SESSION_EVENTS, SESSION_STATUS, sessionReducer } from '../../domain/sessionMachine';
 
@@ -110,20 +110,15 @@ export default function useLevelSession({ level, startingLives, scoringRules, on
     dispatch({ type: SESSION_EVENTS.SUBMIT, result: { status: ANSWER_STATUS.INCORRECT, message: mistake.message } });
   }, []);
 
-  const showHint = useCallback(
-    (signKey) => {
-      // Sin signKey = pista general del ejercicio (botón ampolleta).
-      const normalized = signKey ? normalizeHint(null, signKey) : normalizeHint(exercise?.hint, exercise?.sign);
-      if (!normalized) {
-        setHint({ title: 'Pista', texto: 'Observa con calma la forma de la mano y la posición de los dedos.', parametros: [] });
-      } else {
-        setHint({ ...normalized, title: signKey ? `Pista: ${String(signKey).toLocaleUpperCase('es')}` : 'Pista' });
-      }
-      dispatch({ type: SESSION_EVENTS.USE_HINT });
-      haptics.tap();
-    },
-    [exercise],
-  );
+  // Pista de la ampolleta: describe la seña sin nombrarla y cuenta como pista
+  // usada. El nombre (mantener presionada una seña) es aparte y gratis: ver
+  // signs/presentation/SignNameHint.
+  const showHint = useCallback(() => {
+    const resolved = resolveHint(exercise, { matched: answer });
+    setHint(resolved ?? { title: 'Pista', texto: 'Observa con calma la forma de la mano y la posición de los dedos.', parametros: [] });
+    dispatch({ type: SESSION_EVENTS.USE_HINT });
+    haptics.tap();
+  }, [exercise, answer]);
 
   const actions = useMemo(
     () => ({
@@ -136,7 +131,6 @@ export default function useLevelSession({ level, startingLives, scoringRules, on
         setAttempt((prev) => prev + 1);
         dispatch({ type: SESSION_EVENTS.RESTART, lives });
       },
-      showHint,
       toggleHint: () => (hint ? setHint(null) : showHint()),
       closeHint: () => setHint(null),
     }),

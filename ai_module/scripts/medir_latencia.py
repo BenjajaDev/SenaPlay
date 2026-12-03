@@ -2,7 +2,9 @@
 Latencia del servidor por etapa, con cuadros sintéticos (pendiente de la
 sección 4.3.5 de la tesis).
 
-Mide /clasificar_frames en el proceso, con cada modelo dinámico (tcn y exportado):
+Mide /clasificar_frames en el proceso, con cada modelo dinámico (tcn y exportado) y
+cada motor de inferencia pedido con --motores (torch por defecto; onnx usa onnxruntime
+con HILOS_ONNX=1):
 
     decodificacion   validar + decodificar los JPEG del tramo (base64 → imagen)
     crear_detector   crear el HolisticLandmarker (el servidor crea uno por petición)
@@ -25,10 +27,11 @@ anotado en el entorno.
 
     cd ai_module
     .venv/Scripts/python.exe -m scripts.medir_latencia
+    .venv/Scripts/python.exe -m scripts.medir_latencia --motores torch onnx
 
 Salidas en docs/tesis/resultados_ia/integracion/:
-    latencia_servidor.csv          una fila por medición (modelo, etapa, repetición, ms)
-    latencia_servidor_resumen.csv  mediana, media, p5, p95, mín. y máx. por modelo y etapa
+    latencia_servidor.csv          una fila por medición (modelo, motor, etapa, repetición, ms)
+    latencia_servidor_resumen.csv  mediana, media, p5, p95, mín. y máx. por modelo, motor y etapa
     entorno_latencia.json          commit, CPU, hilos, parámetros y pip freeze
 """
 
@@ -75,8 +78,8 @@ def _ms(inicio: float) -> float:
     return (time.perf_counter() - inicio) * 1000
 
 
-def medir_modelo(modo: str, cuadros: list[str], fps: float, calentamiento: int, mediciones: int,
-                 semilla: int) -> list[dict]:
+def medir_modelo(modo: str, motor: str, cuadros: list[str], fps: float, calentamiento: int,
+                 mediciones: int, semilla: int) -> list[dict]:
     from fastapi.testclient import TestClient
 
     import server
@@ -85,7 +88,7 @@ def medir_modelo(modo: str, cuadros: list[str], fps: float, calentamiento: int, 
     from preprocessing import extraction
     from tests.sintetico import secuencia_sintetica
 
-    ajustes = cargar_ajustes(modelo_dinamico=modo)
+    ajustes = cargar_ajustes(modelo_dinamico=modo, motor_inferencia=motor)
     filas = []
     with TestClient(server.crear_app(ajustes)) as cliente:
         modelo = cliente.app.state.modelo_dinamico
@@ -123,7 +126,7 @@ def medir_modelo(modo: str, cuadros: list[str], fps: float, calentamiento: int, 
 
             if repeticion >= calentamiento:
                 for etapa in ETAPAS:
-                    filas.append({"modelo": modo, "etapa": etapa, "repeticion": repeticion - calentamiento,
+                    filas.append({"modelo": modo, "motor": motor, "etapa": etapa, "repeticion": repeticion - calentamiento,
                                   "cuadros": len(cuadros), "ms": round(tiempos[etapa], 3)})
     return filas
 
@@ -145,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--calentamiento", type=int, default=20)
     parser.add_argument("--mediciones", type=int, default=200)
     parser.add_argument("--modelos", nargs="+", default=["tcn", "exportado"], choices=["tcn", "exportado"])
+    parser.add_argument("--motores", nargs="+", default=["torch"], choices=["torch", "onnx"],
+                        help="motores de inferencia a medir")
     parser.add_argument("--semilla", type=int, default=20261031)
     parser.add_argument("--salidas", default=SALIDAS)
     args = parser.parse_args(argv)
@@ -162,14 +167,17 @@ def main(argv: list[str] | None = None) -> int:
     cuadros = _cuadros_sinteticos(args.cuadros, args.ancho, args.alto, args.calidad, args.semilla)
     filas = []
     for modo in args.modelos:
-        print(f"[latencia] {modo}: {args.calentamiento} de calentamiento + {args.mediciones} mediciones…")
-        filas += medir_modelo(modo, cuadros, args.fps, args.calentamiento, args.mediciones, args.semilla)
+        for motor in args.motores:
+            print(f"[latencia] {modo} con {motor}: {args.calentamiento} de calentamiento + "
+                  f"{args.mediciones} mediciones…")
+            filas += medir_modelo(modo, motor, cuadros, args.fps, args.calentamiento,
+                                  args.mediciones, args.semilla)
 
     tabla = pd.DataFrame(filas)
     salidas = os.path.abspath(args.salidas)
     os.makedirs(salidas, exist_ok=True)
     tabla.to_csv(os.path.join(salidas, "latencia_servidor.csv"), index=False)
-    resumen = (tabla.groupby(["modelo", "etapa"], sort=False)["ms"]
+    resumen = (tabla.groupby(["modelo", "motor", "etapa"], sort=False)["ms"]
                .agg(n="count", mediana="median", media="mean",
                     p5=lambda s: s.quantile(0.05), p95=lambda s: s.quantile(0.95),
                     minimo="min", maximo="max").round(2).reset_index())

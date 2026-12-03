@@ -135,7 +135,7 @@ El servidor usa ~500 MB de RAM con los dos modelos cargados, más que los 512 MB
 2. En GitHub, **Settings → Secrets and variables → Actions**:
    - *Secret* `HF_TOKEN` con ese token.
    - *Variable* `HF_SPACE` (opcional): nombre del Space. Por defecto `senaplay-ia`, en la cuenta dueña del token.
-3. **Actions → Desplegar IA → Run workflow** (o cualquier push a `main` que toque `ai_module/`). El script crea el Space si no existe y sube solo código, config y modelos.
+3. **Actions → Desplegar IA → Run workflow** (o cualquier push a `main` que toque `ai_module/`). El script crea el Space si no existe y sube solo código, config y modelos. Qué paquetes y archivos sube está en `PAQUETES` y `DATOS` de `ai_module/despliegue/huggingface/subir_space.py`; `ai_module/tests/test_subida_space.py` levanta el servidor con exactamente eso y falla si falta algo (si el servidor importa un paquete nuevo, súmalo a `PAQUETES`).
 
 **Verificar** en `https://<usuario-de-hf>-senaplay-ia.hf.space/`:
 

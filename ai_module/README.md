@@ -191,6 +191,28 @@ incompleto, en revisión), poné `activa: false` en su entrada de
 
 ---
 
+### 3.4 Servir el modelo con onnxruntime (sin torch)
+
+El servidor calcula los logits con PyTorch por defecto. Con `MOTOR_INFERENCIA=onnx` usa
+onnxruntime y no importa torch. Cada vez que cambie un `.pt` hay que exportarlo y subir los
+archivos nuevos al repo:
+
+```bash
+python -m training.exportar_onnx                 # models_saved/dinamico.pt y data/models/dinamico_tcn.pt
+python -m training.exportar_onnx --modelo models_saved/dinamico.pt
+```
+
+Genera `<modelo>.onnx` (forma de entrada fija, logits sin softmax) y, para la TCN legada,
+`dinamico_tcn.meta.json`. El `.onnx` guarda el SHA-256 del `.pt` y del meta: si no coinciden,
+el servidor no arranca y `tests/test_motor_onnx.py` falla.
+
+| Variable | Valor | Efecto |
+|---|---|---|
+| `MOTOR_INFERENCIA` | `torch` (defecto) \| `onnx` | Con `onnx` se exigen `<modelo>.onnx` y `<modelo>.meta.json` junto al `.pt` (que ya no hace falta) y el paquete `onnxruntime`. |
+| `HILOS_ONNX` | entero ≥ 1 (defecto `1`) | Hilos de CPU de onnxruntime. |
+
+---
+
 ## 4. De local a Supabase (post-desarrollo)
 
 Local (`data/raw_videos/` + extracción in situ) y Supabase deben confluir al

@@ -87,7 +87,7 @@ class ModeloInvalido(ValueError):
     """El checkpoint no es el modelo que dice la configuración."""
 
 
-def _softmax(logits: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+def softmax(logits: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
     """Softmax estable (resta el máximo) en float64; el resultado vuelve a float32."""
     exponentes = np.exp(logits.astype(np.float64) - np.max(logits))
     return (exponentes / exponentes.sum()).astype(np.float32)
@@ -139,7 +139,7 @@ class ClasificadorDinamico:
         return dict(self._preprocesador.spec.extraccion)
 
     def _ranking(self, entrada: np.ndarray) -> list[tuple[str, float]]:
-        probabilidades = _softmax(self._motor.logits(entrada)).tolist()
+        probabilidades = softmax(self._motor.logits(entrada)).tolist()
         # sorted es estable: ante un empate gana la clase de menor índice, igual que argmax.
         return sorted(zip(self._etiquetas, probabilidades), key=lambda par: -par[1])
 

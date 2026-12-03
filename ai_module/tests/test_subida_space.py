@@ -44,6 +44,8 @@ _PROGRAMA = textwrap.dedent("""
         assert estado.json()["modelo_estatico_listo"] is True, estado.text
         motor = os.environ["MOTOR_INFERENCIA"]
         assert f" con {motor} " in cliente.app.state.modelo_dinamico.describir()
+        # Con los ajustes por defecto, la reserva precalienta detectores reales al arrancar.
+        assert type(cliente.app.state.fuente_detectores).__name__ == "ReservaPrecalentada"
         secuencia = cliente.post("/clasificar_secuencia",
                                  json={"frames": [[0.0] * 527] * 30, "fps": 30})
         assert secuencia.status_code == 200, secuencia.text
@@ -64,7 +66,9 @@ def space(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.mark.parametrize("modelo", ["tcn", "exportado"])
 def test_el_space_arranca_y_responde_solo_con_lo_que_se_sube(space: Path, modelo: str, motor: str):
     pytest.importorskip(PAQUETE_DEL_MOTOR[motor])
-    entorno = {clave: valor for clave, valor in os.environ.items() if clave != "PYTHONPATH"}
+    # Sin RESERVA_DETECTORES (conftest lo deja en 0): el Space corre con la reserva por defecto.
+    entorno = {clave: valor for clave, valor in os.environ.items()
+               if clave not in ("PYTHONPATH", "RESERVA_DETECTORES")}
     entorno.update(MODELO_DINAMICO=modelo, MOTOR_INFERENCIA=motor, PRECARGAR_MODELOS="1")
     resultado = subprocess.run([sys.executable, "-c", _PROGRAMA], cwd=space, env=entorno,
                                capture_output=True, text=True, timeout=300)

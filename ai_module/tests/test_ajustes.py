@@ -13,7 +13,7 @@ from inferencia.ajustes import DIR_MODULO, AjustesInvalidos, cargar_ajustes
 @pytest.fixture(autouse=True)
 def _entorno_limpio(monkeypatch):
     for variable in ("MODELO_DINAMICO", "MOTOR_INFERENCIA", "HILOS_ONNX", "RUTA_MODELO_TCN", "RUTA_MODELO_EXPORTADO",
-                     "RUTA_MODELO_ESTATICO", "PRECARGAR_MODELOS", "MAX_CUADROS_VIDEO"):
+                     "RUTA_MODELO_ESTATICO", "PRECARGAR_MODELOS", "MAX_CUADROS_VIDEO", "RESERVA_DETECTORES"):
         monkeypatch.delenv(variable, raising=False)
 
 
@@ -24,6 +24,7 @@ def test_por_defecto_sirve_la_tcn_legada():
     assert ajustes.max_cuadros_tramo == 120 and ajustes.max_cuadros_video == 300
     assert ajustes.precargar_modelos is False
     assert ajustes.motor_inferencia == "torch" and ajustes.hilos_onnx == 1
+    assert ajustes.reserva_detectores == 2
 
 
 @pytest.mark.parametrize("valor", ["exportado", "lstm"])
@@ -170,3 +171,17 @@ def test_falta_el_paquete_del_motor(monkeypatch, motor, paquete):
                         lambda nombre, *args: None if nombre == paquete else buscar(nombre, *args))
     with pytest.raises(AjustesInvalidos, match=f"MOTOR_INFERENCIA={motor}: falta instalar el paquete {paquete}"):
         cargar_ajustes(motor_inferencia=motor)
+
+
+@pytest.mark.parametrize("valor", [0, 1, 8])
+def test_reserva_de_detectores_acepta_de_0_a_8(monkeypatch, valor):
+    monkeypatch.setenv("RESERVA_DETECTORES", str(valor))
+    assert cargar_ajustes().reserva_detectores == valor
+
+
+@pytest.mark.parametrize("valor, limite", [("-1", "mayor o igual que 0"), ("9", "menor o igual que 8"),
+                                           ("dos", "un número entero")])
+def test_reserva_de_detectores_fuera_de_rango_nombra_la_variable(monkeypatch, valor, limite):
+    monkeypatch.setenv("RESERVA_DETECTORES", valor)
+    with pytest.raises(AjustesInvalidos, match=f"RESERVA_DETECTORES: debe ser {limite}"):
+        cargar_ajustes()

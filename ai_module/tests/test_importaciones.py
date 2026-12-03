@@ -37,6 +37,18 @@ def test_el_servidor_no_carga_dependencias_de_entrenamiento():
     assert salida == "[]"
 
 
+def test_sin_reserva_de_detectores_el_servidor_no_importa_mediapipe_al_arrancar():
+    salida = _en_proceso_limpio(
+        "import sys\n"
+        "from fastapi.testclient import TestClient\n"
+        "import server\n"
+        "with TestClient(server.app) as cliente:\n"
+        "    assert cliente.get('/').json()['modelo_dinamico_listo'] is True\n"
+        "print('mediapipe' in sys.modules)",
+        entorno={"RESERVA_DETECTORES": "0"})
+    assert salida == "False"
+
+
 @pytest.mark.parametrize("modulo", SCRIPTS_LEGADOS)
 def test_scripts_legados_importan(modulo):
     _en_proceso_limpio(f"import {modulo}")

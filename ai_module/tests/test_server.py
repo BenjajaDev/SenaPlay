@@ -20,6 +20,7 @@ from models import checkpoint
 from models.factory import construir_modelo
 from preprocessing.normalization import a_matriz_base, normalizar
 from preprocessing.spec import FeatureSpec
+from tests.detectores_falsos import FuenteFalsa
 from tests.sintetico import secuencia_sintetica
 
 CLAVES_ESTADO = {"app", "modelo_estatico_listo", "modelo_dinamico_listo", "total_señas",
@@ -198,6 +199,57 @@ def test_clasificar_frames_aplica_las_barreras(cliente, monkeypatch):
     deteccion_desde(monkeypatch, quieta)
     r = cliente.post("/clasificar_frames", json={"frames": [_jpeg_b64()] * len(quieta)})
     assert r.json()["motivo"] == "poco_movimiento"
+
+
+@pytest.fixture
+def fuente_falsa(monkeypatch):
+    """Reemplaza la fábrica de fuentes del servidor; guarda con qué se la pidió."""
+    import preprocessing.extraction as extraction
+
+    fuente = FuenteFalsa()
+    pedidos = []
+
+    def crear(cfg_extraccion, reserva):
+        pedidos.append((dict(cfg_extraccion), reserva))
+        return fuente
+
+    monkeypatch.setattr(extraction, "crear_fuente_detectores", crear)
+    fuente.pedidos = pedidos
+    return fuente
+
+
+def test_la_fuente_de_detectores_se_crea_al_arrancar_y_se_cierra_al_apagar(fuente_falsa):
+    with TestClient(server.crear_app(cargar_ajustes(reserva_detectores=3))) as c:
+        modelo = c.app.state.modelo_dinamico
+        assert fuente_falsa.pedidos == [(dict(modelo.cfg_extraccion), 3)]
+        assert c.app.state.fuente_detectores is fuente_falsa
+        assert fuente_falsa.cierres == 0
+    assert fuente_falsa.cierres == 1
+
+
+def test_la_fuente_se_cierra_aunque_el_servidor_falle_mientras_corre(fuente_falsa):
+    with pytest.raises(RuntimeError, match="falla"):
+        with TestClient(server.crear_app(cargar_ajustes())):
+            raise RuntimeError("falla")
+    assert fuente_falsa.cierres == 1
+
+
+def test_las_rutas_dinamicas_toman_el_detector_de_la_fuente(fuente_falsa, monkeypatch, tmp_path, sin_ffprobe):
+    import preprocessing.extraction as extraction
+
+    timestamps = []
+    monkeypatch.setattr(extraction, "detectar_frame", lambda d, i, timestamp_ms=None: (
+        timestamps.append(timestamp_ms), {"mano_izq": None, "mano_der": None, "pose": None, "cara": None})[1])
+    with TestClient(server.crear_app(cargar_ajustes())) as c:
+        r = c.post("/clasificar_frames", json={"frames": [_jpeg_b64()] * 3, "fps": 15})
+        assert r.status_code == 200 and fuente_falsa.prestamos == 1
+        assert timestamps == [0, 67, 134]
+        timestamps.clear()
+        r = c.post("/clasificar_video", json={"video_base64": mp4_b64(tmp_path, 4), "mime": "video/mp4"})
+        assert r.status_code == 200 and fuente_falsa.prestamos == 2
+        assert timestamps == [0, 33, 66, 99]
+    # Cada petición usó un detector propio, cerrado al terminar.
+    assert [d.cierres for d in fuente_falsa.fabrica.creados] == [1, 1]
 
 
 def test_sin_arrancar_no_hay_modelo_dinamico():

@@ -26,7 +26,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from common.rutas import DIR_MODELOS_MEDIAPIPE
-from preprocessing.detectores import DetectoresFrescos, DetectorHolistic, FuenteDetectores
+from preprocessing.detectores import (DetectoresFrescos, DetectorHolistic, FuenteDetectores,
+                                      ReservaPrecalentada)
 from preprocessing.spec import N_CARA_TOTAL, N_MANO, N_POSE_TOTAL
 
 if TYPE_CHECKING:
@@ -127,6 +128,17 @@ def crear_detector(cfg_extraccion: dict, modo_video: bool = True) -> DetectorHol
 def fuente_fresca(cfg_extraccion: Mapping[str, float]) -> FuenteDetectores:
     """Un detector nuevo por extracción, creado al pedirlo (el dataset y los scripts)."""
     return DetectoresFrescos(partial(crear_detector, dict(cfg_extraccion), modo_video=True))
+
+
+def crear_fuente_detectores(cfg_extraccion: Mapping[str, float], reserva: int) -> FuenteDetectores:
+    """
+    La fuente del servidor: con `reserva` 0, detectores frescos; con más, una
+    `ReservaPrecalentada` de ese tamaño (arranca a crear detectores de inmediato).
+    """
+    if reserva == 0:
+        return fuente_fresca(cfg_extraccion)
+    return ReservaPrecalentada(partial(crear_detector, dict(cfg_extraccion), modo_video=True),
+                               reserva)
 
 
 def _a_array(landmarks: Sequence[NormalizedLandmark], largo: int) -> tuple[np.ndarray, float]:

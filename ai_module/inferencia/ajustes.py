@@ -14,6 +14,9 @@ modelo, o ninguno.
                           (models_saved/dinamico.pt; TCN, GRU o LSTM con features 2.0)
     MODELO_DINAMICO=lstm  alias de «exportado» (mismo archivo y adaptador)
 
+    RESERVA_DETECTORES=2    detectores de MediaPipe precalentados (0 a 8; 0 los crea en
+                            cada petición, como antes de existir la reserva)
+
     MOTOR_INFERENCIA=torch  calcula los logits con PyTorch desde el .pt (por defecto)
     MOTOR_INFERENCIA=onnx   los calcula con onnxruntime desde el .onnx y el .meta.json
                             contiguos al .pt (python -m training.exportar_onnx); el
@@ -27,7 +30,7 @@ import os
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import PositiveInt, ValidationError, field_validator, model_validator
+from pydantic import Field, PositiveInt, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from models.checkpoint import ruta_meta, ruta_onnx
@@ -59,6 +62,11 @@ class Ajustes(BaseSettings):
     # primera seña de cada arranque espera varios segundos y la app la da por
     # perdida (timeout de 2,5 s del estático). El dinámico se carga siempre.
     precargar_modelos: bool = False
+    # Detectores de MediaPipe que se mantienen listos (creados en segundo plano; cada
+    # uno sirve para una sola petición, ver preprocessing/detectores.py). Crear uno
+    # cuesta ~160 ms de cada petición dinámica; 0 los crea al recibirla. Cada detector
+    # guardado ocupa memoria: ver docs/05-despliegue.md.
+    reserva_detectores: int = Field(default=2, ge=0, le=8)
 
     # ── Límites de entrada (ver docs/ai/integracion_diseno.md §6) ──
     # El visor manda tramos de ≤ 3,4 s a 15 fps (~51 cuadros) y clips de ≤ 4 s:
@@ -135,6 +143,8 @@ class Ajustes(BaseSettings):
 _MENSAJES = {
     "literal_error": "debe ser uno de {esperado} (llegó {valor!r})",
     "greater_than": "debe ser mayor que 0 (llegó {valor!r})",
+    "greater_than_equal": "debe ser mayor o igual que {ge} (llegó {valor!r})",
+    "less_than_equal": "debe ser menor o igual que {le} (llegó {valor!r})",
     "int_parsing": "debe ser un número entero (llegó {valor!r})",
     "bool_parsing": "debe ser 1/0 o true/false (llegó {valor!r})",
 }
@@ -146,9 +156,10 @@ def _describir(error: ValidationError) -> str:
         campo = ".".join(str(parte) for parte in detalle["loc"]).upper()
         plantilla = _MENSAJES.get(detalle["type"])
         if plantilla:
+            contexto = detalle.get("ctx", {})
             mensaje = plantilla.format(valor=detalle.get("input"),
-                                       esperado=str(detalle.get("ctx", {}).get("expected", ""))
-                                       .replace(" or ", " o "))
+                                       esperado=str(contexto.get("expected", "")).replace(" or ", " o "),
+                                       ge=contexto.get("ge"), le=contexto.get("le"))
         else:
             mensaje = str(detalle["msg"]).removeprefix("Value error, ")
         lineas.append(f"  - {campo}: {mensaje}" if campo else f"  - {mensaje}")

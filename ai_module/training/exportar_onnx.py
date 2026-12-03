@@ -29,7 +29,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import onnx  # noqa: E402
 import torch  # noqa: E402
 
-from common.rutas import DIR_AI, DIR_MODELOS_GUARDADOS, relativa  # noqa: E402
+from common.rutas import (DIR_AI, DIR_MODELOS_GUARDADOS, relativa,  # noqa: E402
+                           ruta_pt_dentro_de_ai_module)
 from models import checkpoint  # noqa: E402
 from models.formato_onnx import (FORMATO_ONNX, NOMBRE_ENTRADA, NOMBRE_SALIDA, OPSET,  # noqa: E402
                                  PropiedadesOnnx, serializar_clases, sha256_de)
@@ -77,8 +78,8 @@ def exportar(ruta_pt: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--modelo", type=Path, nargs="+", default=list(MODELOS_POR_DEFECTO),
-                        help="checkpoints .pt a exportar (por defecto, los dos del servidor)")
+    parser.add_argument("--modelo", type=ruta_pt_dentro_de_ai_module, nargs="+", default=list(MODELOS_POR_DEFECTO),
+                        help="checkpoints .pt a exportar, dentro de ai_module/ (por defecto, los dos del servidor)")
     args = parser.parse_args(argv)
     for ruta_pt in args.modelo:
         ruta_pt = ruta_pt.resolve()

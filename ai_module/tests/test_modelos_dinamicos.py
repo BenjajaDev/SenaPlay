@@ -3,6 +3,8 @@ Adaptadores del puerto ModeloDinamico con los checkpoints reales del repo:
 TCNLegado (producción) y ModeloExportado (TCN/GRU/LSTM con features 2.0).
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 import torch
@@ -13,6 +15,7 @@ from inferencia.modelos import cargar_modelo_dinamico
 from inferencia.puerto import ModeloDinamico
 from models import checkpoint
 from models.factory import construir_modelo
+from model.motores import MotorTorch
 from model.predict import CLASE_SIN_SEÑA, ModeloExportado, ModeloInvalido, TCNLegado
 from preprocessing.normalization import a_matriz_base, normalizar
 from preprocessing.spec import FeatureSpec
@@ -32,6 +35,19 @@ def tcn() -> TCNLegado:
 @pytest.fixture(scope="module")
 def exportado() -> ModeloExportado:
     return cargar_modelo_dinamico(cargar_ajustes(modelo_dinamico="exportado"))
+
+
+CFG_EXTRACCION = {"fps_muestreo": 30, "confianza_deteccion": 0.5, "confianza_landmarks": 0.5}
+
+
+def _exportado(ruta: str | Path) -> ModeloExportado:
+    motor = MotorTorch(Path(ruta))
+    return ModeloExportado(motor.meta, motor)
+
+
+def _tcn_legado(ruta: str | Path) -> TCNLegado:
+    motor = MotorTorch(Path(ruta))
+    return TCNLegado(motor.meta, motor, CFG_EXTRACCION)
 
 
 def _guardar_exportado(ruta, arquitectura="lstm", clases=("a", "b"), spec=None) -> str:
@@ -70,30 +86,30 @@ def test_lstm_es_alias_de_exportado(exportado):
 
 @pytest.mark.parametrize("arquitectura", ["tcn", "gru", "lstm"])
 def test_exportado_acepta_las_tres_arquitecturas(tmp_path, arquitectura):
-    modelo = ModeloExportado(_guardar_exportado(tmp_path / "m.pt", arquitectura))
+    modelo = _exportado(_guardar_exportado(tmp_path / "m.pt", arquitectura))
     assert modelo.meta["arquitectura"] == arquitectura
 
 
 def test_exportado_con_ninguna_tiene_clase_de_rechazo(tmp_path):
     ruta = _guardar_exportado(tmp_path / "m.pt", clases=("a", CLASE_SIN_SEÑA))
-    assert ModeloExportado(ruta).clase_rechazo == CLASE_SIN_SEÑA
+    assert _exportado(ruta).clase_rechazo == CLASE_SIN_SEÑA
 
 
 def test_exportado_sin_ninguna_no_tiene_clase_de_rechazo(tmp_path):
-    assert ModeloExportado(_guardar_exportado(tmp_path / "m.pt")).clase_rechazo is None
+    assert _exportado(_guardar_exportado(tmp_path / "m.pt")).clase_rechazo is None
 
 
 def test_exportado_con_arquitectura_no_permitida_no_carga(tmp_path, monkeypatch):
     ruta = _guardar_exportado(tmp_path / "m.pt", "lstm")
     monkeypatch.setattr(ModeloExportado, "ARQUITECTURAS", frozenset({"tcn", "gru"}))
     with pytest.raises(ModeloInvalido, match="arquitectura 'lstm'"):
-        ModeloExportado(ruta)
+        _exportado(ruta)
 
 
 def test_exportado_con_features_1_0_no_carga(tmp_path):
     ruta = _guardar_exportado(tmp_path / "m.pt", spec=FeatureSpec.v1())
     with pytest.raises(ModeloInvalido, match="features 1.0"):
-        ModeloExportado(ruta)
+        _exportado(ruta)
 
 
 @pytest.mark.parametrize("nombre", ["tcn", "exportado"])
@@ -118,14 +134,13 @@ def test_ranking_vectores_v1_rechaza_formas_invalidas(nombre, forma, tcn, export
 def test_ruta_tcn_apuntando_al_exportado_no_carga():
     ajustes = cargar_ajustes(modelo_dinamico="tcn")
     with pytest.raises(ModeloInvalido, match="features 2.0"):
-        TCNLegado(str(ajustes.ruta_modelo_exportado), {"fps_muestreo": 30, "confianza_deteccion": 0.5,
-                                                  "confianza_landmarks": 0.5})
+        _tcn_legado(ajustes.ruta_modelo_exportado)
 
 
 def test_ruta_exportado_apuntando_a_la_tcn_legada_no_carga():
     ajustes = cargar_ajustes()
     with pytest.raises(ModeloInvalido, match="features 1.0"):
-        ModeloExportado(str(ajustes.ruta_modelo_tcn))
+        _exportado(ajustes.ruta_modelo_tcn)
 
 
 def test_tcn_sin_clase_de_rechazo_no_carga(tmp_path):
@@ -135,7 +150,7 @@ def test_tcn_sin_clase_de_rechazo_no_carga(tmp_path):
     torch.save({"estado": ModeloTCN(527, 2).state_dict(), "etiquetas": ["a", "b"],
                 "longitud_secuencia": 60, "entrada": 527}, ruta)
     with pytest.raises(ModeloInvalido, match="ninguna"):
-        TCNLegado(ruta, {"fps_muestreo": 30, "confianza_deteccion": 0.5, "confianza_landmarks": 0.5})
+        _tcn_legado(ruta)
 
 
 def _ranking_legado(cruda, modelo_legado, etiquetas):

@@ -13,16 +13,24 @@ modelo, o ninguno.
                           modelo exportado por training/select_model.py
                           (models_saved/dinamico.pt; TCN, GRU o LSTM con features 2.0)
     MODELO_DINAMICO=lstm  alias de «exportado» (mismo archivo y adaptador)
+
+    MOTOR_INFERENCIA=torch  calcula los logits con PyTorch desde el .pt (por defecto)
+    MOTOR_INFERENCIA=onnx   los calcula con onnxruntime desde el .onnx y el .meta.json
+                            contiguos al .pt (python -m training.exportar_onnx); el
+                            servidor no importa torch. HILOS_ONNX fija los hilos de CPU.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import os
 from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import PositiveInt, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from models.checkpoint import ruta_meta, ruta_onnx
 
 DIR_MODULO = Path(__file__).resolve().parent.parent  # ai_module/
 
@@ -42,6 +50,10 @@ class Ajustes(BaseSettings):
     modelo_dinamico: Literal["tcn", "exportado", "lstm"] = "tcn"
     ruta_modelo_tcn: Path = Path("data/models/dinamico_tcn.pt")
     ruta_modelo_exportado: Path = Path("models_saved/dinamico.pt")
+    motor_inferencia: Literal["torch", "onnx"] = "torch"
+    # Hilos de CPU de onnxruntime por operador. 1 por defecto: el Space tiene pocos
+    # núcleos y MediaPipe ya usa los suyos.
+    hilos_onnx: PositiveInt = 1
     ruta_modelo_estatico: Path = Path("models_saved/estatico.pkl")
     # En el despliegue (Dockerfile) el estático se carga al arrancar: si no, la
     # primera seña de cada arranque espera varios segundos y la app la da por
@@ -70,6 +82,14 @@ class Ajustes(BaseSettings):
     def ruta_modelo_dinamico(self) -> Path:
         return self.ruta_modelo_tcn if self.modelo_dinamico == "tcn" else self.ruta_modelo_exportado
 
+    @property
+    def ruta_onnx_dinamico(self) -> Path:
+        return Path(ruta_onnx(str(self.ruta_modelo_dinamico)))
+
+    @property
+    def ruta_meta_dinamico(self) -> Path:
+        return Path(ruta_meta(str(self.ruta_modelo_dinamico)))
+
     @model_validator(mode="after")
     def _sin_variables_renombradas(self) -> Self:
         # RUTA_MODELO_LSTM pasó a RUTA_MODELO_EXPORTADO: si sigue definida, se
@@ -83,10 +103,23 @@ class Ajustes(BaseSettings):
         # Solo el dinámico elegido: sin dinamico.pt se puede arrancar con tcn.
         variable_dinamico = ("RUTA_MODELO_TCN" if self.modelo_dinamico == "tcn"
                              else "RUTA_MODELO_EXPORTADO")
-        for variable, ruta in (("RUTA_MODELO_ESTATICO", self.ruta_modelo_estatico),
-                               (variable_dinamico, self.ruta_modelo_dinamico)):
+        if self.motor_inferencia == "onnx":
+            # El .onnx y el meta van junto al .pt, que con este motor no hace falta.
+            requeridos = [(variable_dinamico, self.ruta_onnx_dinamico),
+                          (variable_dinamico, self.ruta_meta_dinamico)]
+        else:
+            requeridos = [(variable_dinamico, self.ruta_modelo_dinamico)]
+        for variable, ruta in [("RUTA_MODELO_ESTATICO", self.ruta_modelo_estatico), *requeridos]:
             if not ruta.is_file():
                 raise ValueError(f"{variable}: no existe el archivo {ruta}")
+        return self
+
+    @model_validator(mode="after")
+    def _paquete_del_motor_instalado(self) -> Self:
+        paquete = {"torch": "torch", "onnx": "onnxruntime"}[self.motor_inferencia]
+        if importlib.util.find_spec(paquete) is None:
+            raise ValueError(f"MOTOR_INFERENCIA={self.motor_inferencia}: falta instalar el "
+                             f"paquete {paquete}")
         return self
 
     @model_validator(mode="after")

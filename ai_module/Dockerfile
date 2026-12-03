@@ -22,8 +22,9 @@ ENV HOME=/home/user \
 WORKDIR /home/user/app
 
 # torch desde el índice CPU: el de PyPI trae CUDA (varios GB) que acá no se usa.
+# --only-binary :all: instala solo wheels (sin ejecutar setup.py de paquetes fuente).
 COPY --chown=user requirements-server.txt .
-RUN pip install --no-cache-dir --user \
+RUN pip install --no-cache-dir --user --only-binary :all: \
       --extra-index-url https://download.pytorch.org/whl/cpu \
       -r requirements-server.txt
 

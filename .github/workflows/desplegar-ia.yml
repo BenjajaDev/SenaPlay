@@ -49,8 +49,10 @@ jobs:
           path: ~/.cache/pip
           key: pip-py311-${{ hashFiles('ai_module/requirements-test.txt', 'ai_module/requirements-server.txt') }}
 
+      # --only-binary :all: evita ejecutar setup.py de sdists al instalar (cadena de
+      # suministro); todas las dependencias publican wheels para cp311 manylinux.
       - name: Instalar dependencias
-        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-test.txt
+        run: 'pip install --only-binary :all: --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-test.txt'
 
       - name: Correr las pruebas
         run: python -m pytest
@@ -66,7 +68,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - run: pip install huggingface_hub
+      # Solo wheels: no se ejecuta código de construcción de paquetes fuente.
+      - run: 'pip install --only-binary :all: huggingface_hub'
 
       - name: Subir ai_module al Space
         env:

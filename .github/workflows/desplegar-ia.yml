@@ -68,8 +68,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      # Solo wheels: no se ejecuta código de construcción de paquetes fuente.
-      - run: 'pip install --only-binary :all: huggingface_hub'
+      # Solo wheels y versión fija: este job tiene el token de escritura del Space,
+      # así que no puede tomar una versión nueva sin revisarla.
+      - run: 'pip install --only-binary :all: huggingface_hub==2.5.0'
 
       - name: Subir ai_module al Space
         env:

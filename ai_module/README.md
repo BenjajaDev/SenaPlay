@@ -210,6 +210,7 @@ el servidor no arranca y `tests/test_motor_onnx.py` falla.
 |---|---|---|
 | `MOTOR_INFERENCIA` | `torch` (defecto) \| `onnx` | Con `onnx` se exigen `<modelo>.onnx` y `<modelo>.meta.json` junto al `.pt` (que ya no hace falta) y el paquete `onnxruntime`. |
 | `HILOS_ONNX` | entero ≥ 1 (defecto `1`) | Hilos de CPU de onnxruntime. |
+| `RESERVA_DETECTORES` | entero de 0 a 8 (defecto `2`) | Detectores de MediaPipe que el servidor mantiene listos (~125 MB de RAM cada uno): crear uno cuesta ~90–160 ms de cada petición dinámica. Cada detector sirve para una sola petición y se cierra, porque en modo VIDEO arrastra el seguimiento de los cuadros anteriores. Con `0` se crea uno al recibir cada petición. |
 
 ---
 

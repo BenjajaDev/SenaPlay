@@ -31,21 +31,23 @@ jobs:
   # levanta el servidor con lo que subir_space.py sube al Space.
   pruebas:
     runs-on: ubuntu-latest
+    # La misma imagen base del Dockerfile del Space. En el runner de Ubuntu, importar
+    # mediapipe falla: arrastra sounddevice, que intenta conectarse a PulseAudio.
+    container: python:3.11-slim
     defaults:
       run:
         working-directory: ai_module
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: pip
-          cache-dependency-path: ai_module/requirements-test.txt
-
       # Las mismas librerías del sistema que instala el Dockerfile (mediapipe).
       - name: Instalar librerías del sistema
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 libportaudio2
+        run: apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 libportaudio2
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-py311-${{ hashFiles('ai_module/requirements-test.txt', 'ai_module/requirements-server.txt') }}
 
       - name: Instalar dependencias
         run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-test.txt

@@ -20,11 +20,17 @@ import os
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from common.rutas import DIR_MODELOS_MEDIAPIPE
+from preprocessing.detectores import DetectoresFrescos, DetectorHolistic, FuenteDetectores
 from preprocessing.spec import N_CARA_TOTAL, N_MANO, N_POSE_TOTAL
+
+if TYPE_CHECKING:
+    from mediapipe.tasks.python.components.containers import NormalizedLandmark
 
 RUTA_MODELO_HOLISTIC = os.path.join(DIR_MODELOS_MEDIAPIPE, "holistic_landmarker.task")
 
@@ -92,7 +98,7 @@ class SecuenciaCruda:
 
 # ── MediaPipe ─────────────────────────────────────────────────────────────────
 
-def crear_detector(cfg_extraccion: dict, modo_video: bool = True):
+def crear_detector(cfg_extraccion: dict, modo_video: bool = True) -> DetectorHolistic:
     """Crea un HolisticLandmarker con las confianzas de la configuración."""
     from mediapipe.tasks import python
     from mediapipe.tasks.python import vision
@@ -118,7 +124,12 @@ def crear_detector(cfg_extraccion: dict, modo_video: bool = True):
     return vision.HolisticLandmarker.create_from_options(opciones)
 
 
-def _a_array(landmarks, largo: int) -> tuple[np.ndarray, float]:
+def fuente_fresca(cfg_extraccion: Mapping[str, float]) -> FuenteDetectores:
+    """Un detector nuevo por extracción, creado al pedirlo (el dataset y los scripts)."""
+    return DetectoresFrescos(partial(crear_detector, dict(cfg_extraccion), modo_video=True))
+
+
+def _a_array(landmarks: Sequence[NormalizedLandmark], largo: int) -> tuple[np.ndarray, float]:
     """Lista de NormalizedLandmark → (largo, 3) con relleno en ceros, y flag de presencia."""
     salida = np.zeros((largo, 3), np.float32)
     if not landmarks:
@@ -128,7 +139,8 @@ def _a_array(landmarks, largo: int) -> tuple[np.ndarray, float]:
     return salida, 1.0
 
 
-def detectar_frame(detector, imagen_bgr, timestamp_ms: int | None = None) -> dict:
+def detectar_frame(detector: DetectorHolistic, imagen_bgr: np.ndarray,
+                   timestamp_ms: int | None = None) -> dict:
     """
     Procesa un frame BGR y devuelve los landmarks crudos completos:
     {"mano_izq": (21,3)|None, "mano_der": (21,3)|None, "pose": (33,3)|None, "cara": (478,3)|None}.
@@ -174,19 +186,20 @@ def frames_a_secuencia(frames: list[dict], fps_muestreo: float, info: dict | Non
 
 
 def extraer_cuadros(cuadros: Sequence[tuple[int, np.ndarray]], fps: float,
-                    cfg_extraccion: Mapping[str, float]) -> SecuenciaCruda:
+                    cfg_extraccion: Mapping[str, float],
+                    fuente: FuenteDetectores | None = None) -> SecuenciaCruda:
     """
     Landmarks crudos de cuadros sueltos (los JPEG que manda el visor en
     /clasificar_frames). Cada cuadro es (índice en el tramo, imagen BGR): el
     índice fija el timestamp, así un cuadro que no se pudo decodificar igual
     deja su hueco, como en el servidor legado.
+
+    El detector sale de `fuente` (sin ella, uno nuevo creado al pedirlo) y los
+    timestamps parten de 0 en cada llamada: la fuente solo entrega detectores sin uso.
     """
     paso_ms = max(1, round(1000 / fps))
-    detector = crear_detector(dict(cfg_extraccion), modo_video=True)
-    try:
+    with (fuente or fuente_fresca(cfg_extraccion)).prestar() as detector:
         frames = [detectar_frame(detector, imagen, indice * paso_ms) for indice, imagen in cuadros]
-    finally:
-        detector.close()
     return frames_a_secuencia(frames, fps, {"origen": "cuadros", "fps_fuente": fps})
 
 
@@ -237,7 +250,8 @@ def _dispositivo_ffprobe(ruta_video: str) -> str:
 
 
 def extraer_video(ruta_video: str, cfg_extraccion: Mapping[str, float],
-                  con_dispositivo: bool = True, max_cuadros: int | None = None) -> SecuenciaCruda:
+                  con_dispositivo: bool = True, max_cuadros: int | None = None,
+                  fuente: FuenteDetectores | None = None) -> SecuenciaCruda:
     """
     Recorre el video completo y devuelve sus landmarks crudos. Igual que el
     pipeline legado: si el video tiene más fps que `fps_muestreo` se saltan
@@ -247,7 +261,8 @@ def extraer_video(ruta_video: str, cfg_extraccion: Mapping[str, float],
     `max_cuadros`, lanza DemasiadosCuadros en cuanto el video pasa ese número
     de cuadros muestreados, sin procesar el resto: así un video largo no
     consume CPU de MediaPipe más allá del tope. Los valores por defecto dejan
-    la extracción del dataset como estaba.
+    la extracción del dataset como estaba: sin `fuente`, un detector nuevo por
+    video. Con ella, el detector sale de `fuente` (sin uso previo, timestamps desde 0).
     """
     import cv2
 
@@ -258,23 +273,23 @@ def extraer_video(ruta_video: str, cfg_extraccion: Mapping[str, float],
     paso = max(1, round(fps_fuente / fps_muestreo))
     paso_ms = int(1000 / fps_muestreo)
 
-    detector = crear_detector(dict(cfg_extraccion), modo_video=True)
-    frames, indice, ts_ms, leidos = [], 0, 0, 0
+    frames: list[dict] = []
+    indice, ts_ms, leidos = 0, 0, 0
     try:
-        while True:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            leidos += 1
-            if indice % paso == 0:
-                if max_cuadros is not None and len(frames) >= max_cuadros:
-                    raise DemasiadosCuadros(max_cuadros)
-                frames.append(detectar_frame(detector, frame, ts_ms))
-                ts_ms += paso_ms
-            indice += 1
+        with (fuente or fuente_fresca(cfg_extraccion)).prestar() as detector:
+            while True:
+                ok, frame = cap.read()
+                if not ok:
+                    break
+                leidos += 1
+                if indice % paso == 0:
+                    if max_cuadros is not None and len(frames) >= max_cuadros:
+                        raise DemasiadosCuadros(max_cuadros)
+                    frames.append(detectar_frame(detector, frame, ts_ms))
+                    ts_ms += paso_ms
+                indice += 1
     finally:
         cap.release()
-        detector.close()
 
     # CAP_PROP_FRAME_COUNT es una estimación del contenedor; se prefiere lo leído.
     info["n_frames_fuente"] = leidos

@@ -40,7 +40,10 @@ DATOS = [
     "models_saved/estatico.pkl",
     "models_saved/dinamico.pt",
     "models_saved/dinamico.meta.json",
+    "models_saved/dinamico.onnx",
     "data/models/dinamico_tcn.pt",
+    "data/models/dinamico_tcn.onnx",
+    "data/models/dinamico_tcn.meta.json",
     "models_mediapipe/*.task",
 ]
 

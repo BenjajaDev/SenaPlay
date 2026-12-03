@@ -230,3 +230,21 @@ def test_exportar_y_servir_un_modelo_aleatorio(arquitectura: str, tmp_path: Path
     motor_torch = MotorTorch(ruta_pt)
     motor_onnx = MotorOnnx(ruta_onnx, motor_torch.meta, Path(checkpoint.ruta_meta(str(ruta_pt))), hilos=1)
     _comparar(motor_torch, motor_onnx, _entradas(motor_torch.meta))
+
+
+@pytest.mark.parametrize("modelo", ["tcn", "exportado"])
+def test_la_fabrica_arma_el_mismo_modelo_con_los_dos_motores(modelo: str) -> None:
+    from inferencia.ajustes import cargar_ajustes
+    from inferencia.modelos import cargar_modelo_dinamico
+
+    con_torch = cargar_modelo_dinamico(cargar_ajustes(modelo_dinamico=modelo, motor_inferencia="torch"))
+    con_onnx = cargar_modelo_dinamico(cargar_ajustes(modelo_dinamico=modelo, motor_inferencia="onnx"))
+    assert type(con_onnx) is type(con_torch) and con_onnx.clases == con_torch.clases
+    assert "con onnx" in con_onnx.describir() and "con torch" in con_torch.describir()
+    rng = np.random.default_rng(5)
+    for i in range(10):
+        cruda = secuencia_sintetica(i % 6, i % 5, rng)
+        esperado, obtenido = con_torch.ranking(cruda), con_onnx.ranking(cruda)
+        assert obtenido[0][0] == esperado[0][0]
+        diferencias = {clase: abs(p - dict(esperado)[clase]) for clase, p in obtenido}
+        assert max(diferencias.values()) <= TOLERANCIA

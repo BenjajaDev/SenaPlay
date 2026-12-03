@@ -21,8 +21,11 @@ from despliegue.huggingface.subir_space import preparar
 
 # Lo que el servidor importa al atender peticiones: si falta alguno, la prueba se
 # omite (no se da por buena), igual que en un entorno sin el stack de producción.
-for _modulo in ("torch", "mediapipe", "sklearn", "fastapi", "httpx", "yaml"):
+for _modulo in ("mediapipe", "sklearn", "fastapi", "httpx", "yaml"):
     pytest.importorskip(_modulo)
+
+# El paquete de cada motor: la combinación se omite si no está instalado.
+PAQUETE_DEL_MOTOR = {"torch": "torch", "onnx": "onnxruntime"}
 
 # Arranca el servidor como lo hace el Space (lifespan completo, estático precargado)
 # y recorre las rutas que importan módulos de forma perezosa.
@@ -39,6 +42,8 @@ _PROGRAMA = textwrap.dedent("""
         assert estado.status_code == 200, estado.text
         assert estado.json()["modelo_dinamico_listo"] is True, estado.text
         assert estado.json()["modelo_estatico_listo"] is True, estado.text
+        motor = os.environ["MOTOR_INFERENCIA"]
+        assert f" con {motor} " in cliente.app.state.modelo_dinamico.describir()
         secuencia = cliente.post("/clasificar_secuencia",
                                  json={"frames": [[0.0] * 527] * 30, "fps": 30})
         assert secuencia.status_code == 200, secuencia.text
@@ -55,10 +60,12 @@ def space(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.mark.lento
+@pytest.mark.parametrize("motor", sorted(PAQUETE_DEL_MOTOR))
 @pytest.mark.parametrize("modelo", ["tcn", "exportado"])
-def test_el_space_arranca_y_responde_solo_con_lo_que_se_sube(space: Path, modelo: str):
+def test_el_space_arranca_y_responde_solo_con_lo_que_se_sube(space: Path, modelo: str, motor: str):
+    pytest.importorskip(PAQUETE_DEL_MOTOR[motor])
     entorno = {clave: valor for clave, valor in os.environ.items() if clave != "PYTHONPATH"}
-    entorno.update(MODELO_DINAMICO=modelo, PRECARGAR_MODELOS="1")
+    entorno.update(MODELO_DINAMICO=modelo, MOTOR_INFERENCIA=motor, PRECARGAR_MODELOS="1")
     resultado = subprocess.run([sys.executable, "-c", _PROGRAMA], cwd=space, env=entorno,
                                capture_output=True, text=True, timeout=300)
     assert resultado.returncode == 0, resultado.stderr[-3000:]

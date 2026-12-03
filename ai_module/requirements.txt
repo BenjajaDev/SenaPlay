@@ -17,9 +17,10 @@ joblib==1.6.0
 pandas==3.0.6
 pyyaml==6.0.1
 
-# Exportación a ONNX (training/exportar_onnx.py; el servidor solo necesita onnxruntime,
-# que va en requirements-server.txt). onnx 1.23.2 y onnxscript 0.7.2 son las que
-# probaron el exportador dynamo de torch 2.14.
+# Exportación a ONNX (training/exportar_onnx.py). onnx 1.23.2 y onnxscript 0.7.2 son las
+# que probaron el exportador dynamo de torch 2.14; onnxruntime es el del servidor
+# (requirements-server.txt) y lo piden las pruebas de paridad.
+onnxruntime==1.29.0
 onnx==1.23.2
 onnxscript==0.7.2
 

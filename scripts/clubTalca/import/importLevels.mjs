@@ -8,12 +8,15 @@
 
 const isText = (value) => typeof value === 'string' && value.trim().length > 0;
 
+// Orden por unidades de código (el de sort() sin comparador, que no depende del idioma).
+const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
 // JSON con las claves ordenadas: jsonb no conserva el orden de las claves y la
 // comparación no debe contarlo como un cambio.
 const canonical = (value) =>
   JSON.stringify(value, (_key, item) =>
     item && typeof item === 'object' && !Array.isArray(item)
-      ? Object.fromEntries(Object.keys(item).sort().map((key) => [key, item[key]]))
+      ? Object.fromEntries(Object.keys(item).sort(byCodeUnit).map((key) => [key, item[key]]))
       : item,
   );
 

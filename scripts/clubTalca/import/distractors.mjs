@@ -12,7 +12,7 @@ const MAX_DISTRACTORS = 3;
 function hashSeed(text) {
   let h = 1779033703 ^ text.length;
   for (let i = 0; i < text.length; i += 1) {
-    h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
+    h = Math.imul(h ^ text.codePointAt(i), 3432918353);
     h = (h << 13) | (h >>> 19);
   }
   return h >>> 0;
@@ -156,4 +156,4 @@ export function applyDistractors(doc, { toSignKey, clips, clubDictionary }) {
 }
 
 /** Mismo formato que el archivo original: 2 espacios, CRLF y sin salto final. */
-export const serializeLevels = (doc) => JSON.stringify(doc, null, 2).replace(/\n/g, '\r\n');
+export const serializeLevels = (doc) => JSON.stringify(doc, null, 2).replaceAll('\n', '\r\n');

@@ -176,10 +176,10 @@ export function normalizeWord(word) {
   return String(word ?? '')
     .normalize('NFC')
     .toLocaleLowerCase('es')
-    .replace(/ñ/g, '\u0001')
+    .replaceAll('ñ', '\u0001')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/\u0001/g, 'ñ')
+    .replaceAll('\u0001', 'ñ')
     .replace(/\s+/g, ' ')
     .trim();
 }

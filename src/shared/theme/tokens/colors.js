@@ -129,21 +129,50 @@ export const darkColors = {
 // Ilustración de Gesti, el loro tricahue (assets/mascota). Son colores FIJOS,
 // iguales en ambos temas: la mascota es una ilustración, no una superficie, y
 // su halo blanco la hace legible sobre fondo claro y oscuro. La bufanda usa el
-// violeta primario del tema claro. Si cambias uno, regenera los PNG
-// (docs/mascota/README.md). No lleva texto encima, por eso no entra en AA.
+// violeta primario del tema claro. Fuente única de color: scripts/mascota/
+// componer.mjs lee este objeto, así que si cambias uno, regenera los SVG y
+// los PNG (docs/mascota/README.md). No lleva texto encima, por eso no entra en AA.
+// Los contornos ya no son negros: cada parte usa un tono oscuro de su propio color.
 export const mascotColors = {
+  // Cuerpo y cabeza (luz arriba a la izquierda, sombra abajo a la derecha)
   olive: '#6E7F2E',
   oliveLight: '#8A9C42',
   oliveDark: '#55641F',
-  yellow: '#F2C230',
+  oliveDeep: '#33400F', // contorno del cuerpo, cejas y párpados
+  // Vientre y parche rojo
+  yellow: '#F2C230', // vientre, destellos y arcos de movimiento
+  yellowLight: '#F8DE7A',
+  yellowDark: '#D9961C',
   red: '#C8323C',
+  redLight: '#E0596A',
+  redDark: '#8E1F2E',
+  // Alas y cola
   blue: '#2F6FB5',
   blueLight: '#5E97D4',
-  beak: '#E4DED0',
-  beakShade: '#B9B0A0',
+  blueDark: '#193F73', // contorno de alas y cola
+  // Pico, boca y patas
+  beak: '#DAD2C0',
+  beakLight: '#F6F2E8',
+  beakShade: '#B9B0A0', // patas
+  beakOutline: '#7A7160',
+  feetDark: '#6F6759',
+  mouth: '#8A2A3A',
+  tongue: '#F27C92',
+  // Bufanda de marca
   scarf: '#8F1EAE',
+  scarfLight: '#B450CF',
   scarfShade: '#6E1789',
-  outline: '#2A2A2A',
+  scarfDeep: '#52106A',
+  // Ojos y mejillas
+  eyeRing: '#F5F0DF',
+  sclera: '#FFFFFF',
+  scleraShade: '#D9DFE6',
+  iris: '#4A2A14',
+  irisLight: '#C98B2E',
+  pupil: '#1B120C',
+  cheek: '#F0627A',
+  // Sombras y halo
+  shadow: '#2B1733',
   white: '#FFFFFF',
 };
 

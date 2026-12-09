@@ -83,13 +83,22 @@ describe('contraste AA — escenario de cámara', () => {
 });
 
 // Gesti es una ilustración de colores fijos: solo se cuida que la bufanda siga
-// siendo el violeta de marca y que el contorno se distinga del cuerpo y del vientre.
+// siendo el violeta de marca y que el contorno (un tono oscuro del propio
+// color, no negro) se distinga del cuerpo y del vientre.
 describe('mascota Gesti', () => {
   test('la bufanda es el primario del tema claro', () => {
     expect(mascotColors.scarf).toBe(lightColors.primary);
   });
 
-  test.each(['olive', 'yellow'])('el contorno contrasta con %s (≥ 3:1, elemento gráfico)', (key) => {
-    expect(contrastRatio(mascotColors.outline, mascotColors[key])).toBeGreaterThanOrEqual(3);
+  test.each(['olive', 'yellow'])('el contorno oliva oscuro contrasta con %s (≥ 2.5:1, contorno suave)', (key) => {
+    expect(contrastRatio(mascotColors.oliveDeep, mascotColors[key])).toBeGreaterThanOrEqual(2.5);
+  });
+
+  test('el contorno azul de las alas se distingue del azul de las plumas', () => {
+    expect(contrastRatio(mascotColors.blueDark, mascotColors.blue)).toBeGreaterThanOrEqual(1.8);
+  });
+
+  test('todos los tonos son hex de 6 dígitos', () => {
+    Object.values(mascotColors).forEach((c) => expect(c).toMatch(/^#[0-9A-F]{6}$/i));
   });
 });

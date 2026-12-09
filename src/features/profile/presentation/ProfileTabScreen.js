@@ -10,6 +10,7 @@ import { FONT_SCALES, useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { ONBOARDING_ID } from '../../tutorial/domain/tutorialScripts';
 import { useTutorialContext } from '../../tutorial/presentation/TutorialProvider';
 import { useRemoteConfig } from '../../remoteConfig/presentation/RemoteConfigProvider';
+import ExtractionDiagnosticsButton from '../../camera/presentation/ExtractionDiagnostics';
 import AvatarViewer from './AvatarViewer';
 import ChangePasswordSheet from './ChangePasswordSheet';
 import usePreferences from './usePreferences';
@@ -296,6 +297,7 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
       {isEnabled('fair.kiosk') ? (
         <Button label="Nuevo visitante" icon="person-add-outline" variant="secondary" onPress={handleNewVisitor} />
       ) : null}
+      <ExtractionDiagnosticsButton />
       <Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={onLogout} />
 
       <BottomSheet

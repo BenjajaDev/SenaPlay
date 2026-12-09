@@ -49,6 +49,8 @@ Si Supabase no responde se usa la última configuración guardada. Si no existe 
 | `signs.clips` | señas en video; apagado, la app vuelve a las fotos fijas (ver [10](10-senas-en-video.md)) |
 | `tutorial.enabled` | tutorial guiado con Gesti (bienvenida al entrar y ayudas en los juegos) |
 | `fair.kiosk` | modo feria, apagado por defecto: Perfil muestra «Nuevo visitante», que reinicia el tutorial para la siguiente persona |
+| `camera.onDeviceLandmarksShadow` | apagado por defecto. Prueba en sombra de la extracción de landmarks en el celular: la persona sigue viendo el resultado del camino JPEG y, en paralelo, se compara con `POST /clasificar_landmarks`. Los resultados quedan en el panel «Diagnóstico de extracción» de Perfil (ver [12](12-extraccion-en-el-celular.md)) |
+| `camera.onDeviceLandmarks` | apagado por defecto. El reconocimiento de señas con movimiento usa los landmarks extraídos en el celular; ante cualquier problema vuelve solo al camino JPEG. Si está junto con el anterior, gana este |
 | `events.*` | eventos temporales: se crean desde el panel con fechas de inicio y fin |
 
 **Evaluación** (`evaluateFlags`): `enabled` **y** dentro de la ventana `[starts_at, ends_at]` **y** `rolloutBucket(key, userId) < rollout_percentage`. El bucket es un hash FNV‑1a estable, así que el mismo usuario siempre cae en el mismo grupo.

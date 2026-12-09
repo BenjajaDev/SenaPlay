@@ -43,6 +43,11 @@ export const DEFAULT_FLAGS = Object.freeze({
   // (modo feria: reinicia el tutorial para la siguiente persona).
   'tutorial.enabled': true,
   'fair.kiosk': false,
+  // Extracción de landmarks en el celular (docs/12). `Shadow`: se sigue usando el camino JPEG
+  // y en paralelo se compara contra /clasificar_landmarks (panel de diagnóstico en Perfil).
+  // `onDeviceLandmarks`: camino principal, con respaldo automático al JPEG. Gana el segundo.
+  'camera.onDeviceLandmarksShadow': false,
+  'camera.onDeviceLandmarks': false,
 });
 
 /**

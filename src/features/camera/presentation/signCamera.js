@@ -45,7 +45,7 @@ const MS_RETENCION_DINAMICA = 1800;
  * La usan la práctica de señas, el deletreo y la traducción en tiempo real.
  * Cada pantalla decide qué hacer con los resultados; este hook solo los produce.
  */
-export function useSignRecognition({ capturaDinamica = false, alDetectarMano, alGrabarVideo } = {}) {
+export function useSignRecognition({ capturaDinamica = false, alDetectarMano, alTerminarGrabacion } = {}) {
   const webRef = useRef(null);
   const enClasificacion = useRef(false);
   const enClasificacionTramo = useRef(false);
@@ -62,8 +62,9 @@ export function useSignRecognition({ capturaDinamica = false, alDetectarMano, al
   const alDetectarManoRef = useRef(alDetectarMano);
   alDetectarManoRef.current = alDetectarMano;
   const ultimoAvisoManoRef = useRef(0);
-  const alGrabarVideoRef = useRef(alGrabarVideo);
-  alGrabarVideoRef.current = alGrabarVideo;
+  // Aviso opcional «terminó la grabación» (bien o mal; lo usa el tutorial).
+  const alTerminarGrabacionRef = useRef(alTerminarGrabacion);
+  alTerminarGrabacionRef.current = alTerminarGrabacion;
 
   // { sena, confianza, origen: 'estatico'|'dinamico'|'trayectoria', dinamica?, alternativas?, framesProcesados?, ratioConMano? }
   const [iaResultado, setIaResultado] = useState(null);
@@ -201,11 +202,12 @@ export function useSignRecognition({ capturaDinamica = false, alDetectarMano, al
         clasificarTramo(msg);
       } else if (msg.tipo === 'video-grabado') {
         setGrabando(false);
-        alGrabarVideoRef.current?.();
+        alTerminarGrabacionRef.current?.();
         subirVideo(msg.datosBase64, msg.mime);
       } else if (msg.tipo === 'error-grabacion') {
         setGrabando(false);
         setErrorCamara(msg.mensaje);
+        alTerminarGrabacionRef.current?.();
       } else if (msg.tipo === 'error-camara') {
         setErrorCamara(msg.mensaje);
       } else {

@@ -23,8 +23,9 @@ import { poppins } from '../../../shared/theme/fonts';
  * (mano quieta) y en el dinámico (tramos con movimiento: G, J, S, X, Z).
  */
 export default function SpellingGameScreen({ onBack }) {
-  const recog = useSignRecognition({ capturaDinamica: true });
-  // El tutorial espera a que haya cámara; sin él (o saltado) el juego va igual.
+  // El intento de la persona (mano frente a la cámara) avanza el tutorial: no depende
+  // de que la IA acierte la letra. Sin cámara el tutorial espera; sin él el juego va igual.
+  const recog = useSignRecognition({ capturaDinamica: true, alDetectarMano: () => emitTutorialEvent('spelling.letterTried') });
   useTutorial('game.spelling', { autoStart: Boolean(recog.permisoCamara?.granted) });
   // Umbral ajustable desde el panel web (difficulty.spellingConfidenceThreshold).
   const { config } = useRemoteConfig();
@@ -61,7 +62,6 @@ export default function SpellingGameScreen({ onBack }) {
 
     if (iaResultado.dinamica || ((iaResultado.confianza || 0) >= umbral && !movimientoRef.current)) {
       haptics.success();
-      emitTutorialEvent('spelling.letterAccepted');
       setLetraIdx((i) => i + 1);
       setAciertos((n) => n + 1);
     }
@@ -136,7 +136,9 @@ export default function SpellingGameScreen({ onBack }) {
             {'Letra actual: '}
             <Text style={propios.letraDestacada}>{letraObjetivo}</Text>
           </Text>
-          <CameraButton label="Reiniciar" icon="refresh" onPress={reiniciarPalabra} accessibilityLabel="Reiniciar palabra" />
+          <TutorialTarget id="spelling.restart">
+            <CameraButton label="Reiniciar" icon="refresh" onPress={reiniciarPalabra} accessibilityLabel="Reiniciar palabra" />
+          </TutorialTarget>
         </View>
       )}
     </CameraLayout>

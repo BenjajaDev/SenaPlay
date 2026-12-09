@@ -51,14 +51,19 @@ export default function SignPracticeScreen({ onBack }) {
 
   const cambiarModo = useCallback((key) => {
     setModoActivo(key);
-    if (key === 'libre') activarModoLibre();
-    else activarModoPractica(currentSign);
+    if (key === 'libre') {
+      activarModoLibre();
+    } else {
+      activarModoPractica(currentSign);
+      emitTutorialEvent('practice.guided');
+    }
   }, [activarModoLibre, activarModoPractica, currentSign]);
 
   const navSign = useCallback((delta) => {
     const nextIdx = (signIndex + delta + SIGNS.length) % SIGNS.length;
     setSignIndex(nextIdx);
     if (modoActivo === 'practica') activarModoPractica(SIGNS[nextIdx]);
+    emitTutorialEvent('practice.signChanged');
   }, [signIndex, modoActivo, activarModoPractica]);
 
   // ── Corrección del instructor ──
@@ -135,7 +140,7 @@ export default function SignPracticeScreen({ onBack }) {
           )}
 
           {/* Navegación de señas */}
-          <View style={estilos2.signNav}>
+          <TutorialTarget id="practice.sign" style={estilos2.signNav}>
             <CameraIconButton icon="chevron-back" label="Seña anterior" onPress={() => navSign(-1)} />
             <View style={estilos2.signInfo}>
               <Text style={estilos2.signName} numberOfLines={1}>
@@ -146,7 +151,7 @@ export default function SignPracticeScreen({ onBack }) {
               ) : null}
             </View>
             <CameraIconButton icon="chevron-forward" label="Seña siguiente" onPress={() => navSign(1)} />
-          </View>
+          </TutorialTarget>
         </>
       ) : null}
     </CameraLayout>

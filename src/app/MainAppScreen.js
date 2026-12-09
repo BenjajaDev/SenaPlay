@@ -26,6 +26,9 @@ import ProgressTabScreen from '../features/progress/presentation/ProgressTabScre
 import useUserProgress from '../features/progress/presentation/useUserProgress';
 import AnnouncementBanner from '../features/remoteConfig/presentation/AnnouncementBanner';
 import { useRemoteConfig } from '../features/remoteConfig/presentation/RemoteConfigProvider';
+import { ONBOARDING_ID } from '../features/tutorial/domain/tutorialScripts';
+import OnboardingScreen from '../features/tutorial/presentation/OnboardingScreen';
+import { useTutorial } from '../features/tutorial/presentation/TutorialProvider';
 import VideosTabScreen from '../features/videos/presentation/VideosTabScreen';
 import { AppText, useFeedback } from '../shared/ui';
 import FadeInView from '../shared/ui/motion/FadeInView';
@@ -67,6 +70,8 @@ export default function MainAppScreen() {
   const { getLevelById, loading: catalogLoading } = useCatalog();
   const { isEnabled } = useRemoteConfig();
   const { confirm, notify } = useFeedback();
+  // Bienvenida de la primera vez (o tras «Nuevo visitante»); respeta `tutorial.enabled`.
+  const onboarding = useTutorial(ONBOARDING_ID, { autoStart: true });
   const { levelProgress, stats, lives, isLoaded: progressLoaded } = useUserProgress(user?.id);
 
   const [activeTab, setActiveTab] = useState('levels');
@@ -312,6 +317,16 @@ export default function MainAppScreen() {
           onLogout={handleLogout}
         />
       </View>
+
+      {onboarding.active ? (
+        <OnboardingScreen
+          onChooseDestination={(destination) => {
+            setActiveGame(null);
+            setActiveLevelId(null);
+            changeTab(destination);
+          }}
+        />
+      ) : null}
 
       {CAMERA_GAMES[activeGame]
         ? (() => {

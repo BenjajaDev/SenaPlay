@@ -140,7 +140,7 @@ export default function CoachMark({ step, rect, onNext, onSkip, renderMascot = d
         {isTap ? (
           <Button label={nextLabel} onPress={onNext} haptic testID="coach-mark-next" />
         ) : (
-          <View style={styles.hint} accessibilityLiveRegion="polite">
+          <View style={styles.hint}>
             <Ionicons name="hand-left-outline" size={18} color={theme.colors.primary} />
             <AppText variant="label" tone="brand">
               Hazlo para seguir

@@ -21,6 +21,8 @@ Usar 0.0.0.0 en lugar de localhost permite que el celular
 conecte al servidor a través de la red local (WiFi compartida).
 """
 
+import functools
+import hashlib
 import json
 import logging
 import os
@@ -30,23 +32,21 @@ from contextlib import asynccontextmanager
 import numpy as np
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from typing import Optional
 
-from inferencia import barreras, entrada
+from inferencia import barreras, clasificar, entrada, landmarks
 from inferencia.ajustes import Ajustes, AjustesInvalidos, cargar_ajustes
 from inferencia.modelos import cargar_modelo_dinamico
 from inferencia.puerto import ModeloDinamico
 from inferencia.respuestas import (
     RespuestaDinamica,
     RespuestaEstatica,
-    respuesta_dinamica,
     respuesta_estatica,
 )
 from preprocessing import extraction
 from preprocessing.detectores import FuenteDetectores
-from preprocessing.extraction import SecuenciaCruda
 
 logger = logging.getLogger("senaplay.ia")
 
@@ -209,6 +209,7 @@ def inicio(request: Request):
     modelo = getattr(request.app.state, "modelo_dinamico", None)
     return {
         "app": "SeñaPlay IA de Señas",
+        "landmarks": None if modelo is None else _anuncio_landmarks(request.app, modelo),
         "modelo_estatico_listo": _obtener_modelo_estatico(request.app) is not None,
         "modelo_dinamico_listo": modelo is not None,
         "total_señas": len(SEÑAS_REFERENCIA),
@@ -217,6 +218,34 @@ def inicio(request: Request):
         # Con un modelo exportado sin la clase «ninguna», modelo_sin_seña es false.
         "barreras_activas": None if modelo is None else barreras.barreras_activas(modelo.clase_rechazo),
     }
+
+
+def _anuncio_landmarks(app: FastAPI, modelo: ModeloDinamico) -> dict:
+    """
+    Capacidad /clasificar_landmarks: la app solo usa el camino de landmarks del celular si
+    esto viene en GET /. Trae los puntos que debe mandar, los parámetros de MediaPipe con que
+    se extrajo el dataset del modelo y la huella del .task que sirve el servidor.
+    """
+    return {
+        **landmarks.PerfilLandmarks.desde_spec(modelo.spec).anuncio(),
+        "max_cuadros": app.state.ajustes.max_cuadros_tramo,
+        "extraccion": dict(modelo.cfg_extraccion),
+        "modelo_task": _huella_modelo_task(),
+    }
+
+
+@functools.cache
+def _huella_modelo_task() -> dict | None:
+    """Ruta, tamaño y sha256 del .task servido (se calcula una vez; ~14 MB)."""
+    ruta = extraction.RUTA_MODELO_HOLISTIC
+    if not os.path.isfile(ruta):
+        return None
+    resumen = hashlib.sha256()
+    with open(ruta, "rb") as archivo:
+        for bloque in iter(lambda: archivo.read(1 << 20), b""):
+            resumen.update(bloque)
+    return {"ruta": "/modelos/holistic_landmarker.task", "bytes": os.path.getsize(ruta),
+            "sha256": resumen.hexdigest()}
 
 
 @rutas.get("/señas")
@@ -319,7 +348,7 @@ def clasificar_seña_video(req: VideoSena, request: Request):
     if len(cruda) == 0:
         raise HTTPException(422, "No se detectaron frames válidos en el video")
 
-    return _respuesta_dinamica(modelo, cruda)
+    return clasificar.clasificar_cruda(modelo, cruda)
 
 
 @rutas.post("/clasificar_frames", response_model=RespuestaDinamica)
@@ -342,18 +371,35 @@ def clasificar_tramo_movimiento(req: TramoMovimiento, request: Request):
     cuadros = entrada.decodificar_cuadros(jpegs)
 
     cruda = extraction.extraer_cuadros(cuadros, req.fps, modelo.cfg_extraccion, fuente=fuente)
-    return _respuesta_dinamica(modelo, cruda)
+    return clasificar.clasificar_cruda(modelo, cruda)
 
 
-def _respuesta_dinamica(modelo: ModeloDinamico, cruda: SecuenciaCruda) -> RespuestaDinamica:
+@rutas.post("/clasificar_landmarks", response_model=RespuestaDinamica)
+def clasificar_landmarks_celular(req: landmarks.SolicitudLandmarks, request: Request):
     """
-    Respuesta común de los endpoints dinámicos: mejor clase + las 2
-    alternativas siguientes, y las barreras de rechazo calculadas sobre los
-    landmarks crudos (inferencia/barreras.py).
+    Igual que /clasificar_frames, pero la app ya extrajo los landmarks en el
+    celular (MediaPipe en el WebView) y manda solo los puntos que el modelo
+    usa, en base64 compacto (ver inferencia/landmarks.py). Desde aquí el camino
+    es el mismo: `clasificar.clasificar_cruda`. Los puntos y los límites que
+    debe respetar la app se anuncian en `landmarks` de GET /.
     """
-    ranking = modelo.ranking(cruda)
-    evaluacion = barreras.evaluar(cruda, ranking[0][0], modelo.clase_rechazo)
-    return respuesta_dinamica(ranking, evaluacion, len(cruda))
+    modelo = _modelo_dinamico(request)
+    perfil = landmarks.PerfilLandmarks.desde_spec(modelo.spec)
+    cruda = landmarks.a_secuencia_cruda(req, perfil, request.app.state.ajustes.max_cuadros_tramo)
+    return clasificar.clasificar_cruda(modelo, cruda)
+
+
+@rutas.get("/modelos/holistic_landmarker.task")
+def modelo_holistic():
+    """
+    El MISMO .task de MediaPipe que usa el servidor, para que el HolisticLandmarker del
+    celular cargue exactamente esos bytes. Con caché larga: el archivo solo cambia al
+    redesplegar (el sha256 de GET / permite verificarlo).
+    """
+    if not os.path.isfile(extraction.RUTA_MODELO_HOLISTIC):
+        raise HTTPException(404, "Modelo no disponible")
+    return FileResponse(extraction.RUTA_MODELO_HOLISTIC, media_type="application/octet-stream",
+                        headers={"Cache-Control": "public, max-age=604800"})
 
 
 @rutas.post("/comparar")
@@ -389,7 +435,7 @@ def _limite_cuerpo(scope) -> int | None:
     if ajustes is None:
         return None
     ruta = scope.get("path", "")
-    if ruta == "/clasificar_frames":
+    if ruta in ("/clasificar_frames", "/clasificar_landmarks"):
         return ajustes.max_bytes_cuerpo_frames
     if ruta == "/clasificar_video":
         return ajustes.max_bytes_cuerpo_video

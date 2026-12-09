@@ -24,7 +24,7 @@ from tests.detectores_falsos import FuenteFalsa
 from tests.sintetico import secuencia_sintetica
 
 CLAVES_ESTADO = {"app", "modelo_estatico_listo", "modelo_dinamico_listo", "total_señas",
-                 "modelo_dinamico", "clases_dinamicas", "barreras_activas"}
+                 "modelo_dinamico", "clases_dinamicas", "barreras_activas", "landmarks"}
 CLAVES_DINAMICA = {"seña", "confianza", "es_seña", "motivo", "alternativas",
                    "movimiento_muñeca", "frames_procesados", "ratio_con_mano"}
 MOTIVOS = {None, "sin_mano", "poco_movimiento", "modelo_sin_seña"}

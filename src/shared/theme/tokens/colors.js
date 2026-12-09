@@ -151,10 +151,10 @@ export const mascotColors = {
   blueLight: '#5E97D4',
   blueDark: '#193F73', // contorno de alas y cola
   // Pico, boca y patas
-  beak: '#DAD2C0',
+  beak: '#CFC5AE',
   beakLight: '#F6F2E8',
-  beakShade: '#B9B0A0', // patas
-  beakOutline: '#7A7160',
+  beakShade: '#A89E88', // patas
+  beakOutline: '#6B624F',
   feetDark: '#6F6759',
   mouth: '#8A2A3A',
   tongue: '#F27C92',

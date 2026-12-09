@@ -24,8 +24,8 @@
 - **Volumen y luz:** degradés radiales con luz arriba a la izquierda y sombra abajo a la derecha, brillo especular en la coronilla, luz de borde sutil, sombra de oclusión de la cabeza sobre el cuerpo y sombra de contacto en el suelo. Solo el halo usa filtro.
 - **Contorno sin negro:** cada parte lleva un tono oscuro de su propio color (oliva oscuro en cuerpo y cabeza, azul oscuro en alas y cola, violeta oscuro en la bufanda, gris pardo en pico y patas). Se conserva el **halo blanco** exterior (estilo sticker) para que se lea en tema claro y oscuro.
 - **Ojos y cejas:** grandes, con esclerótica sombreada por el párpado, iris con degradé (marrón oscuro a ámbar), pupila, dos brillos y un anillo claro sutil de tricahue. Las cejas cambian por pose.
-- **Pico y boca:** pico hueso curvo con degradé; en `saluda` y `celebra` queda entreabierto con lengua rosada.
-- **Alas que señan:** cada ala termina en cuatro plumas primarias redondeadas que se leen como dedos: mano abierta (`saluda`, `celebra`), una pluma larga que apunta (`senala`) y puño junto a la barbilla (`piensa`).
+- **Pico de loro:** mandíbula superior ganchuda color hueso (más oscuro, con contorno propio) que cae sobre la inferior. La sonrisa abierta de `saluda` y `celebra` se hace abriendo el pico, con la lengua rosada entre las mandíbulas.
+- **Alas que señan:** ala en capas (cobertoras oliva en el hombro, plumas secundarias festoneando los lados y cuatro primarias largas, redondeadas y separadas en la punta que se leen como dedos): mano abierta (`saluda`, `celebra`), una pluma larga que apunta (`senala`) y puño junto a la barbilla (`piensa`). Patas con dos dedos hacia adelante y uñitas.
 - **Arcos de movimiento dorados** (`#F2C230`, extremo redondo): son un rasgo de marca, "las señas se mueven". Los destellos de `celebra` y el "?" de `piensa` usan el mismo dorado.
 - **Referencias:** se tomó el nivel de acabado y expresividad de mascotas modernas, no sus personajes.
 
@@ -77,4 +77,4 @@ NODE_PATH=$(npm root -g) node scripts/mascota/rasterizar.mjs        # PNG 1x/2x/
 
 El rasterizador usa Playwright con Chromium instalado de forma global (no es dependencia del proyecto). El parpadeo queda alineado al píxel porque ambas variantes salen de la misma composición y solo cambia el grupo de ojos.
 
-Si cambias un color, cámbialo en `mascotColors` y vuelve a correr los dos pasos. Meta de peso: cada PNG @3x ≤ 200 KB.
+Si cambias un color, cámbialo en `mascotColors` y vuelve a correr los dos pasos. Meta de peso: cada PNG @3x ≤ 180 KB (el rasterizador recomprime sin pérdida con zlib 9).

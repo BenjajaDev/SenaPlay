@@ -7,6 +7,7 @@
 //   NODE_PATH=$(npm root -g) node scripts/mascota/rasterizar.mjs
 
 import { createRequire } from 'node:module';
+import { deflateSync, inflateSync, crc32 } from 'node:zlib';
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +57,37 @@ async function png(svg, ancho) {
   return pagina.screenshot({ omitBackground: true, type: 'png' });
 }
 
+
+// Recomprime el PNG sin pérdida (zlib nivel 9): Chromium guarda con compresión
+// rápida y los degradés pesan ~25 % de más. No cambia ni un píxel.
+function recomprimir(buf) {
+  const idat = [];
+  const otros = [];
+  let p = 8;
+  while (p < buf.length) {
+    const largo = buf.readUInt32BE(p);
+    const tipo = buf.toString('latin1', p + 4, p + 8);
+    const datos = buf.subarray(p + 8, p + 8 + largo);
+    if (tipo === 'IDAT') idat.push(datos);
+    else otros.push([tipo, datos]);
+    p += 12 + largo;
+  }
+  const comprimido = deflateSync(inflateSync(Buffer.concat(idat)), { level: 9, memLevel: 9 });
+  const chunk = (tipo, datos) => {
+    const cab = Buffer.alloc(8);
+    cab.writeUInt32BE(datos.length, 0);
+    cab.write(tipo, 4, 'latin1');
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(Buffer.concat([cab.subarray(4), datos])) >>> 0);
+    return Buffer.concat([cab, datos, crc]);
+  };
+  const partes = [buf.subarray(0, 8)];
+  for (const [tipo, datos] of otros) {
+    if (tipo === 'IEND') partes.push(chunk('IDAT', comprimido));
+    partes.push(chunk(tipo, datos));
+  }
+  return Buffer.concat(partes);
+}
 mkdirSync(destino, { recursive: true });
 mkdirSync(docs, { recursive: true });
 
@@ -64,7 +96,7 @@ for (const archivo of archivos) {
   const svg = readFileSync(join(origen, archivo), 'utf8');
   const base = archivo.replace('.svg', '');
   for (const [sufijo, ancho] of DENSIDADES) {
-    writeFileSync(join(destino, `${base}${sufijo}.png`), await png(svg, ancho));
+    writeFileSync(join(destino, `${base}${sufijo}.png`), recomprimir(await png(svg, ancho)));
   }
 }
 

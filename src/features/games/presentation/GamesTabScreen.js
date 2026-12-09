@@ -77,7 +77,7 @@ export default function GamesTabScreen({ onOpenGame }) {
 
   return (
     <View style={styles.container}>
-      <SectionHeader title="Juegos" subtitle="Aprende jugando con retos interactivos" />
+      <SectionHeader title="Juegos" subtitle="Practica jugando con retos interactivos" />
 
       {games.length === 0 ? (
         <EmptyState icon="game-controller-outline" title="Juegos en pausa" message="Volverán muy pronto." />

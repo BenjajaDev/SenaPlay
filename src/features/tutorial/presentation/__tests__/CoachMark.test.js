@@ -167,12 +167,12 @@ describe('TutorialProvider + CoachMark', () => {
     await renderWithTutorial(<Memory />, { services });
     await flush();
     expect(screen.getByText('paso 0')).toBeTruthy();
-    expect(screen.getByText('Toca una carta')).toBeTruthy();
+    expect(screen.getByText('Probemos: toca una carta')).toBeTruthy();
 
     await act(async () => emitTutorialEvent('memory.pairAttempted')); // no corresponde
     expect(screen.getByText('paso 0')).toBeTruthy();
     await act(async () => emitTutorialEvent('memory.cardFlipped'));
-    expect(screen.getByText('Busca su pareja: seña y letra')).toBeTruthy();
+    expect(screen.getByText('Busquemos su pareja: seña y letra')).toBeTruthy();
     await act(async () => emitTutorialEvent('memory.pairAttempted'));
     await fireEvent.press(screen.getByText('¡Listo!'));
     await flush();

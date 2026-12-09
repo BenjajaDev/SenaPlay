@@ -84,7 +84,7 @@ export default function LoginScreen({ onGoToRegister, onNeedPasswordReset }) {
 
   return (
     <AuthLayout
-      subtitle="Aprende Lengua de Señas Chilena jugando"
+      subtitle="Practica Lengua de Señas Chilena jugando"
       footer={
         <Pressable onPress={onGoToRegister} hitSlop={10} accessibilityRole="link">
           <AppText variant="body" tone="secondary">

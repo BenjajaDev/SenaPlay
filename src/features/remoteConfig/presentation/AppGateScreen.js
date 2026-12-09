@@ -27,7 +27,7 @@ export default function AppGateScreen({ gate }) {
   const title = isMaintenance ? config.maintenance.title : 'Actualiza SeñaPlay';
   const message = isMaintenance
     ? config.maintenance.message
-    : 'Esta versión ya no es compatible. Descarga la última versión para seguir aprendiendo.';
+    : 'Esta versión ya no es compatible. Descarga la última versión para seguir practicando.';
 
   const retry = async () => {
     setChecking(true);

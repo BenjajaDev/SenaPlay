@@ -53,7 +53,7 @@ export default function RegisterScreen({ onGoToLogin, onNeedVerification }) {
   return (
     <AuthLayout
       title="Crear cuenta"
-      subtitle="Crea tu cuenta para empezar a aprender"
+      subtitle="Crea tu cuenta para empezar a practicar"
       footer={
         <Pressable onPress={onGoToLogin} hitSlop={10} accessibilityRole="link">
           <AppText variant="body" tone="secondary">

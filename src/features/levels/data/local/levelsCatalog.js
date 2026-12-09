@@ -138,7 +138,7 @@ export const LEVELS_CATALOG = [
   {
     id: 6,
     title: 'Números 0-9',
-    description: 'Aprende a deletrear los números del 1 al 10 en señas.',
+    description: 'Practica el deletreo de los números del 1 al 10 en señas.',
     category: 'numeros',
     available: true,
     exercises: [

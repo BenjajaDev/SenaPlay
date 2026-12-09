@@ -33,10 +33,10 @@ describe('OnboardingScreen', () => {
 
   test('arranca solo la primera vez, con progreso en texto y se puede saltar en cada paso', async () => {
     const { storage } = await mount();
-    expect(screen.getByText('¡Hola! Soy Gesti. ¡Aprendamos Lengua de Señas Chilena!')).toBeTruthy();
+    expect(screen.getByText('¡Hola! Soy Gesti. Yo también estoy practicando señas')).toBeTruthy();
     expect(screen.getByText('Paso 1 de 5')).toBeTruthy();
-    await fireEvent.press(screen.getByText('¡Vamos!'));
-    expect(screen.getByText('Las señas usan manos, cara y cuerpo.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('¿Practicamos juntos?'));
+    expect(screen.getByText('Las señas usan manos, cara y cuerpo. ¡Fíjate en todo!')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Saltar tutorial' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Saltar tutorial' }));
     await flush();
@@ -51,9 +51,9 @@ describe('OnboardingScreen', () => {
 
   test('paso interactivo: error amable con icono + texto + vibración, luego acierto', async () => {
     await mount();
-    await fireEvent.press(screen.getByText('¡Vamos!'));
+    await fireEvent.press(screen.getByText('¿Practicamos juntos?'));
     await fireEvent.press(screen.getByText('Siguiente'));
-    expect(screen.getByText('Toca la seña de la letra A')).toBeTruthy();
+    expect(screen.getByText('Probemos: toca la seña de la letra A')).toBeTruthy();
     expect(screen.queryByText('Siguiente')).toBeNull(); // no se avanza sin acertar
 
     await fireEvent.press(screen.getByTestId('onboarding-choice-L'));
@@ -66,17 +66,17 @@ describe('OnboardingScreen', () => {
     expect(screen.getByText('¡Muy bien! Esa es la A.')).toBeTruthy();
     expect(haptics.success).toHaveBeenCalled();
     await fireEvent.press(screen.getByText('Siguiente'));
-    expect(screen.getByText('La cámara mira tus manos para ayudarte.')).toBeTruthy();
+    expect(screen.getByText('La cámara mira tus manos mientras practicas.')).toBeTruthy();
   });
 
   test('recorrido completo: elegir destino navega y deja el onboarding como visto', async () => {
     const { storage, onChoose } = await mount();
-    await fireEvent.press(screen.getByText('¡Vamos!'));
+    await fireEvent.press(screen.getByText('¿Practicamos juntos?'));
     await fireEvent.press(screen.getByText('Siguiente'));
     await fireEvent.press(screen.getByTestId('onboarding-choice-A'));
     await fireEvent.press(screen.getByText('Siguiente'));
     await fireEvent.press(screen.getByText('Siguiente'));
-    expect(screen.getByText('¿Por dónde empiezas?')).toBeTruthy();
+    expect(screen.getByText('¡Lo logramos! ¿Por dónde empezamos?')).toBeTruthy();
     expect(screen.getByText('Paso 5 de 5')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Juegos' }));
@@ -100,7 +100,7 @@ describe('OnboardingScreen', () => {
     const renderMascot = jest.fn(() => <Text>loro</Text>);
     await mount({ renderMascot });
     expect(renderMascot).toHaveBeenLastCalledWith(expect.objectContaining({ pose: 'saluda' }));
-    await fireEvent.press(screen.getByText('¡Vamos!'));
+    await fireEvent.press(screen.getByText('¿Practicamos juntos?'));
     expect(renderMascot).toHaveBeenLastCalledWith(expect.objectContaining({ pose: 'senala' }));
     await fireEvent.press(screen.getByText('Siguiente'));
     expect(renderMascot).toHaveBeenLastCalledWith(expect.objectContaining({ pose: 'piensa' }));

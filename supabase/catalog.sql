@@ -82,7 +82,7 @@ insert into public.exercises (level_id, position, type, title, hint, payload) va
 insert into public.exercises (level_id, position, type, title, hint, payload) values (5, 5, 'build-word', 'Construye la palabra COMER', NULL, $j${"word":"COMER","letters":["C","O","M","E","R","A","N","S","U"]}$j$::jsonb);
 insert into public.exercises (level_id, position, type, title, hint, payload) values (5, 6, 'interpret-signs', 'Interpreta las SEÑAS y forma la palabra', NULL, $j${"signs":["m","u","n","d","o"],"word":"MUNDO","letters":["M","U","N","D","O","R","S","T","L"]}$j$::jsonb);
 
-insert into public.levels (id, title, description, category, available, sort_order) values (6, 'Números 0-9', 'Aprende a deletrear los números del 1 al 10 en señas.', 'numeros', true, 5);
+insert into public.levels (id, title, description, category, available, sort_order) values (6, 'Números 0-9', 'Practica el deletreo de los números del 1 al 10 en señas.', 'numeros', true, 5);
 insert into public.exercises (level_id, position, type, title, hint, payload) values (6, 0, 'word-meaning', '¿Qué número deletrean estas SEÑAS?', 'U-N-O = 1, el primer número.', $j${"signs":["u","n","o"],"word":"UNO","options":["Uno (1)","Dos (2)","Tres (3)"],"correct":"Uno (1)"}$j$::jsonb);
 insert into public.exercises (level_id, position, type, title, hint, payload) values (6, 1, 'word-meaning', '¿Qué número es?', 'D-O-S = 2.', $j${"signs":["d","o","s"],"word":"DOS","options":["Diez","Dos","Doce"],"correct":"Dos"}$j$::jsonb);
 insert into public.exercises (level_id, position, type, title, hint, payload) values (6, 2, 'interpret-signs', 'Forma el número TRES', NULL, $j${"signs":["t","r","e","s"],"word":"TRES","letters":["T","R","E","S","A","O","I"]}$j$::jsonb);

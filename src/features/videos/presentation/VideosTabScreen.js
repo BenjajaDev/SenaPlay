@@ -27,7 +27,7 @@ const normalizeText = (value) =>
     .replace(/[̀-ͯ]/g, '');
 
 /**
- * Videos de aprendizaje administrados desde el Gestor de Medios del panel
+ * Videos de práctica administrados desde el Gestor de Medios del panel
  * web. Muestra si el video trae subtítulos (CC): la app sirve a personas
  * oyentes y no oyentes, y los videos con voz deben ser accesibles.
  */
@@ -89,7 +89,7 @@ export default function VideosTabScreen({ onScrollToTop }) {
 
   return (
     <View style={styles.container}>
-      <SectionHeader title="Videos" subtitle="Aprende con videos cortos por nivel" />
+      <SectionHeader title="Videos" subtitle="Practica con videos cortos por nivel" />
       {hasVideos ? (
         <TextField
           icon="search"

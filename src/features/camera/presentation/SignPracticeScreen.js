@@ -27,7 +27,7 @@ const NOMBRE_DEDO = {
  * Modo práctica → compara tu mano contra la seña objetivo y corrige dedo a dedo.
  *
  * El deletreo vive ahora en SpellingGameScreen, no aquí: son objetivos de
- * aprendizaje distintos (corregir la forma vs. encadenar letras) y mezclarlos
+ * práctica distintos (corregir la forma vs. encadenar letras) y mezclarlos
  * en una sola pantalla hacía la barra de controles ilegible.
  */
 export default function SignPracticeScreen({ onBack }) {

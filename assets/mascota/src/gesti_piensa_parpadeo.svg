@@ -83,7 +83,7 @@
     <path d="M349,183 L360,175" stroke-width="6"/>
   </g></g>
     <g id="cejas" fill="none" stroke="#33400F" stroke-width="6" stroke-linecap="round"><path d="M170,107 Q192,93 214,105" transform="rotate(-12 192 102)"/><path d="M298,125 Q320,115 342,123" transform="rotate(10 320 120)"/></g>
-    <g id="pico">
+    <g id="pico" transform="translate(256 200) scale(0.9) translate(-256 -200)">
       <path d="M236,248 Q256,242 276,248 Q274,272 256,274 Q238,272 236,248 Z" fill="#A89E88" stroke="#6B624F" stroke-width="4.5" stroke-linejoin="round"/>
       <path d="M226,204 C226,182 286,182 286,204 C290,230 276,254 256,278 C236,254 222,230 226,204 Z" fill="url(#gPico)" stroke="#6B624F" stroke-width="4.5" stroke-linejoin="round"/><path d="M238,236 Q256,250 274,236" fill="none" stroke="#6B624F" stroke-width="3" stroke-linecap="round" opacity="0.5"/><path d="M240,196 Q256,188 272,196" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.8"/>
     </g>
@@ -95,24 +95,46 @@
     <path d="M325,314 Q334,309 343,314" fill="none" stroke="#B450CF" stroke-width="4" opacity="0.8"/>
     <path d="M319,333 Q334,341 349,333" fill="none" stroke="#52106A" stroke-width="3" opacity="0.5"/>
   </g>
-    <g id="alas"><g class="ala" transform="translate(150 324) rotate(196) scale(0.95)">
-    <rect x="-8.5" y="-24" width="17" height="50" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-27 -62) rotate(-9)"/><path d="M-3,-15 L-3,-6" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-27 -62) rotate(-9)"/><rect x="-8.5" y="-30" width="17" height="56" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-9 -62) rotate(-3)"/><path d="M-3,-21 L-3,-12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-9 -62) rotate(-3)"/><rect x="-8.5" y="-30" width="17" height="56" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(9 -62) rotate(3)"/><path d="M-3,-21 L-3,-12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(9 -62) rotate(3)"/><rect x="-8.5" y="-24" width="17" height="50" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(27 -62) rotate(9)"/><path d="M-3,-15 L-3,-6" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(27 -62) rotate(9)"/>
-    <ellipse cx="-31" cy="-32" rx="11" ry="26" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(8 -31 -32)"/><ellipse cx="-29" cy="-10" rx="11" ry="20" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(5 -29 -10)"/><ellipse cx="31" cy="-32" rx="11" ry="26" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(-8 31 -32)"/><ellipse cx="29" cy="-10" rx="11" ry="20" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(-5 29 -10)"/>
-    <path d="M-25,8 C-29,-18 -27,-46 -26,-64 L26,-64 C27,-46 29,-18 25,8 Q0,16 -25,8 Z" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round"/>
-    <!-- Cobertoras oliva del hombro, festoneadas -->
-    <g fill="url(#gCuerpo)" stroke="#33400F" stroke-width="3" stroke-linejoin="round">
-      <ellipse cx="-14" cy="-2" rx="13" ry="11"/><ellipse cx="14" cy="-2" rx="13" ry="11"/><ellipse cx="0" cy="-17" rx="14" ry="11"/>
-    </g>
-    <ellipse cx="-15" cy="-48" rx="4" ry="12" fill="#FFFFFF" opacity="0.3"/>
-  </g><g class="ala" transform="translate(366 326) rotate(-52) scale(1)">
-    <rect x="-8.5" y="-22" width="17" height="48" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-27 -62) rotate(-10)"/><path d="M-3,-13 L-3,-4" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-27 -62) rotate(-10)"/><rect x="-8.5" y="-27" width="17" height="53" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-9 -62) rotate(-3)"/><path d="M-3,-18 L-3,-9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-9 -62) rotate(-3)"/><rect x="-8.5" y="-27" width="17" height="53" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(9 -62) rotate(3)"/><path d="M-3,-18 L-3,-9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(9 -62) rotate(3)"/><rect x="-8.5" y="-22" width="17" height="48" rx="8.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(27 -62) rotate(10)"/><path d="M-3,-13 L-3,-4" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(27 -62) rotate(10)"/>
-    <ellipse cx="-31" cy="-32" rx="11" ry="26" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(8 -31 -32)"/><ellipse cx="-29" cy="-10" rx="11" ry="20" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(5 -29 -10)"/><ellipse cx="31" cy="-32" rx="11" ry="26" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(-8 31 -32)"/><ellipse cx="29" cy="-10" rx="11" ry="20" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="rotate(-5 29 -10)"/>
-    <path d="M-25,8 C-29,-18 -27,-46 -26,-64 L26,-64 C27,-46 29,-18 25,8 Q0,16 -25,8 Z" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round"/>
-    <!-- Cobertoras oliva del hombro, festoneadas -->
-    <g fill="url(#gCuerpo)" stroke="#33400F" stroke-width="3" stroke-linejoin="round">
-      <ellipse cx="-14" cy="-2" rx="13" ry="11"/><ellipse cx="14" cy="-2" rx="13" ry="11"/><ellipse cx="0" cy="-17" rx="14" ry="11"/>
-    </g>
-    <ellipse cx="-15" cy="-48" rx="4" ry="12" fill="#FFFFFF" opacity="0.3"/>
+    <g id="alas"><g class="ala" transform="translate(158 322) rotate(187) scale(0.765 0.9)">
+    <g transform="translate(-10 -66) rotate(-4)">
+    <path d="M-7,14 C-10,-16.2 -13,-27 -3,-36 C7,-27 10,-16.2 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q-1.2000000000000002,-18 -2.7,-26" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g><g transform="translate(10 -66) rotate(4)">
+    <path d="M-7,14 C-10,-16.2 -7,-27 3,-36 C13,-27 10,-16.2 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q1.2000000000000002,-18 2.7,-26" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g><g transform="translate(-3.5 -66) rotate(-1)">
+    <path d="M-7,14 C-10,-18.900000000000002 -13,-33 -3,-42 C7,-33 10,-18.900000000000002 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q-1.2000000000000002,-21 -2.7,-32" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g><g transform="translate(3.5 -66) rotate(1)">
+    <path d="M-7,14 C-10,-18.900000000000002 -7,-33 3,-42 C13,-33 10,-18.900000000000002 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q1.2000000000000002,-21 2.7,-32" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g>
+    <path d="M0,14 C-22,14 -30,-6 -27,-26 C-25,-44 -16,-56 -12,-70 L12,-70 C16,-56 25,-44 27,-26 C30,-6 22,14 0,14 Z" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Festón de plumas sugerido (dos filas) -->
+    <path d="M-24,-14 Q-16,-3 -8,-14 Q0,-3 8,-14 Q16,-3 24,-14" fill="none" stroke="#193F73" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" opacity="0.4"/>
+    <path d="M-19,-36 Q-12,-26 -5,-36 Q2,-26 9,-36 Q15,-28 19,-34" fill="none" stroke="#193F73" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" opacity="0.35"/>
+    <path d="M-13,-54 Q-6,-46 0,-54 Q6,-46 13,-54" fill="none" stroke="#193F73" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" opacity="0.3"/>
+    <ellipse cx="-15" cy="-28" rx="5" ry="17" fill="#FFFFFF" opacity="0.26" transform="rotate(6 -17 -26)"/>
+  </g><g class="ala" transform="translate(366 326) rotate(-52) scale(0.98 0.98)">
+    <g transform="translate(-13 -66) rotate(-9)">
+    <path d="M-7,14 C-10,-13.5 -13,-21 -3,-30 C7,-21 10,-13.5 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q-1.2000000000000002,-15 -2.7,-20" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g><g transform="translate(13 -66) rotate(9)">
+    <path d="M-7,14 C-10,-13.5 -7,-21 3,-30 C13,-21 10,-13.5 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q1.2000000000000002,-15 2.7,-20" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g><g transform="translate(-4.5 -66) rotate(-3)">
+    <path d="M-7,14 C-10,-15.3 -13,-25 -3,-34 C7,-25 10,-15.3 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q-1.2000000000000002,-17 -2.7,-24" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g><g transform="translate(4.5 -66) rotate(3)">
+    <path d="M-7,14 C-10,-15.3 -7,-25 3,-34 C13,-25 10,-15.3 7,14 Z" fill="url(#gDedo)" stroke="#193F73" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q1.2000000000000002,-17 2.7,-24" fill="none" stroke="#5E97D4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g>
+    <path d="M0,14 C-22,14 -30,-6 -27,-26 C-25,-44 -16,-56 -12,-70 L12,-70 C16,-56 25,-44 27,-26 C30,-6 22,14 0,14 Z" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Festón de plumas sugerido (dos filas) -->
+    <path d="M-24,-14 Q-16,-3 -8,-14 Q0,-3 8,-14 Q16,-3 24,-14" fill="none" stroke="#193F73" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" opacity="0.4"/>
+    <path d="M-19,-36 Q-12,-26 -5,-36 Q2,-26 9,-36 Q15,-28 19,-34" fill="none" stroke="#193F73" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" opacity="0.35"/>
+    <path d="M-13,-54 Q-6,-46 0,-54 Q6,-46 13,-54" fill="none" stroke="#193F73" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" opacity="0.3"/>
+    <ellipse cx="-15" cy="-28" rx="5" ry="17" fill="#FFFFFF" opacity="0.26" transform="rotate(6 -17 -26)"/>
   </g></g>
     <g id="efectos"><circle cx="398" cy="168" r="5" fill="#F2C230"/><circle cx="416" cy="150" r="7" fill="#F2C230"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M430,86 Q430,60 454,60 Q478,60 478,82 Q478,98 460,108 Q452,113 452,124" stroke="#D9961C" stroke-width="17"/><path d="M430,86 Q430,60 454,60 Q478,60 478,82 Q478,98 460,108 Q452,113 452,124" stroke="#F2C230" stroke-width="10"/></g><circle cx="452" cy="144" r="9" fill="#D9961C"/><circle cx="452" cy="144" r="6" fill="#F2C230"/></g>
   </g>

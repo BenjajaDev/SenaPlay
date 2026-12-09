@@ -187,13 +187,13 @@ function pico(abierto) {
   const sombraGancho = `<path d="M238,236 Q256,250 274,236" fill="none" stroke="${C.beakOutline}" stroke-width="3" stroke-linecap="round" opacity="0.5"/>`;
   if (!abierto) {
     const sup = 'M226,204 C226,182 286,182 286,204 C290,230 276,254 256,278 C236,254 222,230 226,204 Z';
-    return `<g id="pico">
+    return `<g id="pico" transform="translate(256 200) scale(0.9) translate(-256 -200)">
       <path d="M236,248 Q256,242 276,248 Q274,272 256,274 Q238,272 236,248 Z" fill="${C.beakShade}" ${trazo}/>
       <path d="${sup}" fill="url(#gPico)" ${trazo}/>${sombraGancho}${brillo}
     </g>`;
   }
   const sup = 'M226,204 C226,182 286,182 286,204 C290,224 278,240 256,252 C234,240 222,224 226,204 Z';
-  return `<g id="pico">
+  return `<g id="pico" transform="translate(256 200) scale(0.9) translate(-256 -200)">
     <path d="M230,246 Q256,240 282,246 Q284,290 256,294 Q228,290 230,246 Z" fill="${C.beakShade}" ${trazo}/>
     <path d="M238,248 Q256,243 274,248 Q276,278 256,282 Q236,278 238,248 Z" fill="${C.mouth}"/>
     <ellipse cx="256" cy="272" rx="13" ry="8" fill="${C.tongue}"/>
@@ -225,39 +225,39 @@ function cabeza(pose, cerrados) {
 
 // ---------------------------------------------------------------- alas
 // El ala apunta hacia arriba en coordenadas locales (hombro en 0,0, muñeca en
-// y=-62); `rot` la gira. De abajo hacia arriba: cobertoras (oliva y azul claro,
-// con borde festoneado), plumas secundarias a los lados y 4 primarias largas y
-// separadas en la punta, que son los "dedos".
-const MUNECA = -62;
-const ABIERTA = [{ x: -27, a: -27, l: 46 }, { x: -9, a: -9, l: 54 }, { x: 9, a: 9, l: 54 }, { x: 27, a: 27, l: 46 }];
-const INDICE = [{ x: -27, a: -12, l: 20 }, { x: -9, a: 0, l: 62 }, { x: 9, a: 7, l: 22 }, { x: 27, a: 13, l: 18 }];
-const RELAJADA = [{ x: -27, a: -9, l: 24 }, { x: -9, a: -3, l: 30 }, { x: 9, a: 3, l: 30 }, { x: 27, a: 9, l: 24 }];
-const PUNO = [{ x: -27, a: -10, l: 22 }, { x: -9, a: -3, l: 27 }, { x: 9, a: 3, l: 27 }, { x: 27, a: 10, l: 22 }];
+// y=-60); `rot` la gira. Es UNA forma azul ahusada (redonda en el hombro, fina
+// en la muñeca) con dos filas de festón sugeridas con líneas, y de la muñeca
+// salen en abanico 4 plumas primarias (los "dedos"): ahusadas, de punta
+// redonda, levemente curvas y con raquis claro.
+const MUNECA = -66;
+const ABIERTA = [{ x: -16, a: -28, l: 48 }, { x: -5.5, a: -10, l: 58 }, { x: 5.5, a: 10, l: 58 }, { x: 16, a: 28, l: 48 }];
+const INDICE = [{ x: -16, a: -14, l: 26 }, { x: -5.5, a: 0, l: 62 }, { x: 5.5, a: 8, l: 28 }, { x: 16, a: 15, l: 24 }];
+const PLEGADA = [{ x: -10, a: -4, l: 36 }, { x: -3.5, a: -1, l: 42 }, { x: 3.5, a: 1, l: 42 }, { x: 10, a: 4, l: 36 }];
+const PUNO = [{ x: -13, a: -9, l: 30 }, { x: -4.5, a: -3, l: 34 }, { x: 4.5, a: 3, l: 34 }, { x: 13, a: 9, l: 30 }];
 
-function ala({ x, y, rot, esc = 1, dedos }) {
-  const w = 8.5;
-  const azul = `stroke="${C.blueDark}" stroke-width="3.5" stroke-linejoin="round"`;
-  const oliva = `stroke="${C.oliveDeep}" stroke-width="3" stroke-linejoin="round"`;
-  const base = (d) => `translate(${d.x} ${MUNECA}) rotate(${d.a})`;
-  const primarias = dedos
-    .map(
-      (d) =>
-        `<rect x="${-w}" y="${-d.l}" width="${2 * w}" height="${d.l + 26}" rx="${w}" fill="url(#gDedo)" ${azul} transform="${base(d)}"/>` +
-        `<path d="M-3,${-d.l + 9} L-3,${-d.l + 18}" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="${base(d)}"/>`,
-    )
-    .join('');
-  const lado = (s) =>
-    `<ellipse cx="${s * 31}" cy="-32" rx="11" ry="26" fill="url(#gAla)" ${azul} transform="rotate(${s * -8} ${s * 31} -32)"/>` +
-    `<ellipse cx="${s * 29}" cy="-10" rx="11" ry="20" fill="url(#gAla)" ${azul} transform="rotate(${s * -5} ${s * 29} -10)"/>`;
-  return `<g class="ala" transform="translate(${x} ${y}) rotate(${rot}) scale(${esc})">
+// Pluma primaria: base en (0,0), punta en (curva,-l).
+function pluma(d, w) {
+  const c = Math.sign(d.a) * 3;
+  const l = d.l;
+  const ancho = w;
+  return `<g transform="translate(${d.x} ${MUNECA}) rotate(${d.a})">
+    <path d="M${-ancho * 0.7},14 C${-ancho},${-l * 0.45} ${-ancho + c},${-l + 9} ${c},${-l} C${ancho + c},${-l + 9} ${ancho},${-l * 0.45} ${ancho * 0.7},14 Z" fill="url(#gDedo)" stroke="${C.blueDark}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0,8 Q${c * 0.4},${-l * 0.5} ${c * 0.9},${-l + 10}" fill="none" stroke="${C.blueLight}" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  </g>`;
+}
+
+function ala({ x, y, rot, esc = 1, an = 1, dedos }) {
+  const orden = [...dedos].sort((p, q) => Math.abs(q.a) - Math.abs(p.a));
+  const primarias = orden.map((d) => pluma(d, 10)).join('');
+  const linea = `fill="none" stroke="${C.blueDark}" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<g class="ala" transform="translate(${x} ${y}) rotate(${rot}) scale(${esc * an} ${esc})">
     ${primarias}
-    ${lado(-1)}${lado(1)}
-    <path d="M-25,8 C-29,-18 -27,-46 -26,${MUNECA - 2} L26,${MUNECA - 2} C27,-46 29,-18 25,8 Q0,16 -25,8 Z" fill="url(#gAla)" ${azul}/>
-    <!-- Cobertoras oliva del hombro, festoneadas -->
-    <g fill="url(#gCuerpo)" ${oliva}>
-      <ellipse cx="-14" cy="-2" rx="13" ry="11"/><ellipse cx="14" cy="-2" rx="13" ry="11"/><ellipse cx="0" cy="-17" rx="14" ry="11"/>
-    </g>
-    <ellipse cx="-15" cy="-48" rx="4" ry="12" fill="#FFFFFF" opacity="0.3"/>
+    <path d="M0,14 C-22,14 -30,-6 -27,-26 C-25,-44 -16,-56 -12,-70 L12,-70 C16,-56 25,-44 27,-26 C30,-6 22,14 0,14 Z" fill="url(#gAla)" stroke="${C.blueDark}" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Festón de plumas sugerido (dos filas) -->
+    <path d="M-24,-14 Q-16,-3 -8,-14 Q0,-3 8,-14 Q16,-3 24,-14" ${linea} stroke-width="3" opacity="0.4"/>
+    <path d="M-19,-36 Q-12,-26 -5,-36 Q2,-26 9,-36 Q15,-28 19,-34" ${linea} stroke-width="3" opacity="0.35"/>
+    <path d="M-13,-54 Q-6,-46 0,-54 Q6,-46 13,-54" ${linea} stroke-width="2.5" opacity="0.3"/>
+    <ellipse cx="-15" cy="-28" rx="5" ry="17" fill="#FFFFFF" opacity="0.26" transform="rotate(6 -17 -26)"/>
   </g>`;
 }
 
@@ -279,7 +279,7 @@ function interrogacion() {
 }
 
 // ---------------------------------------------------------------- poses
-const ALA_RELAJADA_IZQ = () => ala({ x: 150, y: 324, rot: 196, esc: 0.95, dedos: RELAJADA });
+const ALA_RELAJADA_IZQ = () => ala({ x: 158, y: 322, rot: 187, esc: 0.9, an: 0.85, dedos: PLEGADA });
 
 const POSES = {
   saluda: {
@@ -287,7 +287,7 @@ const POSES = {
     mirada: [5, -3],
     cejas: [[-2, -8, 7], [-6, 8, 9]],
     picoAbierto: true,
-    alas: () => ALA_RELAJADA_IZQ() + ala({ x: 364, y: 324, rot: 14, esc: 1, dedos: ABIERTA }),
+    alas: () => ALA_RELAJADA_IZQ() + ala({ x: 364, y: 324, rot: 14, esc: 0.95, dedos: ABIERTA }),
     efectos: () => arco('M456,176 Q478,214 460,254') + arco('M474,160 Q500,214 476,268', 6) + arco('M440,146 Q450,130 466,126', 6),
   },
   senala: {
@@ -295,7 +295,7 @@ const POSES = {
     mirada: [9, 1],
     cejas: [[0, 4, 6], [-4, 4, 7]],
     picoAbierto: false,
-    alas: () => ALA_RELAJADA_IZQ() + ala({ x: 360, y: 322, rot: 88, esc: 0.9, dedos: INDICE }),
+    alas: () => ALA_RELAJADA_IZQ() + ala({ x: 360, y: 322, rot: 88, esc: 0.88, dedos: INDICE }),
     efectos: () => arco('M486,288 Q498,318 486,348', 6) + arco('M496,298 Q502,318 496,338', 5),
   },
   celebra: {
@@ -304,7 +304,7 @@ const POSES = {
     cejas: [[-8, -10, 8], [-8, 10, 8]],
     picoAbierto: true,
     arcoGrueso: true,
-    alas: () => ala({ x: 148, y: 324, rot: -20, esc: 1, dedos: ABIERTA }) + ala({ x: 364, y: 324, rot: 20, esc: 1, dedos: ABIERTA }),
+    alas: () => ala({ x: 148, y: 324, rot: -20, esc: 0.95, dedos: ABIERTA }) + ala({ x: 364, y: 324, rot: 20, esc: 0.95, dedos: ABIERTA }),
     efectos: () =>
       arco('M40,190 Q22,226 40,262') + arco('M20,212 Q12,228 20,246', 6) +
       arco('M472,190 Q490,226 472,262') + arco('M492,212 Q500,228 492,246', 6) +
@@ -316,7 +316,7 @@ const POSES = {
     mirada: [8, -9],
     cejas: [[-14, -12, 9], [4, 10, 5]],
     picoAbierto: false,
-    alas: () => ALA_RELAJADA_IZQ() + ala({ x: 366, y: 326, rot: -52, esc: 1.0, dedos: PUNO }),
+    alas: () => ALA_RELAJADA_IZQ() + ala({ x: 366, y: 326, rot: -52, esc: 0.98, dedos: PUNO }),
     efectos: () => `<circle cx="398" cy="168" r="5" fill="${C.yellow}"/><circle cx="416" cy="150" r="7" fill="${C.yellow}"/>` + interrogacion(),
   },
 };

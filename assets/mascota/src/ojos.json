@@ -1,4 +1,0 @@
-{
-  "_ayuda": "Ojos manuales por pose, en 0..1 de la imagen ORIGINAL (cx, cy = centro; rx, ry = semiejes). Una pose que aparece aquí NO se detecta sola; una lista vacía significa sin parpadeo. Las poses que no estén se detectan automáticamente.",
-  "celebra": []
-}

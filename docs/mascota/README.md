@@ -6,7 +6,7 @@
 
 ## Gesti ilustrado (versión B)
 
-- **Aspecto:** loro de plumaje **verde lima**, **alas moradas con puntas doradas**, **cresta magenta**, **vientre amarillo con mancha magenta** y **bufanda amarilla** con la etiqueta del logo de SeñaPlay. Mismas reglas de uso que abajo (nunca enseña señas con las alas, sin habla, siempre con bufanda).
+- **Aspecto:** **loro tricahue** (cuerpo **oliva**, alas y cola **azules** con puntas doradas, mancha del vientre y puntas de la cresta **rojas**, vientre amarillo) con la **marca en la bufanda y en el borde**: bufanda **violeta de marca** (degradé `#8F1EAE` → `#D333FF`) con el emblema de SeñaPlay en dorado, y un contorno tipo sticker violeta con filete blanco fino (se lee en tema claro y oscuro). El arte pintado original (lima, morado, magenta, bufanda amarilla) se recolorea en local, en el script, conservando el sombreado. Mismas reglas de uso que abajo (nunca enseña señas con las alas, sin habla, siempre con bufanda).
 - **Poses:** `saluda`, `senala`, `celebra` (ojos cerrados, sin parpadeo) y `piensa`, con los mismos nombres de archivo que siempre (`assets/mascota/gesti_<pose>.png`, `@2x`, `@3x`), así que `Mascot.js` y quien lo usa no cambian.
 - **Tamaños:** 160, 320 y 480 px (1x/2x/3x, lienzo cuadrado). Pies en y = 0,94 del lienzo y mismo alto de cuerpo en todas las poses, para que al cambiar de pose no salte.
 
@@ -20,7 +20,10 @@
    ```
 
    El script quita el fondo blanco por inundación desde los bordes (los blancos interiores, como ojos y brillos, se conservan; el borde queda con alfa suave y sin halo), normaliza el encuadre entre poses, escribe los PNG optimizados y `assets/mascota/gesti_meta.json`. Imprime el peso de cada archivo (meta: @3x ≤ 190 KB).
-3. **Revisar `gesti_meta.json`** con la hoja de prueba (`--hoja`: filas sobre fondo claro, oscuro, ojos detectados en rojo y párpados cerrados). Por pose guarda `ojos: [{cx, cy, rx, ry}]` en 0..1 del lienzo, y `parpado` / `parpadoBorde` (color muestreado de la cabeza sobre los ojos). Si un ojo se detecta mal o el color del párpado desentona, corrígelo a mano en el JSON, o fija los ojos de esa pose en `assets/mascota/src/ojos.json` (coordenadas 0..1 de la imagen original; lista vacía = sin parpadeo) y vuelve a correr el script.
+   Por defecto aplica el recoloreado y el borde de marca. Variantes (flags): `--bufanda violeta|dorada|original` (por defecto `violeta`), `--borde violeta|violeta-blanco|blanco|ninguno` (por defecto `violeta-blanco`), `--puntas dorado|azul` (puntas de las alas; por defecto `dorado`, un toque de marca) y `--sin-recolor` (deja el arte tal como viene). Ejemplo: `--bufanda dorada --borde violeta`.
+
+   **Cómo recolorea.** Cada familia se detecta por tono (con transiciones suaves, sin bordes duros) y se re-mapea en Lab con una rampa monótona sobre la luminancia original: lima → oliva (`olive`/`oliveLight`/`oliveDark`), morado → azul (`blue`/`blueLight`/`blueDark`), magenta → rojo (`red`/`redLight`/`redDark`). El amarillo del vientre no se toca. La bufanda comparte tono con el vientre, así que se acota con un **polígono por pose** (ver abajo); sin polígono usa una detección automática más tosca. En la bufanda violeta, el trazo morado del emblema pasa a dorado para leerse. El **borde** se dibuja tras el encuadre (por densidad), solo alrededor del cuerpo (no de destellos ni arcos) y reduce algo el tamaño del cuerpo (~7 %) para que quepa en el lienzo.
+3. **Revisar `gesti_meta.json`** con la hoja de prueba (`--hoja`: filas sobre fondo claro, oscuro, ojos detectados en rojo y párpados cerrados). Por pose guarda `ojos: [{cx, cy, rx, ry}]` en 0..1 del lienzo, y `parpado` / `parpadoBorde` (color muestreado de la cabeza sobre los ojos). Si un ojo se detecta mal o el color del párpado desentona, corrígelo a mano en el JSON, o fija los ojos de esa pose en `assets/mascota/src/config.json`, sección `ojos` (coordenadas 0..1 de la imagen original; lista vacía = sin parpadeo), y vuelve a correr el script. La sección `bufanda` de ese mismo archivo trae el **polígono de la bufanda por pose** (coordenadas 0..1 de la imagen original, con el nudo y la colita; ajustado contra el vientre y holgado donde hay fondo o alas): si cambias el arte, revisa que el polígono siga encerrando la bufanda (las láminas de más resolución mantienen la composición, así que los mismos valores sirven). El formato antiguo de `ojos.json` (poses en la raíz) se sigue leyendo con `--ojos`.
 4. **Probar en la app:** `npx jest src/shared/ui` y mirar a Gesti en el tutorial (parpadeo alineado con los ojos, párpado del mismo color que la cabeza).
 
 `python3 -m pytest scripts/mascota` y `python3 scripts/mascota/procesar_ilustrada.py --autoprueba` prueban la tubería con una imagen sintética.
@@ -100,7 +103,7 @@ Cada pose tiene su variante `_parpadeo` (idéntica salvo los ojos, que se cierra
 - `assets/mascota/src/gesti_<pose>[_parpadeo].svg`: SVG **generados** (se versionan, no se editan a mano).
 - `assets/mascota/gesti_<pose>[@2x|@3x].png`: PNG transparentes a 160, 320 y 480 px; React Native elige la densidad (hoy los del ilustrado).
 - `assets/mascota/gesti_meta.json`: ojos y color de párpado por pose (lo escribe `procesar_ilustrada.py`).
-- `assets/mascota/src/ojos.json`: ojos manuales opcionales para el script.
+- `assets/mascota/src/config.json`: ojos manuales opcionales y polígono de la bufanda por pose, para el script.
 - `docs/mascota/gesti_hoja.png`: hoja de personaje sobre blanco y sobre el fondo del tema oscuro.
 - `docs/mascota/gesti_poster.png`: lámina de presentación (fondo azul marino, círculo amarillo y `saluda`).
 - Componente: `src/shared/ui/mascot/Mascot.js` (`import { Mascot } from '../../../shared/ui'`).

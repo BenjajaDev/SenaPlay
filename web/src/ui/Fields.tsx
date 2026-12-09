@@ -71,7 +71,13 @@ export function SelectField({
   const fieldId = id || autoId;
   return (
     <FieldShell label={label} hint={hint} error={error} id={fieldId}>
-      <select id={fieldId} className="select" aria-invalid={Boolean(error) || undefined} {...rest}>
+      <select
+        id={fieldId}
+        className="select"
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
+        {...rest}
+      >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

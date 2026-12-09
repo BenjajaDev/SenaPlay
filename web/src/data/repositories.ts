@@ -3,6 +3,7 @@ import { ExerciseFactory, isValidSignKey, SIGN_CLIP_LIMITS, toSignKey, toStorage
 import { builtinSignSlide, isSafeImageUrl } from '@/lib/signs';
 import { cleanSocials } from '@/lib/social';
 import type {
+  InterestInsert,
   AboutContent,
   AuditEntry,
   ConfigRow,
@@ -1112,7 +1113,45 @@ export function createStatsRepository(client: SupabaseClient) {
   };
 }
 
+// ── Inscripción a la sesión de grabación (pública, solo INSERT) ───────
+export type InterestFailure = 'duplicate' | 'network' | 'invalid' | 'unknown';
+export class InterestError extends Error {
+  constructor(
+    public readonly kind: InterestFailure,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const NETWORK_MESSAGE = 'No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.';
+
+/**
+ * Guarda un contacto interesado. RLS solo permite INSERT: no se pide la fila
+ * de vuelta (`returning` necesitaría SELECT, que es solo del staff).
+ */
+export function createInterestRepository(client: SupabaseClient) {
+  return {
+    async register(input: InterestInsert): Promise<void> {
+      let error: { code?: string; message: string } | null;
+      try {
+        ({ error } = await client.from('recording_session_interest').insert(input));
+      } catch {
+        throw new InterestError('network', NETWORK_MESSAGE);
+      }
+      if (!error) return;
+      if (error.code === '23505') throw new InterestError('duplicate', 'Ya estabas inscrito/a con ese correo. ¡Gracias!');
+      if (error.code === '23514' || error.code === '42501') {
+        throw new InterestError('invalid', 'Revisa los datos del formulario e inténtalo de nuevo.');
+      }
+      if (/failed to fetch|network|load failed/i.test(error.message)) throw new InterestError('network', NETWORK_MESSAGE);
+      throw new InterestError('unknown', 'No pudimos guardar tu inscripción. Inténtalo de nuevo en unos minutos.');
+    },
+  };
+}
+
 export type Repositories = {
+  interest: ReturnType<typeof createInterestRepository>;
   content: ReturnType<typeof createContentRepository>;
   media: ReturnType<typeof createMediaRepository>;
   signClips: ReturnType<typeof createSignClipsRepository>;
@@ -1126,6 +1165,7 @@ export type Repositories = {
 
 export function createRepositories(client: SupabaseClient): Repositories {
   return {
+    interest: createInterestRepository(client),
     content: createContentRepository(client),
     media: createMediaRepository(client),
     signClips: createSignClipsRepository(client),

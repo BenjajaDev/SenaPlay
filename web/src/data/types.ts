@@ -1,5 +1,17 @@
 // Modelos de datos del portal (espejo de las tablas de Supabase).
 
+/** Fila que se inserta en recording_session_interest (el resto lo pone la base). */
+export type InterestInsert = {
+  nombre: string;
+  contacto: string;
+  telefono?: string;
+  rango_edad: '18-29' | '30-44' | '45-59' | '60+';
+  relacion_lsch: 'oyente' | 'sorda' | 'coda' | 'interprete' | 'otra';
+  consentimiento_contacto: true;
+  version_aviso: string;
+  origen: string;
+};
+
 export type Level = {
   id: number;
   title: string;

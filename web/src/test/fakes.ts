@@ -91,6 +91,7 @@ export function fakeRepositories(overrides: Partial<Repositories> = {}): Reposit
     },
   ];
   return {
+    interest: { register: vi.fn(async () => {}) } as unknown as Repositories['interest'],
     content: {
       listLevels: vi.fn(async () => levels),
       getLevel: vi.fn(async () => ({ ...levels[0], exercises: [{ type: 'typing', title: 'Escribe', hint: '', payload: { sign: 'a', answer: 'A' } }] })),

@@ -6,6 +6,7 @@ import { RequireStaff } from '@/auth/RequireStaff';
 import { RepositoriesProvider } from '@/data/RepositoriesProvider';
 import type { Repositories } from '@/data/repositories';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { ParticipaPage } from '@/features/participa/ParticipaPage';
 import { FeedbackProvider, Spinner } from '@/ui';
 
 // El panel se carga bajo demanda: quien solo visita la landing no descarga
@@ -40,6 +41,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/privacidad" element={<PrivacyPage />} />
+        <Route path="/participa" element={<ParticipaPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route
           path="/admin"

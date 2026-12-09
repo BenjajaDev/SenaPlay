@@ -80,33 +80,28 @@ describe('SignChoiceExercise', () => {
     expect(screen.queryByText('Elegida')).toBeNull();
   });
 
-  test('el ▶ es un control hermano de la tarjeta: se alcanza aparte y no elige', async () => {
+  test('tocar el video elige la tarjeta y lo reproduce; el video no está dentro de la tarjeta', async () => {
     const onAnswerChange = await renderExercise();
     const [first] = await playButtons();
-    // Ninguna tarjeta (radio) contiene al ▶: no hay botón anidado dentro de otro.
+    // Ninguna tarjeta (radio) contiene al video: no hay botón anidado dentro de otro.
     screen.getAllByRole('radio').forEach((radio) => {
       expect(within(radio).queryByRole('button', { name: /Ver la seña de la opción/ })).toBeNull();
     });
     await act(async () => fireEvent.press(first));
     expect(__players[0].play).toHaveBeenCalledTimes(1);
-    expect(onAnswerChange).not.toHaveBeenCalled();
+    expect(onAnswerChange).toHaveBeenCalledWith('perro');
   });
 
-  test('mientras corre no hay botón sobre la seña: tocar el video lo detiene sin elegir', async () => {
+  test('mientras corre, el ■ de la esquina lo detiene sin volver a elegir', async () => {
     const onAnswerChange = await renderExercise();
     const [first] = await playButtons();
     await act(async () => fireEvent.press(first));
-    // Sin ▶/■ en la esquina mientras corre: el video completo es el «Detener».
-    expect(screen.queryByRole('button', { name: 'Ver la seña de la opción 1 en movimiento' })).toBeNull();
+    expect(onAnswerChange).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('button', { name: /Detener/ })).toHaveLength(1);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Detener la seña de la opción 1' })));
     expect(__players[0].pause).toHaveBeenCalled();
-    expect(onAnswerChange).not.toHaveBeenCalled();
-
-    // Detenido, vuelve el ▶ y la tarjeta sigue eligiendo.
-    expect(screen.getByRole('button', { name: 'Ver la seña de la opción 1 en movimiento' })).toBeTruthy();
-    fireEvent.press(screen.getByRole('radio', { name: 'Opción 1' }));
-    expect(onAnswerChange).toHaveBeenCalledWith('perro');
+    expect(onAnswerChange).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: /Detener/ })).toBeNull();
   });
 
   test('un solo video a la vez: reproducir otro detiene el anterior', async () => {

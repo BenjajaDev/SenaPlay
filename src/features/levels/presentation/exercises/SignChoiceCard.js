@@ -13,8 +13,8 @@ export const CARD_BORDER = 3;
  * Tarjeta de elección de una seña. Sus tres capas son HERMANAS (no anidadas),
  * para que el lector de pantalla alcance el radio y el video por separado:
  *   1. el radio (fondo): un hueco del tamaño del video; un toque en cualquier
- *      parte (video incluido) elige la seña y mantener presionado muestra su nombre;
- *   2. el video, sin toque propio salvo el botón ▶/■ de su esquina (reproduce o detiene);
+ *      parte elige la seña y mantener presionado muestra su nombre;
+ *   2. el video: tocarlo elige la tarjeta y lo reproduce; el ■ de su esquina lo detiene;
  *   3. la insignia con el número (y ✓ si es la elegida), solo visual.
  * El feedback de presión y de deshabilitado se aplica a la tarjeta entera.
  */
@@ -23,16 +23,17 @@ export default function SignChoiceCard({ sign, number, chosen, disabled, onChoos
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [pressed, setPressed] = useState(false);
   const { showSignName } = useSignNameHint();
+  const choose = () => {
+    haptics.selection();
+    onChoose(sign);
+  };
   const dim = disabled && !chosen ? styles.dimDisabled : pressed ? styles.dimPressed : null;
 
   return (
     <View style={[styles.card, width ? { width } : styles.cardFallback, dim]}>
       <Pressable
         disabled={disabled}
-        onPress={() => {
-          haptics.selection();
-          onChoose(sign);
-        }}
+        onPress={choose}
         onLongPress={() => showSignName(sign)}
         delayLongPress={400}
         onPressIn={() => setPressed(true)}
@@ -52,6 +53,7 @@ export default function SignChoiceCard({ sign, number, chosen, disabled, onChoos
           size={videoSize}
           rounded={theme.radius.md}
           variant="card"
+          onPress={disabled ? undefined : choose}
           accessibilityName={`Seña de la opción ${number}`}
         />
       </View>

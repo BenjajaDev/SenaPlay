@@ -43,6 +43,7 @@ const VARIATION_ACTIONS = [
  *            glosa en el lector de pantalla y en el texto del placeholder.
  *   variant  'card' para tarjetas de elección: sin chips propios (los gobierna la
  *            barra común) y las fotos fijas dejan pasar el toque a la tarjeta.
+ *   onPress  solo con variant 'card': tocar el video (además de reproducirlo) elige la tarjeta.
  *   onLongPress  «mantener presionado» sobre un video. Por defecto muestra el
  *            nombre de la seña (useSignNameHint): el video toma el toque para
  *            reproducirse, así que el contenedor no lo recibiría. Las fotos no
@@ -55,6 +56,7 @@ export default function SignImage({
   rounded = 14,
   accessibilityName,
   variant = 'standalone',
+  onPress,
   onLongPress,
   style,
   showPlaceholderIcon = true,
@@ -104,6 +106,7 @@ export default function SignImage({
         size={size}
         rounded={rounded}
         variant={variant}
+        onPress={onPress}
         onLongPress={onLongPress ?? (() => showSignName(signKey))}
         style={style}
       />

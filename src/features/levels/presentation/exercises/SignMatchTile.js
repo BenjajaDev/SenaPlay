@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import haptics from '../../../../core/feedback/haptics';
 import { useAppTheme } from "../../../../shared/theme/ThemeProvider";
 import SignImage from "../../../signs/presentation/SignImage";
 import { useSignNameHint } from "../../../signs/presentation/SignNameHint";
@@ -12,9 +13,9 @@ const INSET = 6;
 /**
  * Casilla de una seña para emparejar con palabras. Sus capas son HERMANAS:
  *   1. la casilla (OptionTile): un hueco del tamaño del video; un toque en
- *      cualquier parte, video incluido, la elige, y mantener presionado
+ *      cualquier parte la elige, y mantener presionado
  *      muestra el nombre de la seña;
- *   2. el video, sin toque propio salvo el botón ▶/■ de su esquina;
+ *   2. el video: tocarlo elige la casilla y lo reproduce; el ■ de su esquina lo detiene;
  *   3. la insignia con el número (✓ si está elegida o emparejada), solo visual.
  */
 export default function SignMatchTile({
@@ -29,6 +30,10 @@ export default function SignMatchTile({
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { showSignName } = useSignNameHint();
+  const choose = () => {
+    haptics.selection();
+    onPress();
+  };
   const marked = state === "selected" || matched;
 
   return (
@@ -53,6 +58,7 @@ export default function SignMatchTile({
           size={videoSize}
           rounded={theme.radius.md}
           variant="card"
+          onPress={disabled ? undefined : choose}
           accessibilityName={`Seña ${number}`}
         />
       </View>

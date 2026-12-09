@@ -123,9 +123,9 @@ export function ParticipaPage({ privacyContact = env.contactoPrivacidad }: Reado
       </header>
       <main id="contenido" className="participa">
         <section className="participa__intro stack" aria-labelledby="participa-title">
-          <h1 id="participa-title">¿Quieres ayudar a enseñar Lengua de Señas Chilena?</h1>
+          <h1 id="participa-title">¿Quieres ayudar a que más personas practiquen Lengua de Señas Chilena?</h1>
           <p>
-            <strong>SeñaPlay</strong> es una app gratuita para aprender Lengua de Señas Chilena (LSCh) jugando. Para que enseñe mejor, más adelante
+            <strong>SeñaPlay</strong> es una app gratuita para practicar Lengua de Señas Chilena (LSCh) jugando. Para que sea mejor, más adelante
             nos gustaría hacer una sesión de grabación de señas con personas voluntarias.
           </p>
           <div className="participa__callout" role="note">

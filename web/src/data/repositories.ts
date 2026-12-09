@@ -426,7 +426,7 @@ export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const DEFAULT_ABOUT: AboutContent = {
   title: 'Quiénes somos',
   intro:
-    'Somos un equipo que cree que la Lengua de Señas Chilena merece estar presente en el día a día. SeñaPlay nace como un espacio de práctica: una forma entretenida de entrenar y mantener activa la LSCh, complementando el aprendizaje que ocurre junto a la comunidad Sorda.',
+    'Somos un equipo que cree que la Lengua de Señas Chilena merece estar presente en el día a día. SeñaPlay nace como un espacio de práctica: una forma entretenida de entrenar y mantener activa la LSCh, complementando lo que se vive junto a la comunidad Sorda.',
   mission:
     'Fomentar el uso cotidiano de la Lengua de Señas Chilena con una herramienta de entrenamiento accesible, lúdica y gratuita, que ayude a practicar con constancia y a acercar a personas oyentes y Sordas.',
   vision:
@@ -561,17 +561,17 @@ export const DEFAULT_SECTIONS: LandingSections = {
     },
     direct: {
       label: 'Beneficiarios directos',
-      title: 'Quienes aprenden y practican LSCh con la app',
+      title: 'Quienes practican LSCh con la app',
       text: '',
       tags: ['Estudiantes', 'Familias', 'Funcionarios y funcionarias de atención a público', 'Equipos de salud', 'Público general'],
     },
     indirect: {
       label: 'Beneficiarios indirectos',
       title: 'La comunidad sorda',
-      text: 'Cada persona que aprende LSCh amplía los espacios donde una persona sorda puede comunicarse sin depender de un intérprete.',
+      text: 'Cada persona que practica LSCh amplía los espacios donde una persona sorda puede comunicarse sin depender de un intérprete.',
       tags: ['Salud', 'Trámites', 'Educación', 'Trabajo'],
     },
-    bridge: 'Cada persona que aprende abre espacios',
+    bridge: 'Cada persona que practica abre espacios',
   },
   publications: {
     visible: true,
@@ -634,7 +634,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
       {
         icon: 'target',
         title: 'Para qué los usamos',
-        text: 'Para ofrecer y mejorar la experiencia de aprendizaje y generar estadísticas anónimas y agregadas del piloto. No vendemos ni cedemos datos personales a terceros con fines comerciales.',
+        text: 'Para ofrecer y mejorar la experiencia de práctica y generar estadísticas anónimas y agregadas del piloto. No vendemos ni cedemos datos personales a terceros con fines comerciales.',
         tags: [],
       },
       {
@@ -652,7 +652,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
       '## Uso de la cámara y de la inteligencia artificial',
       'Dentro de las funciones de la aplicación se solicita el uso de la cámara, con el fin de ofrecer una mejor experiencia en la práctica de señas junto a la IA. No usamos imágenes de las personas para fines distintos de la práctica sin su consentimiento expreso.',
       '## Para qué usamos los datos',
-      'Para ofrecer y mejorar la experiencia de aprendizaje y para generar estadísticas anónimas y agregadas del proyecto piloto. No vendemos ni cedemos datos personales a terceros con fines comerciales.',
+      'Para ofrecer y mejorar la experiencia de práctica y para generar estadísticas anónimas y agregadas del proyecto piloto. No vendemos ni cedemos datos personales a terceros con fines comerciales.',
       '## Tus derechos',
       'Puedes solicitar acceso, rectificación, supresión, oposición y portabilidad de tus datos, y retirar tu consentimiento en cualquier momento, a través de los canales de contacto de este sitio.',
     ].join('\n\n'),

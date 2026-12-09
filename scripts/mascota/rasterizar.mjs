@@ -142,7 +142,7 @@ await pagina.setContent(`<html><body style="margin:0;width:1080px;height:1350px;
   <div style="position:absolute;left:110px;top:250px;width:860px;height:860px;border-radius:50%;background:#F2C230"></div>
   <div style="position:absolute;left:100px;top:200px;width:880px;height:880px">${svgSaluda}</div>
   <div style="position:absolute;top:70px;width:100%;font-size:92px;font-weight:800;color:#fff;letter-spacing:-1px">¡Hola, soy Gesti!</div>
-  <div style="position:absolute;top:1130px;width:100%;font-size:46px;font-weight:600;color:#F2C230">Practica Lengua de Señas Chilena conmigo</div>
+  <div style="position:absolute;top:1130px;width:100%;font-size:46px;font-weight:600;color:#F2C230">Practica Lengua de Señas Chilena</div>
   <div style="position:absolute;top:1210px;width:100%;font-size:34px;color:#C9D1F0">SeñaPlay · junto a la comunidad Sorda de Talca</div>
 </body></html>`);
 writeFileSync(join(docs, 'gesti_poster.png'), await pagina.screenshot({ type: 'png' }));

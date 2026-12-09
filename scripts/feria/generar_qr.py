@@ -36,7 +36,7 @@ FONDO = (255, 255, 255)
 SUAVE = (244, 232, 250)
 
 A5 = (1748, 2480)  # 148 x 210 mm a 300 dpi
-TITULO = "¿Quieres ayudar a enseñar Lengua de Señas Chilena?"
+TITULO = "¿Quieres ayudar a que más personas practiquen Lengua de Señas Chilena?"
 TEXTO_CORTO = "Escanea el código y déjanos tu contacto para invitarte a una futura sesión de grabación de señas."
 AVISO = "Solo dejamos tu contacto. No grabamos nada hoy."
 

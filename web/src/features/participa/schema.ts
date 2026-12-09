@@ -15,7 +15,7 @@ export const RANGO_LABEL: Record<(typeof RANGOS_EDAD)[number], string> = {
   '60+': '60 años o más',
 };
 export const RELACION_LABEL: Record<(typeof RELACIONES_LSCH)[number], string> = {
-  oyente: 'Persona oyente que quiere aprender',
+  oyente: 'Persona oyente que practica o quiere practicar',
   sorda: 'Persona sorda o con hipoacusia',
   coda: 'Hijo/a de personas sordas (CODA)',
   interprete: 'Intérprete o docente de LSCh',

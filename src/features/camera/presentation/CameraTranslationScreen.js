@@ -49,6 +49,13 @@ export default function CameraTranslationScreen({ onBack }) {
 
   const [texto, setTexto] = useState('');
   const [candidata, setCandidata] = useState(null); // { sena, veces }
+  // Copia síncrona de `candidata`: el conteo se decide fuera del updater de estado,
+  // porque React ejecuta los updaters durante el render (y dos veces en StrictMode).
+  const candidataRef = useRef(null);
+  const fijarCandidata = useCallback((siguiente) => {
+    candidataRef.current = siguiente;
+    setCandidata(siguiente);
+  }, []);
   const [activo, setActivo] = useState(true);
 
   const ultimaConfirmada = useRef({ sena: null, cuando: 0 });
@@ -83,7 +90,7 @@ export default function CameraTranslationScreen({ onBack }) {
         return `${base}${sena} `;
       });
       ultimaConfirmada.current = { sena, cuando: ahora };
-      setCandidata(null);
+      fijarCandidata(null);
       return;
     }
 
@@ -94,19 +101,18 @@ export default function CameraTranslationScreen({ onBack }) {
     const { sena: previa, cuando } = ultimaConfirmada.current;
     if (sena === previa && ahora - cuando < MS_REARME) return;
 
-    setCandidata((prev) => {
-      const veces = prev && prev.sena === sena ? prev.veces + 1 : 1;
-
-      if (veces >= LECTURAS_PARA_CONFIRMAR) {
-        haptics.tap();
-        emitTutorialEvent('translation.detected');
-        setTexto((t) => t + sena);
-        ultimaConfirmada.current = { sena, cuando: ahora };
-        return null;
-      }
-      return { sena, veces };
-    });
-  }, [iaResultado, activo, movimientoRef, umbralConfianza]);
+    const prev = candidataRef.current;
+    const veces = prev && prev.sena === sena ? prev.veces + 1 : 1;
+    if (veces < LECTURAS_PARA_CONFIRMAR) {
+      fijarCandidata({ sena, veces });
+      return;
+    }
+    haptics.tap();
+    emitTutorialEvent('translation.detected');
+    setTexto((t) => t + sena);
+    ultimaConfirmada.current = { sena, cuando: ahora };
+    fijarCandidata(null);
+  }, [iaResultado, activo, movimientoRef, umbralConfianza, fijarCandidata]);
 
   // ── Separación de palabras por pausa ──
   // Si la mano sale de cuadro el tiempo suficiente, se inserta un espacio.
@@ -119,17 +125,17 @@ export default function CameraTranslationScreen({ onBack }) {
 
       setTexto((t) => (t.length && !t.endsWith(' ') ? t + ' ' : t));
       ultimaDeteccionRef.current = 0; // un solo espacio por pausa
-      setCandidata(null);
+      fijarCandidata(null);
     }, 400);
     return () => clearInterval(id);
-  }, [activo, ultimaDeteccionRef]);
+  }, [activo, ultimaDeteccionRef, fijarCandidata]);
 
   const borrarUltimo = useCallback(() => setTexto((t) => t.slice(0, -1)), []);
   const limpiar = useCallback(() => {
     setTexto('');
-    setCandidata(null);
+    fijarCandidata(null);
     ultimaConfirmada.current = { sena: null, cuando: 0 };
-  }, []);
+  }, [fijarCandidata]);
   const agregarEspacio = useCallback(() => setTexto((t) => t + ' '), []);
 
   const progresoCandidata = candidata

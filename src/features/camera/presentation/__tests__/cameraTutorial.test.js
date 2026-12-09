@@ -129,6 +129,21 @@ describe('Eventos de las pantallas de cámara (sin provider)', () => {
 });
 
 describe('Pantallas de cámara · tutorial montado', () => {
+  test('traducción: una letra estática confirmada avanza el tutorial sin actualizarlo durante el render', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: async () => ({ 'seña': 'A', confianza: 0.99 }) }));
+    await mount(<CameraTranslationScreen onBack={jest.fn()} />);
+    expect(screen.getByText('Practica señas: el texto sale aquí')).toBeTruthy();
+    for (let i = 0; i < 6; i += 1) {
+      await sendFromViewer(HAND);
+      await flush();
+    }
+    expect(screen.getByText('¿Lo intentamos de nuevo? Toca Borrar')).toBeTruthy();
+    const renderWarnings = consoleError.mock.calls.filter(([message]) => String(message).includes('while rendering a different component'));
+    consoleError.mockRestore();
+    expect(renderWarnings).toEqual([]);
+  });
+
   test('traducción: el paso de borrar resalta el botón y deja Borrar usable', async () => {
     await mount(<CameraTranslationScreen onBack={jest.fn()} />);
     expect(screen.getByText('Practica señas: el texto sale aquí')).toBeTruthy();

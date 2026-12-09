@@ -8,6 +8,8 @@
  *   id         único dentro del guion
  *   targetId   (opcional) elemento a resaltar; lo registra la pantalla con
  *              `useTutorialTarget(targetId)`. Sin él, la tarjeta va centrada.
+ *   placement  (opcional) 'top' | 'bottom': dónde va la tarjeta cuando NO hay
+ *              targetId (pantallas con cámara: así no tapa el visor entero)
  *   pose       pose de Gesti: 'saluda' | 'senala' | 'celebra' | 'piensa'
  *   text       texto breve, amable y sin jerga (máx. 60 caracteres)
  *   completeOn 'tap' (botón «Siguiente») o un evento `area.evento` que emite
@@ -58,35 +60,35 @@ export const TUTORIAL_SCRIPTS = Object.freeze({
     id: 'game.practice',
     version: 1,
     steps: [
-      { id: 'mano', pose: 'senala', text: 'Pon tu mano frente a la cámara', completeOn: 'practice.handDetected' },
-      { id: 'copia', pose: 'piensa', text: 'Copia la seña de la foto', completeOn: 'tap' },
-      { id: 'acierto', pose: 'celebra', text: 'Al acertar verás un ✓', completeOn: 'tap', cta: '¡Listo!' },
+      { id: 'mano', placement: 'bottom', pose: 'senala', text: 'Pon tu mano frente a la cámara', completeOn: 'practice.handDetected' },
+      { id: 'copia', targetId: 'practice.modes', pose: 'piensa', text: 'En Práctica guiada copia la mano guía', completeOn: 'tap' },
+      { id: 'acierto', targetId: 'practice.banner', pose: 'celebra', text: 'Al acertar verás un ✓', completeOn: 'tap', cta: '¡Listo!' },
     ],
   },
   'game.spelling': {
     id: 'game.spelling',
     version: 1,
     steps: [
-      { id: 'palabra', pose: 'senala', text: 'Mira la palabra', completeOn: 'tap' },
-      { id: 'letras', pose: 'piensa', text: 'Haz cada letra, una por una', completeOn: 'tap' },
-      { id: 'quieto', pose: 'senala', text: 'Quédate quieto un momento', completeOn: 'spelling.letterAccepted' },
+      { id: 'palabra', targetId: 'spelling.word', pose: 'senala', text: 'Mira la palabra', completeOn: 'tap' },
+      { id: 'letras', targetId: 'spelling.guide', pose: 'piensa', text: 'Haz cada letra, una por una', completeOn: 'tap' },
+      { id: 'quieto', placement: 'bottom', pose: 'senala', text: 'Quédate quieto un momento', completeOn: 'spelling.letterAccepted' },
     ],
   },
   'game.cameraTranslation': {
     id: 'game.cameraTranslation',
     version: 1,
     steps: [
-      { id: 'senas', pose: 'senala', text: 'Haz señas: el texto sale aquí', completeOn: 'translation.detected' },
-      { id: 'borrar', pose: 'piensa', text: 'Toca Borrar para empezar de nuevo', completeOn: 'tap', cta: '¡Listo!' },
+      { id: 'senas', placement: 'bottom', pose: 'senala', text: 'Haz señas: el texto sale aquí', completeOn: 'translation.detected' },
+      { id: 'borrar', targetId: 'translation.erase', pose: 'piensa', text: 'Toca Borrar para empezar de nuevo', completeOn: 'tap', cta: '¡Listo!' },
     ],
   },
   'game.dynamicMonitor': {
     id: 'game.dynamicMonitor',
     version: 1,
     steps: [
-      { id: 'movimiento', pose: 'senala', text: 'Prueba señas con movimiento', completeOn: 'tap' },
-      { id: 'grabar', pose: 'piensa', text: 'Toca grabar y haz la seña', completeOn: 'dynamic.recorded' },
-      { id: 'falla', pose: 'celebra', text: 'Puede fallar: ¡así mejoramos!', completeOn: 'tap', cta: '¡Listo!' },
+      { id: 'movimiento', placement: 'top', pose: 'senala', text: 'Prueba señas con movimiento', completeOn: 'tap' },
+      { id: 'grabar', targetId: 'dynamic.record', pose: 'piensa', text: 'Toca grabar y haz la seña', completeOn: 'dynamic.recorded' },
+      { id: 'falla', placement: 'top', pose: 'celebra', text: 'Puede fallar: ¡así mejoramos!', completeOn: 'tap', cta: '¡Listo!' },
     ],
   },
   'level.session': {

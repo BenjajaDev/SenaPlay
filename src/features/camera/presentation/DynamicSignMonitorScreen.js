@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import CameraLayout, { CameraButton } from './CameraLayout';
 import { IaBanner, useSignRecognition } from './signCamera';
+import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import { cameraAlpha, cameraColors } from '../../../shared/theme/tokens/colors';
 import { poppins } from '../../../shared/theme/fonts';
 
@@ -22,7 +24,9 @@ const SEÑAS_ENTRENADAS = [
  * agregan más señas/signantes, así que no compara contra una seña objetivo.
  */
 export default function DynamicSignMonitorScreen({ onBack }) {
-  const recog = useSignRecognition();
+  // «Grabé un clip» llega del visor; el tutorial avanza con ese aviso.
+  const recog = useSignRecognition({ alGrabarVideo: () => emitTutorialEvent('dynamic.recorded') });
+  useTutorial('game.dynamicMonitor', { autoStart: Boolean(recog.permisoCamara?.granted) });
   const { iaResultado, iaEstado, grabando, activarModoLibre, iniciarGrabacion } = recog;
 
   useEffect(() => {
@@ -58,14 +62,16 @@ export default function DynamicSignMonitorScreen({ onBack }) {
         </Text>
       ) : null}
 
-      <CameraButton
-        label={grabando ? 'Grabando…' : procesando ? 'Procesando…' : 'Grabar seña'}
-        icon="radio-button-on"
-        variant="danger"
-        busy={ocupado}
-        onPress={iniciarGrabacion}
-        accessibilityLabel={grabando ? 'Grabando seña' : procesando ? 'Procesando seña' : 'Grabar seña'}
-      />
+      <TutorialTarget id="dynamic.record">
+        <CameraButton
+          label={grabando ? 'Grabando…' : procesando ? 'Procesando…' : 'Grabar seña'}
+          icon="radio-button-on"
+          variant="danger"
+          busy={ocupado}
+          onPress={iniciarGrabacion}
+          accessibilityLabel={grabando ? 'Grabando seña' : procesando ? 'Procesando seña' : 'Grabar seña'}
+        />
+      </TutorialTarget>
     </CameraLayout>
   );
 }

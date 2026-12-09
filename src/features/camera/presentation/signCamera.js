@@ -44,7 +44,7 @@ const MS_RETENCION_DINAMICA = 1800;
  * La usan la práctica de señas, el deletreo y la traducción en tiempo real.
  * Cada pantalla decide qué hacer con los resultados; este hook solo los produce.
  */
-export function useSignRecognition({ capturaDinamica = false } = {}) {
+export function useSignRecognition({ capturaDinamica = false, alDetectarMano, alGrabarVideo } = {}) {
   const webRef = useRef(null);
   const enClasificacion = useRef(false);
   const enClasificacionTramo = useRef(false);
@@ -56,6 +56,13 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
   // Timestamp del último frame CON mano. La traducción lo usa para detectar
   // pausas (mano fuera de cuadro) y separar palabras.
   const ultimaDeteccionRef = useRef(0);
+  // Aviso opcional «llegó una mano» (lo usa el tutorial). Va en un ref para no
+  // recrear manejarMensaje, y se limita a 1 por segundo: no hace falta más.
+  const alDetectarManoRef = useRef(alDetectarMano);
+  alDetectarManoRef.current = alDetectarMano;
+  const ultimoAvisoManoRef = useRef(0);
+  const alGrabarVideoRef = useRef(alGrabarVideo);
+  alGrabarVideoRef.current = alGrabarVideo;
 
   // { sena, confianza, origen: 'estatico'|'dinamico'|'trayectoria', dinamica?, alternativas?, framesProcesados?, ratioConMano? }
   const [iaResultado, setIaResultado] = useState(null);
@@ -185,6 +192,10 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
         movimientoRef.current = !!msg.movimiento;
         if (Array.isArray(msg.landmarks)) {
           ultimaDeteccionRef.current = Date.now();
+          if (msg.landmarks.length > 0 && ultimaDeteccionRef.current - ultimoAvisoManoRef.current > 1000) {
+            ultimoAvisoManoRef.current = ultimaDeteccionRef.current;
+            alDetectarManoRef.current?.();
+          }
           clasificarSena(msg.landmarks);
         }
       } else if (msg.tipo === 'sena-dinamica') {
@@ -195,6 +206,7 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
         clasificarTramo(msg);
       } else if (msg.tipo === 'video-grabado') {
         setGrabando(false);
+        alGrabarVideoRef.current?.();
         subirVideo(msg.datosBase64, msg.mime);
       } else if (msg.tipo === 'error-grabacion') {
         setGrabando(false);

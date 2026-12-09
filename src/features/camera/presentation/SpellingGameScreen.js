@@ -6,6 +6,8 @@ import SignImage from '../../signs/presentation/SignImage';
 import { PALABRAS, UMBRAL_DELETREO } from '../data/practiceSigns';
 import CameraLayout, { CameraButton } from './CameraLayout';
 import { IaBanner, useSignRecognition } from './signCamera';
+import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import { cameraAlpha, cameraColors } from '../../../shared/theme/tokens/colors';
 import { poppins } from '../../../shared/theme/fonts';
 
@@ -22,6 +24,8 @@ import { poppins } from '../../../shared/theme/fonts';
  */
 export default function SpellingGameScreen({ onBack }) {
   const recog = useSignRecognition({ capturaDinamica: true });
+  // El tutorial espera a que haya cámara; sin él (o saltado) el juego va igual.
+  useTutorial('game.spelling', { autoStart: Boolean(recog.permisoCamara?.granted) });
   // Umbral ajustable desde el panel web (difficulty.spellingConfidenceThreshold).
   const { config } = useRemoteConfig();
   const umbral = Number(config.difficulty?.spellingConfidenceThreshold) || UMBRAL_DELETREO;
@@ -57,6 +61,7 @@ export default function SpellingGameScreen({ onBack }) {
 
     if (iaResultado.dinamica || ((iaResultado.confianza || 0) >= umbral && !movimientoRef.current)) {
       haptics.success();
+      emitTutorialEvent('spelling.letterAccepted');
       setLetraIdx((i) => i + 1);
       setAciertos((n) => n + 1);
     }
@@ -78,7 +83,9 @@ export default function SpellingGameScreen({ onBack }) {
         // Guía de la letra objetivo, dentro del visor y arriba para no tapar la mano.
         !palabraCompleta ? (
           <View style={propios.guia}>
-            <SignImage signKey={letraObjetivo} label={letraObjetivo} size={78} rounded={14} />
+            <TutorialTarget id="spelling.guide">
+              <SignImage signKey={letraObjetivo} label={letraObjetivo} size={78} rounded={14} />
+            </TutorialTarget>
             <Text style={propios.guiaTexto}>Haz esta seña</Text>
           </View>
         ) : null
@@ -94,24 +101,26 @@ export default function SpellingGameScreen({ onBack }) {
       </View>
 
       {/* Palabra en curso: estado por borde, color y ✓ (no solo color) */}
-      <View
-        style={propios.palabraRow}
-        accessible
-        accessibilityLabel={`Palabra ${palabraActual}, ${Math.min(letraIdx, palabraActual.length)} de ${palabraActual.length} letras`}
-      >
-        {palabraActual.split('').map((ch, i) => {
-          const hecha = i < letraIdx;
-          const actual = i === letraIdx && !palabraCompleta;
-          return (
-            <View key={i} style={[propios.letraChip, hecha && propios.letraChipOk, actual && propios.letraChipActual]}>
-              <Text style={[propios.letraChipTexto, hecha && propios.letraChipTextoOk, actual && propios.letraChipTextoActual]}>
-                {ch}
-              </Text>
-              {hecha ? <Text style={propios.check}>✓</Text> : null}
-            </View>
-          );
-        })}
-      </View>
+      <TutorialTarget id="spelling.word">
+        <View
+          style={propios.palabraRow}
+          accessible
+          accessibilityLabel={`Palabra ${palabraActual}, ${Math.min(letraIdx, palabraActual.length)} de ${palabraActual.length} letras`}
+        >
+          {palabraActual.split('').map((ch, i) => {
+            const hecha = i < letraIdx;
+            const actual = i === letraIdx && !palabraCompleta;
+            return (
+              <View key={i} style={[propios.letraChip, hecha && propios.letraChipOk, actual && propios.letraChipActual]}>
+                <Text style={[propios.letraChipTexto, hecha && propios.letraChipTextoOk, actual && propios.letraChipTextoActual]}>
+                  {ch}
+                </Text>
+                {hecha ? <Text style={propios.check}>✓</Text> : null}
+              </View>
+            );
+          })}
+        </View>
+      </TutorialTarget>
 
       {palabraCompleta ? (
         <View style={propios.footer}>

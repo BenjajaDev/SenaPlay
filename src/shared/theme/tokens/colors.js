@@ -126,6 +126,27 @@ export const darkColors = {
   skeletonHighlight: '#322A48',
 };
 
+// Ilustración de Gesti, el loro tricahue (assets/mascota). Son colores FIJOS,
+// iguales en ambos temas: la mascota es una ilustración, no una superficie, y
+// su halo blanco la hace legible sobre fondo claro y oscuro. La bufanda usa el
+// violeta primario del tema claro. Si cambias uno, regenera los PNG
+// (docs/mascota/README.md). No lleva texto encima, por eso no entra en AA.
+export const mascotColors = {
+  olive: '#6E7F2E',
+  oliveLight: '#8A9C42',
+  oliveDark: '#55641F',
+  yellow: '#F2C230',
+  red: '#C8323C',
+  blue: '#2F6FB5',
+  blueLight: '#5E97D4',
+  beak: '#E4DED0',
+  beakShade: '#B9B0A0',
+  scarf: '#8F1EAE',
+  scarfShade: '#6E1789',
+  outline: '#2A2A2A',
+  white: '#FFFFFF',
+};
+
 // Paleta del "escenario de cámara": las pantallas de práctica con IA se
 // dibujan SOBRE el video en vivo, cuyo fondo no depende del tema, así que
 // usan siempre esta paleta oscura (igual en claro y oscuro). Sale de la

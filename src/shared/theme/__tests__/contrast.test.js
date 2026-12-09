@@ -1,4 +1,4 @@
-import { cameraColors, darkColors, lightColors } from '../tokens/colors';
+import { cameraColors, darkColors, lightColors, mascotColors } from '../tokens/colors';
 import { darkGradients, lightGradients } from '../tokens/gradients';
 
 // Verifica WCAG 2.1 AA (4.5:1 texto normal) para las combinaciones que la UI
@@ -79,5 +79,17 @@ describe('contraste AA — escenario de cámara', () => {
     ['stage', 'highlight'],
   ])('%s sobre %s ≥ 4.5', (fg, bg) => {
     expect(contrastRatio(cameraColors[fg], cameraColors[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// Gesti es una ilustración de colores fijos: solo se cuida que la bufanda siga
+// siendo el violeta de marca y que el contorno se distinga del cuerpo y del vientre.
+describe('mascota Gesti', () => {
+  test('la bufanda es el primario del tema claro', () => {
+    expect(mascotColors.scarf).toBe(lightColors.primary);
+  });
+
+  test.each(['olive', 'yellow'])('el contorno contrasta con %s (≥ 3:1, elemento gráfico)', (key) => {
+    expect(contrastRatio(mascotColors.outline, mascotColors[key])).toBeGreaterThanOrEqual(3);
   });
 });

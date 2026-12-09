@@ -7,10 +7,10 @@ import Mascot from '../../../shared/ui/mascot/Mascot';
  * `decorative` porque el texto del globo ya lo lee el lector de pantalla;
  * anunciar además "Gesti, el loro" en cada paso sería ruido.
  *
- * Contrato: `({ pose, mirrored, size }) => ReactNode`, con pose en
+ * Contrato: `({ pose, mirrored, size, animated }) => ReactNode`, con pose en
  * 'saluda' | 'senala' | 'celebra' | 'piensa'. También se puede inyectar otra
  * función con la prop `renderMascot` de <TutorialProvider> (útil en tests).
  */
-export default function renderMascot({ pose, mirrored, size }) {
-  return <Mascot pose={pose} mirrored={mirrored} size={size} decorative />;
+export default function renderMascot({ pose, mirrored, size, animated = true }) {
+  return <Mascot pose={pose} mirrored={mirrored} size={size} animated={animated} decorative />;
 }

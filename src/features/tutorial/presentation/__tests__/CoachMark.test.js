@@ -64,6 +64,12 @@ describe('CoachMark (presentacional)', () => {
     expect(renderMascot).toHaveBeenCalledWith(expect.objectContaining({ pose: 'senala', mirrored: false }));
   });
 
+  test('sobre pantallas de juego la mascota va quieta (nada se mueve solo cerca de una seña)', async () => {
+    const renderMascot = jest.fn(() => <Text>loro</Text>);
+    await renderCoach({ step: TAP_STEP, renderMascot });
+    expect(renderMascot).toHaveBeenCalledWith(expect.objectContaining({ animated: false }));
+  });
+
   test('al señalar mira hacia el blanco: se espeja si está a la izquierda, no si está a la derecha', async () => {
     const left = jest.fn(() => <Text>loro</Text>);
     await renderCoach({ step: TAP_STEP, renderMascot: left, rect: { x: 4, y: 100, width: 60, height: 60 } });

@@ -97,7 +97,9 @@ export default function CoachMark({ step, rect, onNext, onSkip, renderMascot = d
   // si el elemento está a la izquierda se espeja y pasa al lado derecho de la
   // tarjeta. Sin blanco, o con otras poses, no se espeja.
   const pointsLeft = step.pose === 'senala' && hole ? hole.x + hole.width / 2 < width / 2 : false;
-  const mascot = renderMascot({ pose: step.pose, mirrored: pointsLeft, size: mascotSize });
+  // Estas tarjetas flotan sobre pantallas de juego donde hay señas (video o mano guía): ahí
+  // nada se mueve solo, así que Gesti va quieta. En el onboarding sí se anima.
+  const mascot = renderMascot({ pose: step.pose, mirrored: pointsLeft, size: mascotSize, animated: false });
   const nextLabel = step.cta || (step.isLast ? '¡Listo!' : 'Siguiente');
 
   return (

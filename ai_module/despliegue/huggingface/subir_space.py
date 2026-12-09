@@ -19,6 +19,11 @@ import os
 import shutil
 import tempfile
 
+# Space de pruebas: mismo dueño que el de producción, para probar una rama en el celular sin
+# tocar lo que usa la gente (docs/05-despliegue.md, «Space de pruebas»).
+NOMBRE_SPACE_PRUEBAS = "senaplay-ia-pruebas"
+DESTINOS = ("produccion", "pruebas")
+
 DIR_AI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 README_SPACE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md")
 
@@ -69,7 +74,24 @@ def preparar(destino: str) -> list[str]:
     return copiados
 
 
-def main(space: str, mensaje: str) -> None:
+def resolver_space(destino: str, space_produccion: str, usuario: str) -> str:
+    """
+    Nombre completo (`dueño/nombre`) del Space al que se publica.
+
+    `produccion` es el configurado (HF_SPACE o `senaplay-ia`); `pruebas` es
+    `senaplay-ia-pruebas` del MISMO dueño. Sin dueño explícito en HF_SPACE, el dueño
+    es `usuario` (el del token). Nunca devuelve el de producción para `pruebas`.
+    """
+    if destino not in DESTINOS:
+        raise SystemExit(f"Destino no válido: {destino!r}. Usa uno de: {', '.join(DESTINOS)}.")
+    dueno, _, nombre = space_produccion.rpartition("/")
+    dueno = dueno or usuario
+    if destino == "pruebas":
+        nombre = NOMBRE_SPACE_PRUEBAS
+    return f"{dueno}/{nombre}"
+
+
+def main(space: str, mensaje: str, destino: str = "produccion") -> None:
     from huggingface_hub import HfApi  # acá y no arriba: preparar() se prueba sin él
 
     token = os.environ.get("HF_TOKEN")
@@ -77,8 +99,9 @@ def main(space: str, mensaje: str) -> None:
         raise SystemExit("Falta la variable HF_TOKEN (token de Hugging Face con permiso de escritura).")
 
     api = HfApi(token=token)
-    if "/" not in space:  # solo el nombre: el usuario sale del token
-        space = f"{api.whoami()['name']}/{space}"
+    # Sin dueño en el nombre, sale del token.
+    usuario = api.whoami()["name"] if "/" not in space else ""
+    space = resolver_space(destino, space, usuario)
     api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -101,6 +124,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Publica ai_module/ en un Hugging Face Space")
     parser.add_argument("--space", default=os.environ.get("HF_SPACE") or "senaplay-ia",
                         help="nombre del Space, o usuario/nombre (o variable HF_SPACE)")
+    parser.add_argument("--destino", choices=DESTINOS,
+                        default=os.environ.get("DESTINO_SPACE") or "produccion",
+                        help="produccion (HF_SPACE / senaplay-ia) o pruebas (senaplay-ia-pruebas)")
     parser.add_argument("--mensaje", default=os.environ.get("MENSAJE_COMMIT", "Despliegue desde GitHub"))
     args = parser.parse_args()
-    main(args.space, args.mensaje)
+    main(args.space, args.mensaje, args.destino)

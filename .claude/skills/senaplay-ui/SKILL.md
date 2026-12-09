@@ -1,11 +1,11 @@
 ---
 name: senaplay-ui
-description: Sistema de diseño, UX, accesibilidad y animaciones de SeñaPlay (app React Native para aprender Lengua de Señas Chilena y su portal web). Úsala SIEMPRE que se cree o modifique cualquier pantalla, componente visual, estilo, color, degradé, tipografía, modal/diálogo, confirmación, botón, tarjeta, input, carga (spinner/skeleton), feedback de acierto/error, vibración, transición o animación — en la app o en web/ — aunque el usuario no diga "diseño" ni "UI" (ej. "haz que el quiz se vea mejor", "agrega una celebración", "el botón se ve feo en modo oscuro", "pide confirmación antes de borrar", "anima las vidas", "muestra que está cargando"). También para revisar accesibilidad o consistencia visual.
+description: Sistema de diseño, UX, accesibilidad y animaciones de SeñaPlay (app React Native para practicar Lengua de Señas Chilena y su portal web). Úsala SIEMPRE que se cree o modifique cualquier pantalla, componente visual, estilo, color, degradé, tipografía, modal/diálogo, confirmación, botón, tarjeta, input, carga (spinner/skeleton), feedback de acierto/error, vibración, transición o animación — en la app o en web/ — aunque el usuario no diga "diseño" ni "UI" (ej. "haz que el quiz se vea mejor", "agrega una celebración", "el botón se ve feo en modo oscuro", "pide confirmación antes de borrar", "anima las vidas", "muestra que está cargando"). También para revisar accesibilidad o consistencia visual.
 ---
 
 # SeñaPlay UI / UX / Animaciones
 
-SeñaPlay enseña LSCh. Muchos usuarios son personas Sordas: la interfaz es **visual primero** y todo feedback es **multimodal** (color + icono + texto + vibración + anuncio al lector de pantalla), nunca solo audio ni solo color.
+SeñaPlay es una app de práctica y entrenamiento de LSCh (no enseña: la enseñanza es de la comunidad Sorda). Muchos usuarios son personas Sordas: la interfaz es **visual primero** y todo feedback es **multimodal** (color + icono + texto + vibración + anuncio al lector de pantalla), nunca solo audio ni solo color.
 
 Referencia completa: `docs/07-design-system.md`. Detalle de componentes: `references/components.md`. Animaciones: `references/animations.md`.
 
@@ -52,12 +52,19 @@ const { confirm, runBlocking, notify, showMessage } = useFeedback();
 - Anuncios: `announce(texto)` junto al feedback visual.
 - `useReducedMotion()` en toda animación nueva.
 
-## 5. UX para aprender señas
+## 5. UX para practicar señas
 
 - La seña es protagonista: `SignImage` grande, fondo neutro, nada encima de la mano, nada se mueve solo.
 - Pistas: botón flotante con ampolleta (`HintFab` + `HintPopover`, no bloquean; describe sin nombrar y resta puntos). Mantener presionada una seña muestra su nombre abajo (`useSignNameHint().showSignName(clave)`), gratis y en toda la app; `SignImage` ya lo hace en los videos, y las fotos lo piden desde el `Pressable` del contenedor.
 - Errores amables ("Casi…", "¡Casi lo logras!"); pérdida de vida sutil (temblor 6 px + desvanecimiento).
 - Progreso visible y celebración al completar (confeti con flag `levels.celebration`).
+
+### Voz del producto (copy)
+
+- Es una app de **práctica / entrenamiento**. No es para «aprender» ni «enseña». Evita como promesa: aprende, aprender, enseñar, clases, curso, lecciones. Usa: practica, entrena, repasa, pon a prueba, ejercita, «practiquemos juntos».
+- Español de Chile, cercano y claro, pensado también para niños.
+- **Gesti** es un loro tricahue que también está practicando (historia en `docs/mascota/README.md`): habla a veces en plural («Probemos…», «¡Lo logramos!»), puede confesar que duda («Yo también me confundo») y nunca enseña ni demuestra señas: las señas se ven solo en video real de personas Sordas.
+- No toques el contenido de señas: glosas como APRENDER o ENSEÑAR en `src/features/*/data/content/*.json` son vocabulario, no copy.
 
 ## 6. Animaciones
 

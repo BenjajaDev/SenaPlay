@@ -38,18 +38,28 @@ Todo con `Animated` y driver nativo, sin librerías, y desde los pies (`transfor
 - **Pop** al cambiar de pose.
 - En pantallas de juego con señas (tarjetas del tutorial, `CoachMark`) Gesti va con `animated={false}`; solo anima en el onboarding.
 
+## Historia de Gesti
+
+Gesti es un loro tricahue de la precordillera del Maule, cerca de Talca. Los tricahue son conversadores y andan siempre en bandada. Un día Gesti descubrió que en su ciudad mucha gente conversa con las manos, y quiso sumarse a la conversación.
+
+Lo que sabe lo conoce gracias a la comunidad Sorda de Talca, y por eso la respeta y la nombra: ella es quien enseña la Lengua de Señas Chilena. Gesti **también está practicando**. Va conociendo SeñaPlay al mismo tiempo que tú, se equivoca, lo vuelve a intentar y celebra contigo cada avance. No es profesor ni maestro: es tu **compañero de práctica**.
+
+- **Cómo es:** curioso, entusiasta y paciente. Nunca se burla de un error.
+- **Cómo habla:** "practiquemos", "¿lo intentamos de nuevo?", "¡lo logramos!". Cuando practican juntos usa la primera persona plural, y a veces confiesa que él también duda ("yo también me confundo, ¡mira la pista!").
+- **Qué no hace:** no enseña señas (las señas se ven siempre en video real de personas Sordas), no corrige con dureza y no finge ser sordo: es un amigo oyente.
+
 ## Quién es
 
 - **Nombre:** Gesti (de "gesto" y "gestilingo", el nombre de trabajo de la app).
 - **Especie:** loro tricahue (*Cyanoliseus patagonus bloxami*).
 - **Por qué un tricahue y por qué Talca:** es el emblema de la Reserva Nacional Altos de Lircay, en la región del Maule, y la app nace con el Club de Sordos de Talca. Es un ave chilena, social y de vuelo vistoso, que vive en bandada y comunica con todo el cuerpo.
-- **Personalidad:** curioso, amable y paciente. Celebra cada avance sin presionar y nunca castiga un error. Es un amigo **oyente** que aprende junto a la persona usuaria, de la comunidad Sorda.
+- **Personalidad:** curioso, amable y paciente. Celebra cada avance sin presionar y nunca castiga un error. Es un amigo **oyente** que también está practicando y avanza junto a la persona usuaria, con lo que conoce de la comunidad Sorda.
 
 ## Reglas de uso (no negociables)
 
-1. **Nunca enseña señas con las alas.** Las alas terminan en cuatro plumas primarias redondeadas ("dedos de plumas") que solo sirven para saludar, apuntar o celebrar. No deben formar una configuración reconocible de LSCh. Las señas se enseñan **siempre con video real** de personas Sordas.
+1. **Nunca enseña señas con las alas.** Las alas terminan en cuatro plumas primarias redondeadas ("dedos de plumas") que solo sirven para saludar, apuntar o celebrar. No deben formar una configuración reconocible de LSCh. Las señas se muestran **siempre con video real** de personas Sordas.
 2. Sin sonido, onomatopeyas ni elementos de "habla" en la ilustración (los globos de texto son de la interfaz, nunca salen del pico).
-3. No insinuar que es sordo ni que "no puede hablar". Es un oyente que aprende de la comunidad.
+3. No insinuar que es sordo ni que "no puede hablar". Es un oyente que practica junto a la persona usuaria y respeta a la comunidad Sorda.
 4. No mueve contenido de una seña: en pantallas de señas solo aparece fuera de la zona de la mano y sin animación propia que compita con el video.
 5. Siempre con su bufanda violeta de marca.
 6. Estado de validación: **pendiente de validar con el Club de Sordos de Talca** (diseño, tono y uso). Hasta entonces es una propuesta.

@@ -1,6 +1,8 @@
 # SeñaPlay: guía para Claude
 
-App móvil para aprender Lengua de Señas Chilena (LSCh) con IA, más su portal web y Supabase.
+App móvil para practicar Lengua de Señas Chilena (LSCh) con IA, más su portal web y Supabase.
+
+**Voz del producto:** SeñaPlay es una app de práctica y entrenamiento, no de enseñanza: no digas «aprende», «enseña», «curso» ni «lecciones»; di «practica», «entrena», «repasa». Quien enseña la LSCh es la comunidad Sorda; Gesti es un compañero que también practica (ver `docs/mascota/README.md`).
 
 - Antes de tocar código lee la skill `senaplay-frontend`; para cualquier cambio visual, de UX o de movimiento, `senaplay-ui`. Ellas definen la arquitectura, los tokens y la verificación obligatoria.
 - La documentación completa está en `docs/` (arquitectura, design system, config remota y guía de desarrollo).

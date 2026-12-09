@@ -8,6 +8,7 @@ import {
   isLastStep,
   needsTutorial,
   stepCount,
+  TARGET_GRACE_MS,
   tutorialActions,
   tutorialReducer,
 } from '../domain/tutorialMachine';
@@ -57,6 +58,9 @@ export function TutorialProvider({ children, renderMascot = defaultRenderMascot 
   const [completed, setCompleted] = useState({});
   const [ready, setReady] = useState(false);
   const [targets, setTargets] = useState({});
+  // Último paso (guion + id) que ya se mostró: su blanco llegó o venció el plazo.
+  // Después ya no espera (si el blanco desaparece a mitad de paso, no parpadea).
+  const [settledKey, setSettledKey] = useState(null);
 
   // Progreso guardado en este dispositivo.
   useEffect(() => {
@@ -86,6 +90,7 @@ export function TutorialProvider({ children, renderMascot = defaultRenderMascot 
   const start = useCallback((scriptId) => dispatch(tutorialActions.start(scriptId)), []);
   const tap = useCallback(() => dispatch(tutorialActions.tap()), []);
   const skip = useCallback(() => dispatch(tutorialActions.skip()), []);
+  const continueStep = useCallback((stepId) => dispatch(tutorialActions.continue(stepId)), []);
 
   const resetAll = useCallback(async () => {
     await tutorial.resetAll();
@@ -111,6 +116,33 @@ export function TutorialProvider({ children, renderMascot = defaultRenderMascot 
 
   const step = describeStep(state);
   const showCoachMark = enabled && state.status === 'running' && state.scriptId !== ONBOARDING_ID;
+  const stepKey = step ? `${state.scriptId}:${step.id}` : null;
+  const targetRect = step?.targetId ? targets[step.targetId] || null : null;
+  // El paso espera su blanco (la tarjeta no se muestra todavía) hasta que se mide o vence el plazo.
+  const pending = Boolean(step?.targetId) && !targetRect && settledKey !== stepKey;
+
+  // Plazo para que aparezca el blanco: si no llega, un paso `optional` se omite
+  // (el elemento no existe en este contexto) y uno obligatorio se muestra centrado.
+  const stepId = step?.id;
+  const optionalStep = Boolean(step?.optional);
+  useEffect(() => {
+    if (!showCoachMark || !pending) return undefined;
+    const timer = setTimeout(() => {
+      if (optionalStep) dispatch(tutorialActions.omit(stepId));
+      else setSettledKey(stepKey);
+    }, TARGET_GRACE_MS);
+    return () => clearTimeout(timer);
+  }, [showCoachMark, pending, optionalStep, stepId, stepKey]);
+
+  // Blanco medido a tiempo: el paso queda «asentado».
+  useEffect(() => {
+    if (showCoachMark && targetRect) setSettledKey(stepKey);
+  }, [showCoachMark, targetRect, stepKey]);
+
+  // Un guion que se repite (botón «?») vuelve a esperar a sus blancos.
+  useEffect(() => {
+    if (state.status !== 'running') setSettledKey(null);
+  }, [state.status]);
 
   return (
     <TutorialContext.Provider value={value}>
@@ -119,8 +151,10 @@ export function TutorialProvider({ children, renderMascot = defaultRenderMascot 
         {showCoachMark && step ? (
           <CoachMark
             step={step}
-            rect={step.targetId ? targets[step.targetId] || null : null}
+            rect={targetRect}
+            pending={pending}
             onNext={tap}
+            onContinue={() => continueStep(step.id)}
             onSkip={skip}
             renderMascot={renderMascot}
           />

@@ -18,6 +18,7 @@ import { hydratePreferences } from '../features/profile/presentation/usePreferen
 import { RemoteConfigProvider } from '../features/remoteConfig/presentation/RemoteConfigProvider';
 import { SignClipsProvider } from '../features/signs/presentation/SignClipsProvider';
 import { SignNameHintProvider } from '../features/signs/presentation/SignNameHint';
+import { TutorialProvider } from '../features/tutorial/presentation/TutorialProvider';
 import { APP_FONTS } from '../shared/theme/fonts';
 import { AppThemeProvider } from '../shared/theme/ThemeProvider';
 import { FeedbackProvider } from '../shared/ui';
@@ -34,7 +35,9 @@ function SessionAwareProviders({ children }) {
     <RemoteConfigProvider userId={user?.id} isAdmin={isAdmin}>
       <CatalogProvider>
         <SignClipsProvider>
-          <SignNameHintProvider>{children}</SignNameHintProvider>
+          <SignNameHintProvider>
+            <TutorialProvider>{children}</TutorialProvider>
+          </SignNameHintProvider>
         </SignClipsProvider>
       </CatalogProvider>
     </RemoteConfigProvider>
@@ -46,7 +49,7 @@ function SessionAwareProviders({ children }) {
  *
  *   SafeArea → Tema → Servicios (DI) → Feedback global →
  *   Sesión → Config remota → Catálogo → Clips de señas → Nombre de la seña →
- *   Navegación
+ *   Tutorial → Navegación
  *
  * Mientras se prepara el almacenamiento y cargan las fuentes se ve el splash
  * nativo (RootNavigator lo oculta cuando la sesión está lista).

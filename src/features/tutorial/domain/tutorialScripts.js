@@ -41,8 +41,8 @@ export const TUTORIAL_SCRIPTS = Object.freeze({
     id: 'game.memory',
     version: 1,
     steps: [
-      { id: 'carta', pose: 'senala', text: 'Toca una carta', completeOn: 'memory.cardFlipped' },
-      { id: 'pareja', pose: 'piensa', text: 'Busca su pareja: seña y letra', completeOn: 'memory.pairAttempted' },
+      { id: 'carta', targetId: 'memory.card', pose: 'senala', text: 'Toca una carta', completeOn: 'memory.cardFlipped' },
+      { id: 'pareja', targetId: 'memory.board', pose: 'piensa', text: 'Busca su pareja: seña y letra', completeOn: 'memory.pairAttempted' },
       { id: 'todas', pose: 'celebra', text: '¡Encuéntralas todas!', completeOn: 'tap', cta: '¡Listo!' },
     ],
   },
@@ -50,8 +50,8 @@ export const TUTORIAL_SCRIPTS = Object.freeze({
     id: 'game.quiz',
     version: 1,
     steps: [
-      { id: 'mira', pose: 'senala', text: 'Mira la seña', completeOn: 'tap' },
-      { id: 'elige', pose: 'piensa', text: 'Elige antes que se acabe la barra', completeOn: 'quiz.answered' },
+      { id: 'mira', targetId: 'quiz.sign', pose: 'senala', text: 'Mira la seña', completeOn: 'tap' },
+      { id: 'elige', targetId: 'quiz.options', pose: 'piensa', text: 'Elige antes que se acabe la barra', completeOn: 'quiz.answered' },
     ],
   },
   'game.practice': {

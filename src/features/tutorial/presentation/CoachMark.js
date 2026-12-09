@@ -77,10 +77,12 @@ export default function CoachMark({ step, rect, onNext, onSkip, renderMascot = d
   let cardPosition;
   if (hole) {
     const spaceBelow = height - insets.bottom - (hole.y + hole.height);
-    cardPosition =
-      spaceBelow >= cardEstimate
-        ? { top: hole.y + hole.height + theme.spacing.md }
-        : { bottom: height - hole.y + theme.spacing.md };
+    const spaceAbove = hole.y - insets.top;
+    if (spaceBelow >= cardEstimate) cardPosition = { top: hole.y + hole.height + theme.spacing.md };
+    else if (spaceAbove >= cardEstimate) cardPosition = { bottom: height - hole.y + theme.spacing.md };
+    // Blanco enorme (ej. el tablero de Memoria): no cabe ni arriba ni abajo, la
+    // tarjeta se apoya abajo y el resto del blanco sigue a la vista.
+    else cardPosition = { bottom: insets.bottom + theme.spacing.md };
   } else if (isTap) {
     cardPosition = { top: Math.max(insets.top + theme.spacing.lg, (height - cardEstimate) / 2) };
   } else {

@@ -9,6 +9,8 @@ import OptionTile from '../../levels/presentation/exercises/OptionTile';
 import { useRemoteConfig } from '../../remoteConfig/presentation/RemoteConfigProvider';
 import SignImage from '../../signs/presentation/SignImage';
 import { useSignNameHint } from '../../signs/presentation/SignNameHint';
+import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 
 const QUESTIONS = [
   { sign: 'a', options: ['A', 'B', 'C'], correct: 'A' },
@@ -40,6 +42,11 @@ export default function QuickQuizGameScreen({ onBack }) {
   const [picked, setPicked] = useState(null);
   const [showResult, setShowResult] = useState(false);
   const revealTimer = useRef(null);
+  // El tutorial arranca recién al empezar la ronda (antes no hay seña ni opciones
+  // que mostrar). Mientras hay una tarjeta de ayuda a la vista el reloj se detiene:
+  // los niños necesitan tiempo para leer.
+  const tutorial = useTutorial('game.quiz', { autoStart: started });
+  const tutorialActive = tutorial.active;
 
   const question = QUESTIONS[index];
   const locked = picked !== null;
@@ -58,6 +65,7 @@ export default function QuickQuizGameScreen({ onBack }) {
 
   const reveal = (value) => {
     setPicked(value);
+    if (value !== '__timeout__') emitTutorialEvent('quiz.answered');
     const isCorrect = value === question.correct;
     if (isCorrect) {
       haptics.success();
@@ -72,7 +80,7 @@ export default function QuickQuizGameScreen({ onBack }) {
   };
 
   useEffect(() => {
-    if (!started || showResult || locked) return undefined;
+    if (!started || showResult || locked || tutorialActive) return undefined;
     if (timeLeft <= 0) {
       reveal('__timeout__');
       return undefined;
@@ -80,7 +88,7 @@ export default function QuickQuizGameScreen({ onBack }) {
     const timer = setTimeout(() => setTimeLeft((prev) => prev - 1), 1000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, timeLeft, showResult, locked]);
+  }, [started, timeLeft, showResult, locked, tutorialActive]);
 
   const startGame = () => {
     clearTimeout(revealTimer.current);
@@ -140,19 +148,21 @@ export default function QuickQuizGameScreen({ onBack }) {
           </View>
           <ProgressBar value={timeRatio} gradient={timeLeft <= 3 ? 'danger' : 'reward'} label="Tiempo restante" />
 
-          <Card padding="lg" style={styles.questionCard}>
-            <AppText variant="bodyStrong">¿Qué letra representa esta seña?</AppText>
-            <Pressable
-              onLongPress={() => showSignName(question.sign)}
-              delayLongPress={400}
-              accessibilityRole="imagebutton"
-              accessibilityHint="Mantén presionado para ver su nombre"
-            >
-              <SignImage signKey={question.sign} size={120} rounded={theme.radius.xl} />
-            </Pressable>
-          </Card>
+          <TutorialTarget id="quiz.sign">
+            <Card padding="lg" style={styles.questionCard}>
+              <AppText variant="bodyStrong">¿Qué letra representa esta seña?</AppText>
+              <Pressable
+                onLongPress={() => showSignName(question.sign)}
+                delayLongPress={400}
+                accessibilityRole="imagebutton"
+                accessibilityHint="Mantén presionado para ver su nombre"
+              >
+                <SignImage signKey={question.sign} size={120} rounded={theme.radius.xl} />
+              </Pressable>
+            </Card>
+          </TutorialTarget>
 
-          <View style={styles.options}>
+          <TutorialTarget id="quiz.options" style={styles.options}>
             {question.options.map((option) => {
               const state = optionState(option);
               const wrongPick = state === 'selected';
@@ -174,7 +184,7 @@ export default function QuickQuizGameScreen({ onBack }) {
                 </OptionTile>
               );
             })}
-          </View>
+          </TutorialTarget>
         </View>
       )}
 

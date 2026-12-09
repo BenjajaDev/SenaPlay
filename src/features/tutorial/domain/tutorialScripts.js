@@ -95,9 +95,9 @@ export const TUTORIAL_SCRIPTS = Object.freeze({
     id: 'level.session',
     version: 1,
     steps: [
-      { id: 'responde', pose: 'senala', text: 'Responde para avanzar', completeOn: 'tap' },
-      { id: 'vidas', pose: 'senala', text: 'Los corazones son tus vidas', completeOn: 'tap' },
-      { id: 'pista', pose: 'piensa', text: '¿Te trabaste? Toca la pista', completeOn: 'tap', cta: '¡Listo!' },
+      { id: 'responde', targetId: 'level.answer', pose: 'senala', text: 'Responde para avanzar', completeOn: 'tap' },
+      { id: 'vidas', targetId: 'level.lives', pose: 'senala', text: 'Los corazones son tus vidas', completeOn: 'tap' },
+      { id: 'pista', targetId: 'level.hint', pose: 'piensa', text: '¿Te trabaste? Toca la pista', completeOn: 'tap', cta: '¡Listo!' },
     ],
   },
 });

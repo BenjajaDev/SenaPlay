@@ -13,6 +13,8 @@ import FeedbackPanel from './session/FeedbackPanel';
 import { HintFab, HintPopover } from './session/HintFab';
 import LevelCompleteCelebration from './session/LevelCompleteCelebration';
 import LivesCounter from './session/LivesCounter';
+import { useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import useLevelSession from './session/useLevelSession';
 
 /**
@@ -61,6 +63,9 @@ export default function LevelSessionScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [baseLevel, rotateExercises, roll],
   );
+
+  // Tutorial de la primera vez (3 pasos, solo «Siguiente»): nunca bloquea la sesión.
+  useTutorial('level.session', { autoStart: true });
 
   const { state, exercise, answer, hint, result, hasProgress, exerciseKey, actions } = useLevelSession({
     level,
@@ -138,12 +143,14 @@ export default function LevelSessionScreen({
         onBack={requestExit}
         backLabel="Salir del nivel"
         rightNode={
-          <LivesCounter
-            lives={state.lives}
-            maxLives={state.maxLives}
-            lostIndex={state.lostLifeIndex}
-            mistakeTick={state.mistakeTick}
-          />
+          <TutorialTarget id="level.lives">
+            <LivesCounter
+              lives={state.lives}
+              maxLives={state.maxLives}
+              lostIndex={state.lostLifeIndex}
+              mistakeTick={state.mistakeTick}
+            />
+          </TutorialTarget>
         }
       />
 
@@ -158,44 +165,48 @@ export default function LevelSessionScreen({
       <ProgressBar value={progress} label="Progreso del nivel" />
 
       <View style={styles.flex}>
-        <Card padding="md" style={styles.exerciseCard}>
-          <AppText variant="heading" style={styles.exerciseTitle}>
-            {exercise?.title}
-          </AppText>
-          {/* Solo el contenido del ejercicio scrollea; cabecera y botón de
-              verificar/continuar quedan siempre visibles. */}
-          <ScrollView
-            style={styles.flex}
-            contentContainerStyle={styles.exerciseContent}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            {ExerciseComponent ? (
-              // Solo opacidad, sin desplazamiento: el cambio lo pide la persona
-              // («Continuar») y la seña nunca se mueve.
-              <FadeInView key={exerciseKey} distance={0} duration={theme.motion.duration.fast} style={styles.exerciseFill}>
-                <ExerciseComponent
-                  exercise={exercise}
-                  answer={answer}
-                  onAnswerChange={actions.changeAnswer}
-                  onPairResult={actions.reportMistake}
-                  disabled={!answering}
-                />
-              </FadeInView>
-            ) : (
-              <AppText tone="secondary">Este ejercicio no está disponible en tu versión de la app.</AppText>
-            )}
-          </ScrollView>
-          <Animated.View
-            pointerEvents="none"
-            style={[styles.glow, { borderColor: accent, shadowColor: accent, opacity: state.feedback ? glow : 0 }]}
-          />
-        </Card>
+        <TutorialTarget id="level.answer" style={styles.flex}>
+          <Card padding="md" style={styles.exerciseCard}>
+            <AppText variant="heading" style={styles.exerciseTitle}>
+              {exercise?.title}
+            </AppText>
+            {/* Solo el contenido del ejercicio scrollea; cabecera y botón de
+                verificar/continuar quedan siempre visibles. */}
+            <ScrollView
+              style={styles.flex}
+              contentContainerStyle={styles.exerciseContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              {ExerciseComponent ? (
+                // Solo opacidad, sin desplazamiento: el cambio lo pide la persona
+                // («Continuar») y la seña nunca se mueve.
+                <FadeInView key={exerciseKey} distance={0} duration={theme.motion.duration.fast} style={styles.exerciseFill}>
+                  <ExerciseComponent
+                    exercise={exercise}
+                    answer={answer}
+                    onAnswerChange={actions.changeAnswer}
+                    onPairResult={actions.reportMistake}
+                    disabled={!answering}
+                  />
+                </FadeInView>
+              ) : (
+                <AppText tone="secondary">Este ejercicio no está disponible en tu versión de la app.</AppText>
+              )}
+            </ScrollView>
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.glow, { borderColor: accent, shadowColor: accent, opacity: state.feedback ? glow : 0 }]}
+            />
+          </Card>
+        </TutorialTarget>
 
         {hintsEnabled && answering ? (
           <View style={styles.hintAnchor} pointerEvents="box-none">
             <HintPopover hint={hint} onClose={actions.closeHint} />
-            <HintFab open={Boolean(hint)} used={state.hintedIndexes.includes(state.index)} onPress={actions.toggleHint} />
+            <TutorialTarget id="level.hint">
+              <HintFab open={Boolean(hint)} used={state.hintedIndexes.includes(state.index)} onPress={actions.toggleHint} />
+            </TutorialTarget>
           </View>
         ) : null}
       </View>

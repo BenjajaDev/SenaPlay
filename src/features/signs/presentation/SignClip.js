@@ -36,7 +36,7 @@ const formatSeconds = (ms) => (ms / 1000).toLocaleString('es-CL', { maximumFract
  * ver igual, porque es el contenido y no un adorno, pero no se ofrece el bucle.
  *
  * El video completo es el control: tocarlo lo reproduce, lo detiene o, si
- * falló la carga, reintenta. El ▶ de la esquina inferior derecha (fuera del
+ * falló la carga, reintenta (en `variant="card"` el control es solo el botón ▶/■ de la esquina). El ▶ de la esquina inferior derecha (fuera del
  * centro para no tapar la mano) es solo un indicador, y mientras corre no se
  * muestra nada sobre la seña: el video termina solo o se detiene al tocarlo.
  * `onLongPress` recibe «mantener presionado» (SignImage muestra el nombre de la seña).
@@ -191,39 +191,67 @@ function ClipPlayer({ clip, sujeto, caja, size, card, onLongPress, styles, theme
           {!playing ? <Image source={{ uri: clip.posterUrl }} style={[styles.fill, caja]} resizeMode="cover" /> : null}
         </View>
 
-        {/* El video completo es el control: tocarlo reproduce, detiene o reintenta.
-            Mientras corre no hay nada encima de la seña. Mantener presionado
-            muestra el nombre de la seña (llega por onLongPress). */}
-        <Pressable
-          onPress={playing ? stop : play}
-          onLongPress={onLongPress}
-          delayLongPress={400}
-          disabled={loading}
-          style={[styles.fill, caja]}
-          accessibilityRole="button"
-          accessibilityLabel={
-            playing ? `Detener ${sujeto}` : phase === 'error' ? `Reintentar cargar ${sujeto}` : `Ver ${sujeto} en movimiento`
-          }
-          accessibilityHint={
-            playing || phase === 'error'
-              ? undefined
-              : `Video de ${segundos} segundos, sin sonido${onLongPress ? '. Mantén presionado para ver su nombre' : ''}`
-          }
-          accessibilityState={{ busy: loading, disabled: loading }}
-        />
-
-        {!playing ? (
-          // Solo indicador: el toque lo toma el video completo.
-          <View pointerEvents="none" style={styles.corner}>
-            <View style={styles.cornerButton}>
+        {card ? (
+          // En tarjeta de elección el toque sobre el video elige la tarjeta (queda debajo);
+          // el único control de reproducción es el botón ▶/■ de la esquina.
+          <View pointerEvents="box-none" style={styles.corner}>
+            <Pressable
+              onPress={playing ? stop : play}
+              onLongPress={onLongPress}
+              delayLongPress={400}
+              disabled={loading}
+              hitSlop={playing ? theme.spacing.sm : 0}
+              style={[styles.cornerButton, styles.cornerButtonCard, playing && styles.cornerButtonPlaying]}
+              accessibilityRole="button"
+              accessibilityLabel={
+                playing ? `Detener ${sujeto}` : phase === 'error' ? `Reintentar cargar ${sujeto}` : `Ver ${sujeto} en movimiento`
+              }
+              accessibilityState={{ busy: loading, disabled: loading }}
+            >
               {loading ? (
                 <ActivityIndicator color={theme.colors.primary} />
               ) : (
-                <Ionicons name={phase === 'error' ? 'refresh' : 'play'} size={20} color={theme.colors.primary} />
+                <Ionicons name={playing ? 'stop' : phase === 'error' ? 'refresh' : 'play'} size={playing ? 14 : 20} color={theme.colors.primary} />
               )}
-            </View>
+            </Pressable>
           </View>
-        ) : null}
+        ) : (
+          <>
+            {/* El video completo es el control: tocarlo reproduce, detiene o reintenta.
+                Mientras corre no hay nada encima de la seña. Mantener presionado
+                muestra el nombre de la seña (llega por onLongPress). */}
+            <Pressable
+              onPress={playing ? stop : play}
+              onLongPress={onLongPress}
+              delayLongPress={400}
+              disabled={loading}
+              style={[styles.fill, caja]}
+              accessibilityRole="button"
+              accessibilityLabel={
+                playing ? `Detener ${sujeto}` : phase === 'error' ? `Reintentar cargar ${sujeto}` : `Ver ${sujeto} en movimiento`
+              }
+              accessibilityHint={
+                playing || phase === 'error'
+                  ? undefined
+                  : `Video de ${segundos} segundos, sin sonido${onLongPress ? '. Mantén presionado para ver su nombre' : ''}`
+              }
+              accessibilityState={{ busy: loading, disabled: loading }}
+            />
+
+            {!playing ? (
+              // Solo indicador: el toque lo toma el video completo.
+              <View pointerEvents="none" style={styles.corner}>
+                <View style={styles.cornerButton}>
+                  {loading ? (
+                    <ActivityIndicator color={theme.colors.primary} />
+                  ) : (
+                    <Ionicons name={phase === 'error' ? 'refresh' : 'play'} size={20} color={theme.colors.primary} />
+                  )}
+                </View>
+              </View>
+            ) : null}
+          </>
+        )}
 
         {!playing && !card ? (
           <View pointerEvents="none" style={styles.badge}>
@@ -277,6 +305,9 @@ function createStyles(theme) {
       backgroundColor: colors.surfaceRaised,
       ...elevation.sm,
     },
+    cornerButtonCard: { width: theme.minTouch, height: theme.minTouch, borderRadius: theme.minTouch / 2 },
+    // Corriendo, el ■ se aparta: chico y translúcido para no tapar la mano (el toque sigue siendo de 44 px).
+    cornerButtonPlaying: { width: 28, height: 28, borderRadius: 14, opacity: 0.6 },
     errorOverlay: {
       position: 'absolute',
       left: spacing.xs,

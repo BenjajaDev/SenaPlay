@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../shared/ui';
 import SignImage from '../../../signs/presentation/SignImage';
+import { useSignClips } from '../../../signs/presentation/SignClipsProvider';
+import SignPlaybackControls from '../../../signs/presentation/SignPlaybackControls';
+import { SignPlaybackProvider } from '../../../signs/presentation/SignPlaybackContext';
 import { useSignNameHint } from '../../../signs/presentation/SignNameHint';
 import { isWordMatching } from '../../domain/exerciseTypes';
 import { CLIP_PLAYER_MIN_SIZE } from '../../../signs/presentation/SignClip';
 import OptionTile from './OptionTile';
+import SignMatchTile from './SignMatchTile';
 import usePairSelection from './usePairSelection';
 import { shuffle } from './useSlots';
 import { letterLabel } from '../../domain/exerciseRotation';
@@ -77,8 +81,8 @@ function LetterMatching({ exercise, answer, onAnswerChange, onPairResult, disabl
 }
 
 /**
- * Señas con palabras: cada seña es un reproductor (≥ 120 px). Las señas no se
- * nombran (ni en pantalla ni para el lector): la palabra correcta está al lado.
+ * Señas con palabras: cada seña es una casilla con su video (≥ 120 px) que se
+ * elige tocándola; el ▶ de la esquina lo reproduce. La palabra correcta está al lado.
  */
 function WordMatching({ exercise, answer, onAnswerChange, onPairResult, disabled }) {
   const [layout] = useState(() => ({
@@ -92,55 +96,50 @@ function WordMatching({ exercise, answer, onAnswerChange, onPairResult, disabled
       })),
     ),
   }));
+  const { clipFor } = useSignClips();
+  const hasClips = exercise.letters.some((sign) => Boolean(clipFor(sign)));
   const matched = answer || [];
   const { handlePress, stateOf } = usePairSelection({ matched, total: exercise.letters.length * 2, disabled, onAnswerChange, onPairResult });
 
   return (
-    <View style={styles.block}>
-      <AppText variant="subtitle" tone="secondary">
-        Toca una seña y luego su palabra.
-      </AppText>
-      {layout.signs.map((sign, row) => {
-        const word = layout.words[row];
-        return (
-          <View key={sign.id} style={styles.pairRow}>
-            {/* Reproductor y botón de elección son hermanos: el ▶ no va dentro de un botón. */}
-            <View style={styles.signCell}>
-              <SignImage
-                signKey={sign.pair}
-                size={CLIP_PLAYER_MIN_SIZE}
-                rounded={12}
-                accessibilityName={`Seña ${row + 1}`}
-              />
-              <OptionTile
-                label={`Seña ${row + 1}`}
+    <SignPlaybackProvider>
+      <View style={styles.block}>
+        <AppText variant="subtitle" tone="secondary">
+          Toca una seña y luego su palabra. Mantén presionada una seña para ver su nombre.
+        </AppText>
+        {hasClips ? <SignPlaybackControls /> : null}
+        {layout.signs.map((sign, row) => {
+          const word = layout.words[row];
+          return (
+            <View key={sign.id} style={styles.pairRow}>
+              <SignMatchTile
+                sign={sign.pair}
+                number={row + 1}
                 state={stateOf(sign)}
+                matched={matched.includes(sign.id)}
                 disabled={disabled || matched.includes(sign.id)}
                 onPress={() => handlePress(sign)}
-                accessibilityLabel={matched.includes(sign.id) ? `Seña ${row + 1}, emparejada` : `Elegir la seña ${row + 1}`}
-                style={styles.chooseSign}
+                videoSize={CLIP_PLAYER_MIN_SIZE}
+              />
+              <OptionTile
+                label={word.text}
+                state={stateOf(word)}
+                disabled={disabled || matched.includes(word.id)}
+                onPress={() => handlePress(word)}
+                accessibilityLabel={`Palabra ${word.text}`}
+                style={styles.pairTile}
               />
             </View>
-            <OptionTile
-              label={word.text}
-              state={stateOf(word)}
-              disabled={disabled || matched.includes(word.id)}
-              onPress={() => handlePress(word)}
-              accessibilityLabel={`Palabra ${word.text}`}
-              style={styles.pairTile}
-            />
-          </View>
-        );
-      })}
-    </View>
+          );
+        })}
+      </View>
+    </SignPlaybackProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  pairRow: { flexDirection: 'row', gap: 8 },
+  pairRow: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
   pairTile: { flex: 1, paddingHorizontal: 4 },
-  signCell: { flex: 1, alignItems: 'center', gap: 6 },
-  chooseSign: { alignSelf: 'stretch', minHeight: 44, paddingVertical: 6 },
   block: { gap: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
   card: { width: '31%', minHeight: 108, paddingHorizontal: 4 },

@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import haptics from '../../../../core/feedback/haptics';
 import { useAppTheme } from '../../../../shared/theme/ThemeProvider';
-import { AppText } from '../../../../shared/ui';
 import SignImage from '../../../signs/presentation/SignImage';
 import { useSignNameHint } from '../../../signs/presentation/SignNameHint';
 
@@ -13,9 +12,9 @@ export const CARD_BORDER = 3;
 /**
  * Tarjeta de elección de una seña. Sus tres capas son HERMANAS (no anidadas),
  * para que el lector de pantalla alcance el radio y el video por separado:
- *   1. el radio (fondo): un hueco del tamaño del video y, debajo, la franja
- *      «Elegir» / «Elegida» de 44 px; también elige tocar el borde;
- *   2. el video, que toma su propio toque: tocarlo lo reproduce o lo detiene;
+ *   1. el radio (fondo): un hueco del tamaño del video; un toque en cualquier
+ *      parte (video incluido) elige la seña y mantener presionado muestra su nombre;
+ *   2. el video, sin toque propio salvo el botón ▶/■ de su esquina (reproduce o detiene);
  *   3. la insignia con el número (y ✓ si es la elegida), solo visual.
  * El feedback de presión y de deshabilitado se aplica a la tarjeta entera.
  */
@@ -34,7 +33,6 @@ export default function SignChoiceCard({ sign, number, chosen, disabled, onChoos
           haptics.selection();
           onChoose(sign);
         }}
-        // Las fotos fijas dejan pasar el toque a la tarjeta; el video lo resuelve SignImage.
         onLongPress={() => showSignName(sign)}
         delayLongPress={400}
         onPressIn={() => setPressed(true)}
@@ -46,17 +44,6 @@ export default function SignChoiceCard({ sign, number, chosen, disabled, onChoos
         style={[styles.tile, chosen && styles.tileChosen]}
       >
         <View style={{ width: videoSize, height: videoSize }} />
-        {/* Zona clara para elegir: el video se reserva para verlo (tocarlo lo reproduce). */}
-        <View style={styles.choose}>
-          <Ionicons
-            name={chosen ? 'checkmark-circle' : 'ellipse-outline'}
-            size={18}
-            color={chosen ? theme.colors.primary : theme.colors.textSecondary}
-          />
-          <AppText variant="label" tone={chosen ? 'brand' : 'secondary'} maxFontSizeMultiplier={1.3}>
-            {chosen ? 'Elegida' : 'Elegir'}
-          </AppText>
-        </View>
       </Pressable>
 
       <View pointerEvents="box-none" style={styles.media}>
@@ -101,14 +88,6 @@ function createStyles(theme) {
       backgroundColor: colors.surfaceRaised,
     },
     tileChosen: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-    choose: {
-      minHeight: theme.minTouch,
-      alignSelf: 'stretch',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: spacing.xs,
-    },
     // Centrado: no se desalinea cuando el ancho de la tarjeta no es exacto.
     media: { position: 'absolute', top: inset, left: 0, right: 0, alignItems: 'center' },
     badge: {

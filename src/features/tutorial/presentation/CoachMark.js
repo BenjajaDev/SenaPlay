@@ -11,6 +11,7 @@ import defaultRenderMascot from './mascotSlot';
 const HOLE_PADDING = 6; // aire entre el elemento y el borde del recorte
 const CARD_ESTIMATE = 230; // alto aproximado de la tarjeta, para decidir arriba/abajo
 const MASCOT_SIZE = 72;
+const MASCOT_SIZE_TIGHT = 52;
 
 /**
  * Globo de ayuda sobre la pantalla. Dos modos según el paso:
@@ -32,11 +33,15 @@ export default function CoachMark({ step, rect, onNext, onSkip, renderMascot = d
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const appear = useRef(new Animated.Value(0)).current;
 
   const isTap = step.completeOn === 'tap';
+  // Letra grande o pantalla baja: Gesti se achica y la tarjeta se considera más alta.
+  const tight = fontScale > 1.3 || height < 640;
+  const mascotSize = tight ? MASCOT_SIZE_TIGHT : MASCOT_SIZE;
+  const cardEstimate = CARD_ESTIMATE * Math.max(1, 1 + (fontScale - 1) * 0.6);
   const stepKey = step.id;
 
   // Entrada: fundido + deslizamiento corto; con «reducir movimiento», al instante.
@@ -73,16 +78,20 @@ export default function CoachMark({ step, rect, onNext, onSkip, renderMascot = d
   if (hole) {
     const spaceBelow = height - insets.bottom - (hole.y + hole.height);
     cardPosition =
-      spaceBelow >= CARD_ESTIMATE
+      spaceBelow >= cardEstimate
         ? { top: hole.y + hole.height + theme.spacing.md }
         : { bottom: height - hole.y + theme.spacing.md };
   } else if (isTap) {
-    cardPosition = { top: Math.max(insets.top + theme.spacing.lg, (height - CARD_ESTIMATE) / 2) };
+    cardPosition = { top: Math.max(insets.top + theme.spacing.lg, (height - cardEstimate) / 2) };
   } else {
     cardPosition = { bottom: insets.bottom + 88 };
   }
 
-  const mascot = renderMascot({ pose: step.pose, mirrored: step.index % 2 === 1, size: MASCOT_SIZE });
+  // Al señalar, Gesti mira hacia el blanco: su ala apunta a la derecha, así que
+  // si el elemento está a la izquierda se espeja y pasa al lado derecho de la
+  // tarjeta. Sin blanco, o con otras poses, no se espeja.
+  const pointsLeft = step.pose === 'senala' && hole ? hole.x + hole.width / 2 < width / 2 : false;
+  const mascot = renderMascot({ pose: step.pose, mirrored: pointsLeft, size: mascotSize });
   const nextLabel = step.cta || (step.isLast ? '¡Listo!' : 'Siguiente');
 
   return (
@@ -125,8 +134,8 @@ export default function CoachMark({ step, rect, onNext, onSkip, renderMascot = d
           },
         ]}
       >
-        <View style={styles.row}>
-          {mascot ? <View style={styles.mascot}>{mascot}</View> : null}
+        <View style={[styles.row, pointsLeft && styles.rowReverse]}>
+          {mascot ? <View style={[styles.mascot, { width: mascotSize, height: mascotSize }]}>{mascot}</View> : null}
           <View style={styles.flex}>
             <AppText variant="caption" tone="secondary" testID="coach-mark-progress">
               {`Paso ${step.index + 1} de ${step.total}`}
@@ -181,7 +190,8 @@ function createStyles(theme) {
       ...theme.elevation.lg,
     },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-    mascot: { width: MASCOT_SIZE, height: MASCOT_SIZE, alignItems: 'center', justifyContent: 'center' },
+    rowReverse: { flexDirection: 'row-reverse' },
+    mascot: { alignItems: 'center', justifyContent: 'center' },
     // ≥ 18 pt; el tamaño de letra del usuario se suma a nivel global.
     text: { fontSize: 18, lineHeight: 26 },
     hint: {

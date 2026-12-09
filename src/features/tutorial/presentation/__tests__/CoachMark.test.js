@@ -57,11 +57,27 @@ describe('CoachMark (presentacional)', () => {
     expect(screen.getByTestId('coach-mark').props.pointerEvents).toBe('box-none');
   });
 
-  test('pinta la mascota inyectada con pose y espejado', async () => {
+  test('pinta la mascota inyectada con su pose; sin blanco no se espeja', async () => {
     const renderMascot = jest.fn(() => <Text>loro</Text>);
     await renderCoach({ step: TAP_STEP, renderMascot });
     expect(screen.getByText('loro')).toBeTruthy();
-    expect(renderMascot).toHaveBeenCalledWith(expect.objectContaining({ pose: 'senala', mirrored: true }));
+    expect(renderMascot).toHaveBeenCalledWith(expect.objectContaining({ pose: 'senala', mirrored: false }));
+  });
+
+  test('al señalar mira hacia el blanco: se espeja si está a la izquierda, no si está a la derecha', async () => {
+    const left = jest.fn(() => <Text>loro</Text>);
+    await renderCoach({ step: TAP_STEP, renderMascot: left, rect: { x: 4, y: 100, width: 60, height: 60 } });
+    expect(left).toHaveBeenCalledWith(expect.objectContaining({ pose: 'senala', mirrored: true }));
+
+    const right = jest.fn(() => <Text>loro</Text>);
+    await renderCoach({ step: TAP_STEP, renderMascot: right, rect: { x: 600, y: 100, width: 60, height: 60 } });
+    expect(right).toHaveBeenCalledWith(expect.objectContaining({ pose: 'senala', mirrored: false }));
+  });
+
+  test('las poses que no señalan nunca se espejan', async () => {
+    const renderMascot = jest.fn(() => <Text>loro</Text>);
+    await renderCoach({ step: { ...TAP_STEP, pose: 'piensa' }, renderMascot, rect: { x: 4, y: 100, width: 60, height: 60 } });
+    expect(renderMascot).toHaveBeenCalledWith(expect.objectContaining({ pose: 'piensa', mirrored: false }));
   });
 });
 

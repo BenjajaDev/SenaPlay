@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import announce from '../../../core/a11y/announce';
 import haptics from '../../../core/feedback/haptics';
@@ -23,6 +23,19 @@ const DESTINATIONS = [
 ];
 
 /**
+ * Tamaño de Gesti según el espacio: grande (~180) en teléfonos altos, y se
+ * achica en pantallas bajas (≈360×640) o con letra grande, para que el globo y
+ * los botones no se salgan. En los pasos con opciones se achica un poco más.
+ */
+export function mascotSizeFor({ height, fontScale, interactive }) {
+  let size = height >= 800 ? 180 : height >= 700 ? 150 : height >= 600 ? 112 : 88;
+  if (fontScale > 1.3) size *= 0.8;
+  if (fontScale > 1.8) size *= 0.8;
+  if (interactive) size = Math.min(size, 120);
+  return Math.max(72, Math.round(size));
+}
+
+/**
  * Bienvenida a pantalla completa (guion `onboarding`). No es un CoachMark:
  * explica el concepto, deja probar una elección con la foto de la seña y
  * termina eligiendo por dónde empezar. Se puede saltar en cualquier paso.
@@ -33,6 +46,7 @@ export default function OnboardingScreen({ onChooseDestination }) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
+  const { height, fontScale } = useWindowDimensions();
   const { state, tap, emit, skip, renderMascot } = useTutorialContext();
   const step = state.scriptId === ONBOARDING_ID ? currentStep(state) : null;
   // Resultado de la última elección en el paso interactivo: null | 'wrong' | 'correct'.
@@ -66,7 +80,9 @@ export default function OnboardingScreen({ onChooseDestination }) {
   };
 
   const last = isLastStep(state);
-  const mascot = renderMascot({ pose: step.pose, mirrored: false, size: 120 });
+  const interactive = step.completeOn !== 'tap';
+  const mascotSize = mascotSizeFor({ height, fontScale, interactive });
+  const mascot = renderMascot({ pose: step.pose, mirrored: false, size: mascotSize });
 
   return (
     <View testID="onboarding-screen" style={styles.root} accessibilityViewIsModal>
@@ -79,7 +95,7 @@ export default function OnboardingScreen({ onChooseDestination }) {
         </AppText>
 
         <FadeInView key={step.id} style={styles.stepBody} distance={12}>
-          {mascot ? <View style={styles.mascot}>{mascot}</View> : null}
+          {mascot ? <View style={[styles.mascot, { minHeight: mascotSize }]}>{mascot}</View> : null}
           <View style={styles.bubble}>
             <AppText variant="title" align="center" testID="onboarding-text" accessibilityRole="header" style={styles.text}>
               {step.text}
@@ -181,16 +197,16 @@ function createStyles(theme) {
     root: { ...StyleSheet.absoluteFillObject, zIndex: 900, elevation: 900, backgroundColor: colors.background },
     content: { flexGrow: 1, justifyContent: 'space-between', paddingHorizontal: spacing.xl, gap: spacing.lg },
     stepBody: { gap: spacing.lg, alignItems: 'stretch', justifyContent: 'center', flexGrow: 1 },
-    mascot: { alignSelf: 'center', minHeight: 120, justifyContent: 'center' },
+    mascot: { alignSelf: 'center', justifyContent: 'center' },
     bubble: {
       backgroundColor: colors.surfaceRaised,
       borderColor: colors.border,
       borderWidth: 1,
       borderRadius: radius.xl,
-      padding: spacing.xl,
+      padding: spacing.lg,
       ...theme.elevation.md,
     },
-    text: { fontSize: 22 },
+    text: { fontSize: 22, lineHeight: 30 },
     choiceBlock: { gap: spacing.md },
     choices: { flexDirection: 'row', gap: spacing.md },
     choice: {

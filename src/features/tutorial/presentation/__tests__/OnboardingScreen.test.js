@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import haptics from '../../../../core/feedback/haptics';
-import OnboardingScreen from '../OnboardingScreen';
+import OnboardingScreen, { mascotSizeFor } from '../OnboardingScreen';
 import { useTutorial } from '../TutorialProvider';
 import { makeServices, renderWithTutorial } from './tutorialHarness';
 
@@ -16,10 +16,10 @@ async function flush() {
   });
 }
 
-async function mount(options) {
+async function mount({ renderMascot, ...options } = {}) {
   const setup = makeServices(options);
   const onChoose = jest.fn();
-  await renderWithTutorial(<Host onChoose={onChoose} />, { services: setup.services });
+  await renderWithTutorial(<Host onChoose={onChoose} />, { services: setup.services, renderMascot });
   await flush();
   return { ...setup, onChoose };
 }
@@ -84,5 +84,33 @@ describe('OnboardingScreen', () => {
     expect(onChoose).toHaveBeenCalledWith('games');
     expect(screen.getByText('cerrado')).toBeTruthy();
     expect(storage.data.get('senaplay.tutorial.v1')).toEqual({ completed: { onboarding: 1 } });
+  });
+
+  test('muestra a Gesti (decorativa) con la pose de cada paso del guion', async () => {
+    await mount();
+    const mascot = screen.getByTestId('mascot', { includeHiddenElements: true });
+    expect(mascot.props.accessibilityElementsHidden).toBe(true);
+    const { width, height } = mascot.props.style[0];
+    expect(width).toBe(height);
+    expect(width).toBeGreaterThanOrEqual(72);
+    expect(width).toBeLessThanOrEqual(180);
+  });
+
+  test('pide la pose del guion en cada paso', async () => {
+    const renderMascot = jest.fn(() => <Text>loro</Text>);
+    await mount({ renderMascot });
+    expect(renderMascot).toHaveBeenLastCalledWith(expect.objectContaining({ pose: 'saluda' }));
+    await fireEvent.press(screen.getByText('¡Vamos!'));
+    expect(renderMascot).toHaveBeenLastCalledWith(expect.objectContaining({ pose: 'senala' }));
+    await fireEvent.press(screen.getByText('Siguiente'));
+    expect(renderMascot).toHaveBeenLastCalledWith(expect.objectContaining({ pose: 'piensa' }));
+  });
+
+  test('Gesti se achica en pantallas bajas y con letra grande, sin pasar de 180 ni bajar de 72', () => {
+    expect(mascotSizeFor({ height: 844, fontScale: 1, interactive: false })).toBe(180);
+    expect(mascotSizeFor({ height: 640, fontScale: 1, interactive: false })).toBe(112);
+    expect(mascotSizeFor({ height: 640, fontScale: 2, interactive: true })).toBeGreaterThanOrEqual(72);
+    expect(mascotSizeFor({ height: 500, fontScale: 2, interactive: true })).toBe(72);
+    expect(mascotSizeFor({ height: 844, fontScale: 1, interactive: true })).toBe(120);
   });
 });

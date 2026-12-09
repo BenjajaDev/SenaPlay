@@ -13,6 +13,7 @@ import {
 describe('remote config', () => {
   test('flags del tutorial: activo por defecto; modo feria apagado', () => {
     expect(DEFAULT_FLAGS['tutorial.enabled']).toBe(true);
+    expect(DEFAULT_FLAGS['tutorial.screenTours']).toBe(true);
     expect(DEFAULT_FLAGS['fair.kiosk']).toBe(false);
     expect(evaluateFlags([])['fair.kiosk']).toBe(false);
     expect(evaluateFlags([{ key: 'fair.kiosk', enabled: true }])['fair.kiosk']).toBe(true);

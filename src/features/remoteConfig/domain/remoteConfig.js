@@ -42,6 +42,9 @@ export const DEFAULT_FLAGS = Object.freeze({
   // Tutorial guiado con Gesti; `fair.kiosk` habilita «Nuevo visitante» en Perfil
   // (modo feria: reinicia el tutorial para la siguiente persona).
   'tutorial.enabled': true,
+  // Guías de las pantallas principales (pestañas y reproductor). Solo gobierna que
+  // arranquen solas; el botón «?» las repite mientras `tutorial.enabled` esté activo.
+  'tutorial.screenTours': true,
   'fair.kiosk': false,
   // Extracción de landmarks en el celular (docs/12). `Shadow`: se sigue usando el camino JPEG
   // y en paralelo se compara contra /clasificar_landmarks (panel de diagnóstico en Perfil).

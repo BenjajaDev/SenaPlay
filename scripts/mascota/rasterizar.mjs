@@ -31,8 +31,9 @@ function cargarPlaywright() {
   try {
     return require('playwright');
   } catch {
-    const global = require('node:child_process').execSync('npm root -g').toString().trim();
-    return require(join(global, 'playwright'));
+    throw new Error(
+      'No se encontró Playwright. Ejecuta: NODE_PATH=$(npm root -g) node scripts/mascota/rasterizar.mjs',
+    );
   }
 }
 

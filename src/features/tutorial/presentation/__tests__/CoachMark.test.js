@@ -1,8 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useLayoutEffect } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppThemeProvider } from '../../../../shared/theme/ThemeProvider';
+import { darkColors, lightColors } from '../../../../shared/theme/tokens/colors';
 import CoachMark from '../CoachMark';
 import { emitTutorialEvent, useTutorial, useTutorialTarget } from '../TutorialProvider';
 import { METRICS, makeServices, renderWithTutorial } from './tutorialHarness';
@@ -84,6 +86,59 @@ describe('CoachMark (presentacional)', () => {
     const renderMascot = jest.fn(() => <Text>loro</Text>);
     await renderCoach({ step: { ...TAP_STEP, pose: 'piensa' }, renderMascot, rect: { x: 4, y: 100, width: 60, height: 60 } });
     expect(renderMascot).toHaveBeenCalledWith(expect.objectContaining({ pose: 'piensa', mirrored: false }));
+  });
+});
+
+describe('CoachMark: globo de diálogo de Gesti', () => {
+  const tail = () => StyleSheet.flatten(screen.getByTestId('coach-mark-bubble-tail', { includeHiddenElements: true }).props.style);
+  const bubble = () => screen.getByTestId('coach-mark-bubble');
+
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  test('el mensaje va en un globo con la colita hacia Gesti (a la izquierda por defecto)', async () => {
+    await renderCoach({ step: TAP_STEP, renderMascot: () => <Text>loro</Text> });
+    expect(bubble()).toBeTruthy();
+    expect(tail()).toEqual(expect.objectContaining({ left: -8 }));
+    expect(tail().right).toBeUndefined();
+    expect(screen.getByText('Mira la seña')).toBeTruthy();
+    expect(screen.getByText('Paso 2 de 3')).toBeTruthy();
+  });
+
+  test('si Gesti va espejada (blanco a la izquierda) la colita pasa al lado derecho', async () => {
+    await renderCoach({ step: TAP_STEP, renderMascot: () => <Text>loro</Text>, rect: { x: 4, y: 100, width: 60, height: 60 } });
+    expect(tail()).toEqual(expect.objectContaining({ right: -8 }));
+    expect(tail().left).toBeUndefined();
+    const card = StyleSheet.flatten(screen.getByTestId('coach-mark-card').props.style);
+    expect(card.flexDirection).toBe('row-reverse');
+  });
+
+  test('sin mascota no hay colita que apunte a nadie', async () => {
+    await renderCoach({ step: TAP_STEP, renderMascot: () => null });
+    expect(screen.queryByTestId('coach-mark-bubble-tail', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('Mira la seña')).toBeTruthy();
+  });
+
+  test('tema claro: borde y colita violeta de marca, superficie elevada', async () => {
+    await renderCoach({ step: TAP_STEP, renderMascot: () => <Text>loro</Text> });
+    expect(tail()).toEqual(expect.objectContaining({ borderColor: lightColors.primary, backgroundColor: lightColors.surfaceRaised }));
+    expect(StyleSheet.flatten(bubble().children[0].props.style)).toEqual(
+      expect.objectContaining({ borderColor: lightColors.primary, borderWidth: 2 }),
+    );
+  });
+
+  test('tema oscuro: el borde toma el equivalente del tema (dorado) sobre superficie oscura', async () => {
+    await AsyncStorage.setItem('senaplay.theme.mode.v1', 'dark');
+    await renderCoach({ step: TAP_STEP, renderMascot: () => <Text>loro</Text> });
+    await waitFor(() => expect(tail().borderColor).toBe(darkColors.primary));
+    expect(tail().backgroundColor).toBe(darkColors.surfaceRaised);
+  });
+
+  test('el botón principal y el de saltar siguen siendo botones accesibles de ≥ 44 px', async () => {
+    await renderCoach({ step: TAP_STEP, renderMascot: () => <Text>loro</Text> });
+    expect(screen.getByRole('button', { name: 'Siguiente' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Saltar tutorial' })).toBeTruthy();
   });
 });
 

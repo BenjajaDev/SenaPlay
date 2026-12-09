@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useRef } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import announce from '../../../core/a11y/announce';
 import useReducedMotion from '../../../core/a11y/useReducedMotion';
-import { AppText, Button } from '../../../shared/ui';
+import { AppText, Button, SpeechBubble } from '../../../shared/ui';
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import defaultRenderMascot from './mascotSlot';
 
@@ -23,6 +24,9 @@ const MASCOT_SIZE_TIGHT = 52;
  * Sin rectángulo del blanco se muestra una tarjeta centrada (paso tap) o
  * pegada abajo sin atenuar nada (paso de evento). La atenuación son 4
  * rectángulos alrededor del blanco + un aro: sin SVG ni máscaras.
+ *
+ * El mensaje va en un globo de diálogo de Gesti (`SpeechBubble`: borde y colita
+ * de marca) con Gesti al lado; la colita apunta a Gesti y se espeja con ella.
  *
  * Presentacional: el estado vive en TutorialProvider.
  *
@@ -136,36 +140,43 @@ export default function CoachMark({ step, rect, onNext, onSkip, renderMascot = d
         style={[
           styles.card,
           cardPosition,
+          pointsLeft ? styles.rowReverse : styles.row,
           {
             opacity: appear,
             transform: [{ translateY: appear.interpolate({ inputRange: [0, 1], outputRange: [reducedMotion ? 0 : 12, 0] }) }],
           },
         ]}
       >
-        <View style={[styles.row, pointsLeft && styles.rowReverse]}>
-          {mascot ? <View style={[styles.mascot, { width: mascotSize, height: mascotSize }]}>{mascot}</View> : null}
-          <View style={styles.flex}>
-            <AppText variant="caption" tone="secondary" testID="coach-mark-progress">
+        {mascot ? <View style={[styles.mascot, { width: mascotSize, height: mascotSize }]}>{mascot}</View> : null}
+        {/* La colita sale del lado de Gesti: izquierda normalmente, derecha si Gesti va espejada. */}
+        <SpeechBubble
+          testID="coach-mark-bubble"
+          tail={mascot ? (pointsLeft ? 'right' : 'left') : 'none'}
+          tailOffset={Math.round(mascotSize * 0.45) - 8}
+          style={styles.flex}
+        >
+          <LinearGradient {...theme.gradients.brand} style={styles.progressPill}>
+            <AppText variant="caption" tone="inverse" testID="coach-mark-progress">
               {`Paso ${step.index + 1} de ${step.total}`}
             </AppText>
-            <AppText variant="heading" style={styles.text} testID="coach-mark-text" accessibilityRole="header">
-              {step.text}
-            </AppText>
-          </View>
-        </View>
+          </LinearGradient>
+          <AppText variant="heading" style={styles.text} testID="coach-mark-text" accessibilityRole="header">
+            {step.text}
+          </AppText>
 
-        {isTap ? (
-          <Button label={nextLabel} onPress={onNext} haptic testID="coach-mark-next" />
-        ) : (
-          <View style={styles.hint}>
-            <Ionicons name="hand-left-outline" size={18} color={theme.colors.primary} />
-            <AppText variant="label" tone="brand">
-              Hazlo para seguir
-            </AppText>
-          </View>
-        )}
+          {isTap ? (
+            <Button label={nextLabel} onPress={onNext} haptic testID="coach-mark-next" />
+          ) : (
+            <View style={styles.hint}>
+              <Ionicons name="hand-left-outline" size={18} color={theme.colors.primary} />
+              <AppText variant="label" tone="brand">
+                Hazlo para seguir
+              </AppText>
+            </View>
+          )}
 
-        <Button label="Saltar tutorial" variant="ghost" onPress={onSkip} testID="coach-mark-skip" />
+          <Button label="Saltar tutorial" variant="ghost" onPress={onSkip} testID="coach-mark-skip" />
+        </SpeechBubble>
       </Animated.View>
     </View>
   );
@@ -189,17 +200,19 @@ function createStyles(theme) {
       left: spacing.lg,
       right: spacing.lg,
       maxWidth: 440,
-      backgroundColor: colors.surfaceRaised,
-      borderColor: colors.border,
-      borderWidth: 1,
-      borderRadius: radius.xl,
-      padding: spacing.lg,
-      gap: spacing.sm,
-      ...theme.elevation.lg,
+      alignItems: 'flex-start',
+      gap: spacing.lg, // deja sitio a la colita del globo, que sobresale ~11 px
     },
-    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    row: { flexDirection: 'row' },
     rowReverse: { flexDirection: 'row-reverse' },
     mascot: { alignItems: 'center', justifyContent: 'center' },
+    // Etiqueta de progreso con el degradé de marca; el texto (no solo el color) dice el paso.
+    progressPill: {
+      alignSelf: 'flex-start',
+      borderRadius: radius.pill,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xxs,
+    },
     // ≥ 18 pt; el tamaño de letra del usuario se suma a nivel global.
     text: { fontSize: 18, lineHeight: 26 },
     hint: {

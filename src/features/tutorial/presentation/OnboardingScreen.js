@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import announce from '../../../core/a11y/announce';
 import haptics from '../../../core/feedback/haptics';
-import { AppText, Button, FadeInView } from '../../../shared/ui';
+import { AppText, Button, FadeInView, SpeechBubble } from '../../../shared/ui';
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { currentStep, isLastStep, stepCount } from '../domain/tutorialMachine';
 import { ONBOARDING_EVENTS, ONBOARDING_ID } from '../domain/tutorialScripts';
@@ -96,11 +96,12 @@ export default function OnboardingScreen({ onChooseDestination }) {
 
         <FadeInView key={step.id} style={styles.stepBody} distance={12}>
           {mascot ? <View style={[styles.mascot, { minHeight: mascotSize }]}>{mascot}</View> : null}
-          <View style={styles.bubble}>
+          {/* Globo de Gesti: la colita sube hacia ella (si no hay mascota, va sin colita). */}
+          <SpeechBubble testID="onboarding-bubble" tail={mascot ? 'top' : 'none'}>
             <AppText variant="title" align="center" testID="onboarding-text" accessibilityRole="header" style={styles.text}>
               {step.text}
             </AppText>
-          </View>
+          </SpeechBubble>
 
           {step.completeOn === 'tap' ? (
             <Button
@@ -198,14 +199,6 @@ function createStyles(theme) {
     content: { flexGrow: 1, justifyContent: 'space-between', paddingHorizontal: spacing.xl, gap: spacing.lg },
     stepBody: { gap: spacing.lg, alignItems: 'stretch', justifyContent: 'center', flexGrow: 1 },
     mascot: { alignSelf: 'center', justifyContent: 'center' },
-    bubble: {
-      backgroundColor: colors.surfaceRaised,
-      borderColor: colors.border,
-      borderWidth: 1,
-      borderRadius: radius.xl,
-      padding: spacing.lg,
-      ...theme.elevation.md,
-    },
     text: { fontSize: 22, lineHeight: 30 },
     choiceBlock: { gap: spacing.md },
     choices: { flexDirection: 'row', gap: spacing.md },

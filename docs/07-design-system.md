@@ -68,6 +68,7 @@ flowchart LR
 | Moléculas | `SectionHeader`, `ScreenHeader`, `StatCard`, `EmptyState` |
 | Carga | `Spinner` (anillo de marca + mano que «respira»), `Skeleton`, `SkeletonCard`, `SkeletonList`, `BlockingOverlay` |
 | Feedback | `Dialog` (base), `ConfirmDialog`, `MessageDialog` (con presets), `Toast`, `BottomSheet`, `FeedbackProvider` → `confirm()`, `runBlocking()`, `notify()`, `showMessage()` |
+| Mascota | `Mascot`, `SpeechBubble` (globo de diálogo de Gesti: superficie elevada, borde y colita en `primary` (violeta en claro, dorado en oscuro), `tail` = lado hacia Gesti: `left` · `right` · `top` · `bottom` · `none`; lo usan `CoachMark` y el onboarding) |
 | Movimiento | `FadeInView`, `StaggerItem`, `animations` (`shake`, `pulse`, `popIn`, `fadeTo`, `breathe`) |
 
 Las señas se muestran siempre con `SignImage` (`features/signs/presentation`): elige clip, foto o placeholder. Si hay clip, `SignClip` muestra la imagen fija y reproduce solo al tocar, sin sonido, con «Lento» y «Repetir». Detalle en [10](10-senas-en-video.md).

@@ -34,6 +34,7 @@ Todos usan `useAppTheme()` y funcionan en claro/oscuro. Importar desde el índic
 | `useFeedback().showMessage({ context \| title, message, variant })` → `'primary'\|'secondary'\|'dismiss'` | mensajes con presets (`MESSAGE_PRESETS`) |
 | `Dialog` | base visual de diálogos (tone: info, success, warning, danger, celebration, brand) |
 | `MessageDialog` | API de la antigua AdaptiveModal (context, variant, primaryText, secondaryText…) |
+| `SpeechBubble` | globo de Gesti (tail left/right/top/bottom/none hacia la mascota; borde y colita `primary`) |
 | `BottomSheet` | formularios (visible, title, onClose, dismissible, footer) |
 
 ## Movimiento

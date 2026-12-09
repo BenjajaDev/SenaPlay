@@ -39,6 +39,10 @@ export const DEFAULT_FLAGS = Object.freeze({
   'feedback.haptics': true,
   'levels.celebration': true,
   'signs.clips': true,
+  // Tutorial guiado con Gesti; `fair.kiosk` habilita «Nuevo visitante» en Perfil
+  // (modo feria: reinicia el tutorial para la siguiente persona).
+  'tutorial.enabled': true,
+  'fair.kiosk': false,
 });
 
 /** Compara versiones semver simples ('1.2.10' > '1.2.9'). */

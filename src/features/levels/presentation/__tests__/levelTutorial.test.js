@@ -26,11 +26,11 @@ async function mount(options) {
 describe('Sesión de nivel · tutorial', () => {
   test('recorre respuesta → vidas → pista con «Siguiente» y queda como visto', async () => {
     const { storage } = await mount();
-    expect(screen.getByText('Responde para avanzar')).toBeTruthy();
+    expect(screen.getByText('Responde para avanzar, vamos juntos')).toBeTruthy();
     await fireEvent.press(screen.getByText('Siguiente'));
     expect(screen.getByText('Los corazones son tus vidas')).toBeTruthy();
     await fireEvent.press(screen.getByText('Siguiente'));
-    expect(screen.getByText('¿Te trabaste? Toca la pista')).toBeTruthy();
+    expect(screen.getByText('Yo también me confundo, ¡mira la pista!')).toBeTruthy();
     await fireEvent.press(screen.getByText('¡Listo!'));
     await flush();
     expect(screen.queryByTestId('coach-mark')).toBeNull();

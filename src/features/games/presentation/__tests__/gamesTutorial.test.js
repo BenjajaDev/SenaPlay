@@ -30,13 +30,13 @@ afterEach(() => jest.useRealTimers());
 describe('Memoria · tutorial', () => {
   test('arranca solo, resalta una carta y avanza al voltearla y al intentar una pareja', async () => {
     await mount(<MemoryGameScreen onBack={jest.fn()} />);
-    expect(screen.getByText('Toca una carta')).toBeTruthy();
+    expect(screen.getByText('Probemos: toca una carta')).toBeTruthy();
 
     await fireEvent.press(screen.getAllByLabelText('Carta boca abajo')[0]);
-    expect(screen.getByText('Busca su pareja: seña y letra')).toBeTruthy();
+    expect(screen.getByText('Busquemos su pareja: seña y letra')).toBeTruthy();
 
     await fireEvent.press(screen.getAllByLabelText('Carta boca abajo')[0]);
-    expect(screen.getByText('¡Encuéntralas todas!')).toBeTruthy();
+    expect(screen.getByText('¡Juntos las encontramos todas!')).toBeTruthy();
   });
 
   test('emite memory.cardFlipped en cada carta y memory.pairAttempted al segundo giro', async () => {
@@ -88,7 +88,7 @@ describe('Quiz · tutorial', () => {
     await mount(<QuickQuizGameScreen onBack={jest.fn()} />);
     expect(screen.queryByTestId('coach-mark')).toBeNull();
     await startQuiz();
-    expect(screen.getByText('Mira la seña')).toBeTruthy();
+    expect(screen.getByText('Mira la seña con calma')).toBeTruthy();
   });
 
   test('el reloj se detiene mientras hay una tarjeta de ayuda y sigue al saltarla', async () => {
@@ -112,7 +112,7 @@ describe('Quiz · tutorial', () => {
     const setup = await mount(<QuickQuizGameScreen onBack={jest.fn()} />);
     await startQuiz();
     await fireEvent.press(screen.getByText('Siguiente'));
-    expect(screen.getByText('Elige antes que se acabe la barra')).toBeTruthy();
+    expect(screen.getByText('Elige antes que se acabe la barra. ¡Tú puedes!')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Letra A'));
     await flush();
     expect(screen.queryByTestId('coach-mark')).toBeNull();

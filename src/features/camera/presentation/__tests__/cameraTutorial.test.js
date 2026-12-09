@@ -50,15 +50,15 @@ beforeEach(() => {
 describe('Práctica · tutorial', () => {
   test('espera la mano sin tapar el visor y avanza al llegar landmarks con mano', async () => {
     await mount(<SignPracticeScreen onBack={jest.fn()} />);
-    expect(screen.getByText('Pon tu mano frente a la cámara')).toBeTruthy();
+    expect(screen.getByText('Pon tu mano frente a la cámara: ¡practiquemos!')).toBeTruthy();
     // Paso de evento sin blanco: no atenúa el visor.
     expect(screen.getByTestId('coach-mark').props.pointerEvents).toBe('box-none');
 
     await sendFromViewer({ tipo: 'landmarks', landmarks: [] }); // sin mano: no avanza
-    expect(screen.getByText('Pon tu mano frente a la cámara')).toBeTruthy();
+    expect(screen.getByText('Pon tu mano frente a la cámara: ¡practiquemos!')).toBeTruthy();
 
     await sendFromViewer(HAND);
-    expect(screen.getByText('En Práctica guiada copia la mano guía')).toBeTruthy();
+    expect(screen.getByText('En Práctica guiada copiemos la mano guía')).toBeTruthy();
   });
 
   test('sin permiso de cámara el tutorial no arranca', async () => {
@@ -131,16 +131,16 @@ describe('Eventos de las pantallas de cámara (sin provider)', () => {
 describe('Pantallas de cámara · tutorial montado', () => {
   test('traducción: el paso de borrar resalta el botón y deja Borrar usable', async () => {
     await mount(<CameraTranslationScreen onBack={jest.fn()} />);
-    expect(screen.getByText('Haz señas: el texto sale aquí')).toBeTruthy();
+    expect(screen.getByText('Practica señas: el texto sale aquí')).toBeTruthy();
     await sendFromViewer({ tipo: 'sena-dinamica', sena: 'J' });
-    expect(screen.getByText('Toca Borrar para empezar de nuevo')).toBeTruthy();
+    expect(screen.getByText('¿Lo intentamos de nuevo? Toca Borrar')).toBeTruthy();
   });
 
   test('monitor dinámico: grabar avanza el tutorial', async () => {
     await mount(<DynamicSignMonitorScreen onBack={jest.fn()} />);
     await fireEvent.press(screen.getByText('Siguiente'));
-    expect(screen.getByText('Toca grabar y haz la seña')).toBeTruthy();
+    expect(screen.getByText('Toca grabar y practica la seña')).toBeTruthy();
     await sendFromViewer({ tipo: 'video-grabado', datosBase64: 'AAAA', mime: 'video/webm' });
-    expect(screen.getByText('Puede fallar: ¡así mejoramos!')).toBeTruthy();
+    expect(screen.getByText('Puede fallar: yo también me confundo. ¡Otra vez!')).toBeTruthy();
   });
 });

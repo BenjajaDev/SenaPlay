@@ -77,6 +77,7 @@ export default function SpellingGameScreen({ onBack }) {
   return (
     <CameraLayout
       title="Deletreo"
+      tutorialId="game.spelling"
       onBack={onBack}
       recog={recog}
       overlay={

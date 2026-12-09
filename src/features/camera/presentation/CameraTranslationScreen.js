@@ -139,6 +139,7 @@ export default function CameraTranslationScreen({ onBack }) {
   return (
     <CameraLayout
       title="Traducción en vivo"
+      tutorialId="game.cameraTranslation"
       onBack={onBack}
       recog={recog}
       overlay={

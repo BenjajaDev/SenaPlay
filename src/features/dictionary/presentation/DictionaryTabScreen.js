@@ -29,6 +29,9 @@ import {
   spellingFilters,
   themeFilters,
 } from '../domain/vocabulary';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
+import useScreenTour from '../../tutorial/presentation/useScreenTour';
 import SignDetailModal from './SignDetailModal';
 
 const LOCAL_DICTIONARY = { entries: DICTIONARY_ENTRIES, source: 'local' };
@@ -142,6 +145,7 @@ export default function DictionaryTabScreen() {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { signs: signsRepository } = useServices();
+  useScreenTour('tab.dictionary');
   const [mode, setMode] = useState('deletreo');
   const [filter, setFilter] = useState(ALL_THEMES);
   const [query, setQuery] = useState('');
@@ -231,17 +235,22 @@ export default function DictionaryTabScreen() {
         subtitle={
           mode === 'deletreo' ? 'Abecedario y acciones, en orden' : `Señas reales · ${countLabel(signCount)} por tema, en el orden del curso`
         }
+        right={<TutorialHelpButton scriptId="tab.dictionary" />}
       />
-      <SegmentedControl options={MODES} value={mode} onChange={handleModeChange} />
-      <TextField
-        icon="search"
-        placeholder={mode === 'deletreo' ? 'Buscar letra o descripción…' : 'Buscar palabra…'}
-        value={query}
-        onChangeText={setQuery}
-        accessibilityLabel="Buscar en el diccionario"
-        returnKeyType="search"
-        autoCorrect={false}
-      />
+      <TutorialTarget id="dictionary.modes">
+        <SegmentedControl options={MODES} value={mode} onChange={handleModeChange} />
+      </TutorialTarget>
+      <TutorialTarget id="dictionary.search">
+        <TextField
+          icon="search"
+          placeholder={mode === 'deletreo' ? 'Buscar letra o descripción…' : 'Buscar palabra…'}
+          value={query}
+          onChangeText={setQuery}
+          accessibilityLabel="Buscar en el diccionario"
+          returnKeyType="search"
+          autoCorrect={false}
+        />
+      </TutorialTarget>
       {mode === 'deletreo' ? (
         <View style={styles.filtersRow}>
           {filters.map((item) => (

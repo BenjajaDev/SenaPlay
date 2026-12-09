@@ -83,7 +83,7 @@ export default function SignPracticeScreen({ onBack }) {
   }, [recog.puntuacionDedos]);
 
   return (
-    <CameraLayout title="Práctica de señas" onBack={onBack} recog={recog}>
+    <CameraLayout title="Práctica de señas" tutorialId="game.practice" onBack={onBack} recog={recog}>
       <TutorialTarget id="practice.banner">
         <IaBanner
           recog={recog}

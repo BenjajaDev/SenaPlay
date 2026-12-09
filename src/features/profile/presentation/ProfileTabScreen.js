@@ -8,7 +8,10 @@ import { AppText, Button, Card, SectionHeader, SegmentedControl, TextField, useF
 import BottomSheet from '../../../shared/ui/feedback/BottomSheet';
 import { FONT_SCALES, useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { ONBOARDING_ID } from '../../tutorial/domain/tutorialScripts';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import { useTutorialContext } from '../../tutorial/presentation/TutorialProvider';
+import useScreenTour from '../../tutorial/presentation/useScreenTour';
 import { useRemoteConfig } from '../../remoteConfig/presentation/RemoteConfigProvider';
 import ExtractionDiagnosticsButton from '../../camera/presentation/ExtractionDiagnostics';
 import AvatarViewer from './AvatarViewer';
@@ -63,6 +66,7 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
   const { prefs, update: updatePrefs } = usePreferences();
   const { isEnabled } = useRemoteConfig();
   const tutorial = useTutorialContext();
+  useScreenTour('tab.profile');
   const meta = user?.user_metadata || {};
 
   const [editVisible, setEditVisible] = useState(false);
@@ -186,6 +190,24 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
     }
   };
 
+  // Vuelve a mostrar todas las guías de Gesti (bienvenida, pantallas y juegos).
+  const handleReplayGuides = async () => {
+    try {
+      const done = await confirm({
+        title: '¿Ver las guías de nuevo?',
+        message: 'Gesti vuelve a acompañarte en cada pantalla y cada juego, empezando por la bienvenida.',
+        icon: 'help-circle-outline',
+        confirmLabel: 'Ver guías',
+        onConfirm: () => tutorial.resetAll(),
+      });
+      if (!done) return;
+      notify({ tone: 'success', title: 'Guías reiniciadas', message: 'Gesti te las mostrará de nuevo.' });
+      tutorial.start(ONBOARDING_ID);
+    } catch (error) {
+      notify({ tone: 'danger', title: 'No se pudo reiniciar las guías', message: error.message });
+    }
+  };
+
   const avatarUrl = meta.avatar_url || null;
   const details = [
     meta.phone ? { icon: 'call-outline', text: meta.phone } : null,
@@ -195,7 +217,7 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
 
   return (
     <View style={styles.container}>
-      <SectionHeader title="Perfil" subtitle="Tu cuenta y preferencias" />
+      <SectionHeader title="Perfil" subtitle="Tu cuenta y preferencias" right={<TutorialHelpButton scriptId="tab.profile" />} />
 
       <Card variant="gradient" padding="xl" style={styles.profileCard}>
         <Pressable
@@ -235,64 +257,59 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
         ))}
       </Card>
 
-      <Card padding="md" style={styles.prefs}>
-        <PreferenceRow
-          icon="moon-outline"
-          label="Tema oscuro"
-          value={theme.isDark}
-          onChange={theme.toggleMode}
-          theme={theme}
-        />
-        <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
-        <PreferenceRow
-          icon="phone-portrait-outline"
-          label="Vibración"
-          description="Vibra al acertar, fallar o completar un nivel"
-          value={prefs.haptics}
-          onChange={(value) => {
-            updatePrefs({ haptics: value });
-            if (value) haptics.success();
-          }}
-          theme={theme}
-        />
-        <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
-        <View style={styles.fontBlock}>
-          <View style={styles.prefRow}>
-            <Ionicons name="text-outline" size={20} color={theme.colors.primary} />
-            <View style={styles.flex}>
-              <AppText variant="bodyStrong">Tamaño de letra</AppText>
-              <AppText variant="caption" tone="secondary">
-                Se suma al tamaño que elegiste en tu teléfono
-              </AppText>
-            </View>
-          </View>
-          <SegmentedControl
-            options={FONT_SCALES.map(({ key, label }) => ({ key, label }))}
-            value={theme.fontScaleKey}
-            onChange={(key) => {
-              haptics.selection();
-              theme.setFontScale(key);
-            }}
+      <TutorialTarget id="profile.prefs">
+        <Card padding="md" style={styles.prefs}>
+          <PreferenceRow
+            icon="moon-outline"
+            label="Tema oscuro"
+            value={theme.isDark}
+            onChange={theme.toggleMode}
+            theme={theme}
           />
-          <AppText variant="caption" tone="secondary" style={styles.fontPreview}>
-            Así se verán los textos: «Practica la seña de la letra A».
-          </AppText>
-        </View>
-      </Card>
+          <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+          <PreferenceRow
+            icon="phone-portrait-outline"
+            label="Vibración"
+            description="Vibra al acertar, fallar o completar un nivel"
+            value={prefs.haptics}
+            onChange={(value) => {
+              updatePrefs({ haptics: value });
+              if (value) haptics.success();
+            }}
+            theme={theme}
+          />
+          <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+          <View style={styles.fontBlock}>
+            <View style={styles.prefRow}>
+              <Ionicons name="text-outline" size={20} color={theme.colors.primary} />
+              <View style={styles.flex}>
+                <AppText variant="bodyStrong">Tamaño de letra</AppText>
+                <AppText variant="caption" tone="secondary">
+                  Se suma al tamaño que elegiste en tu teléfono
+                </AppText>
+              </View>
+            </View>
+            <SegmentedControl
+              options={FONT_SCALES.map(({ key, label }) => ({ key, label }))}
+              value={theme.fontScaleKey}
+              onChange={(key) => {
+                haptics.selection();
+                theme.setFontScale(key);
+              }}
+            />
+            <AppText variant="caption" tone="secondary" style={styles.fontPreview}>
+              Así se verán los textos: «Practica la seña de la letra A».
+            </AppText>
+          </View>
+        </Card>
+      </TutorialTarget>
 
       <Button label="Editar mis datos" icon="create-outline" onPress={openEdit} />
       <Button label="Cambiar contraseña" icon="key-outline" variant="secondary" onPress={() => setPasswordVisible(true)} />
       {isEnabled('tutorial.enabled') ? (
-        <Button
-          label="Ver tutorial de nuevo"
-          icon="school-outline"
-          variant="secondary"
-          onPress={async () => {
-            // Vuelve a mostrar también las ayudas de cada juego, no solo la bienvenida.
-            await tutorial.resetAll();
-            tutorial.start(ONBOARDING_ID);
-          }}
-        />
+        <TutorialTarget id="profile.guides">
+          <Button label="Ver las guías de Gesti de nuevo" icon="help-circle-outline" variant="secondary" onPress={handleReplayGuides} />
+        </TutorialTarget>
       ) : null}
       {isEnabled('fair.kiosk') ? (
         <Button label="Nuevo visitante" icon="person-add-outline" variant="secondary" onPress={handleNewVisitor} />

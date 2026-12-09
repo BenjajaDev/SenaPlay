@@ -14,6 +14,7 @@ import { HintFab, HintPopover } from './session/HintFab';
 import LevelCompleteCelebration from './session/LevelCompleteCelebration';
 import LivesCounter from './session/LivesCounter';
 import { useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
 import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import useLevelSession from './session/useLevelSession';
 
@@ -143,14 +144,17 @@ export default function LevelSessionScreen({
         onBack={requestExit}
         backLabel="Salir del nivel"
         rightNode={
-          <TutorialTarget id="level.lives">
-            <LivesCounter
-              lives={state.lives}
-              maxLives={state.maxLives}
-              lostIndex={state.lostLifeIndex}
-              mistakeTick={state.mistakeTick}
-            />
-          </TutorialTarget>
+          <View style={styles.headerActions}>
+            <TutorialTarget id="level.lives">
+              <LivesCounter
+                lives={state.lives}
+                maxLives={state.maxLives}
+                lostIndex={state.lostLifeIndex}
+                mistakeTick={state.mistakeTick}
+              />
+            </TutorialTarget>
+            <TutorialHelpButton scriptId="level.session" />
+          </View>
         }
       />
 
@@ -258,6 +262,7 @@ function createStyles(theme) {
   const { spacing, radius, colors } = theme;
   return StyleSheet.create({
     screen: { flex: 1, gap: spacing.sm + 2 },
+    headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     flex: { flex: 1 },
     meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     exerciseCard: { flex: 1, gap: spacing.sm },

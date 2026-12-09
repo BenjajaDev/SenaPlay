@@ -130,3 +130,29 @@ describe('Quiz · tutorial', () => {
     expect(timeLabel()).not.toBe(before);
   });
 });
+
+const HELP = 'Ver la guía de esta pantalla';
+const WATCHED = { 'senaplay.tutorial.v1': { completed: { onboarding: 1, 'game.memory': 1, 'game.quiz': 1 } } };
+
+describe('Juegos · botón «?» de la cabecera', () => {
+  test('Memoria: repite la guía ya vista', async () => {
+    await mount(<MemoryGameScreen onBack={jest.fn()} />, { initial: WATCHED });
+    expect(screen.queryByTestId('coach-mark')).toBeNull();
+    await fireEvent.press(screen.getByLabelText(HELP));
+    expect(screen.getByText('Probemos: toca una carta')).toBeTruthy();
+  });
+
+  test('Memoria: con tutorial.enabled apagado no hay botón', async () => {
+    await mount(<MemoryGameScreen onBack={jest.fn()} />, { initial: WATCHED, flagRows: TUTORIAL_OFF });
+    expect(screen.queryByLabelText(HELP)).toBeNull();
+  });
+
+  test('Quiz: el botón aparece al comenzar la ronda y repite la guía', async () => {
+    await mount(<QuickQuizGameScreen onBack={jest.fn()} />, { initial: WATCHED });
+    expect(screen.queryByLabelText(HELP)).toBeNull();
+    await fireEvent.press(screen.getByText('Comenzar'));
+    await flush();
+    await fireEvent.press(screen.getByLabelText(HELP));
+    expect(screen.getByText('Mira la seña con calma')).toBeTruthy();
+  });
+});

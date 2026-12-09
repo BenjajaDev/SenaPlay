@@ -17,6 +17,9 @@ import {
 } from '../../../shared/ui';
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { formatDuration } from '../data/MediaRepository';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
+import useScreenTour from '../../tutorial/presentation/useScreenTour';
 import VideoPlayerScreen from './VideoPlayerScreen';
 import VideoThumbnail from './VideoThumbnail';
 
@@ -49,6 +52,8 @@ export default function VideosTabScreen({ onScrollToTop }) {
   const [category, setCategory] = useState('Todos');
   // Video en reproducción: se ve aquí mismo, sin abrir el navegador.
   const [selected, setSelected] = useState(null);
+  // Con un video abierto manda la guía del reproductor: esta no arranca debajo.
+  useScreenTour('tab.videos', { when: !selected });
 
   const categories = useMemo(() => ['Todos', ...new Set(videos.map((video) => video.category))], [videos]);
   const filtered = useMemo(() => {
@@ -89,7 +94,11 @@ export default function VideosTabScreen({ onScrollToTop }) {
 
   return (
     <View style={styles.container}>
-      <SectionHeader title="Videos" subtitle="Practica con videos cortos por nivel" />
+      <SectionHeader
+        title="Videos"
+        subtitle="Practica con videos cortos por nivel"
+        right={<TutorialHelpButton scriptId="tab.videos" />}
+      />
       {hasVideos ? (
         <TextField
           icon="search"
@@ -108,54 +117,56 @@ export default function VideosTabScreen({ onScrollToTop }) {
         </View>
       ) : null}
 
-      {loading ? (
-        <SkeletonList count={4} label="Cargando videos" />
-      ) : !hasVideos ? (
-        offline ? (
-          <EmptyState
-            icon="cloud-offline-outline"
-            title="No pudimos cargar los videos"
-            message="Revisa tu conexión. Cuando vuelvas a tener internet, los videos aparecerán aquí."
-          />
+      <TutorialTarget id="videos.list">
+        {loading ? (
+          <SkeletonList count={4} label="Cargando videos" />
+        ) : !hasVideos ? (
+          offline ? (
+            <EmptyState
+              icon="cloud-offline-outline"
+              title="No pudimos cargar los videos"
+              message="Revisa tu conexión. Cuando vuelvas a tener internet, los videos aparecerán aquí."
+            />
+          ) : (
+            <EmptyState
+              icon="videocam-outline"
+              title="Aún no hay videos"
+              message="Aquí se añadirán los videos de Lengua de Señas Chilena que publique el equipo de SeñaPlay."
+            />
+          )
+        ) : filtered.length === 0 ? (
+          <EmptyState icon="videocam-outline" title="Sin videos" message="Prueba con otra búsqueda." />
         ) : (
-          <EmptyState
-            icon="videocam-outline"
-            title="Aún no hay videos"
-            message="Aquí se añadirán los videos de Lengua de Señas Chilena que publique el equipo de SeñaPlay."
-          />
-        )
-      ) : filtered.length === 0 ? (
-        <EmptyState icon="videocam-outline" title="Sin videos" message="Prueba con otra búsqueda." />
-      ) : (
-        <View style={styles.list}>
-          {filtered.map((video, index) => (
-            <StaggerItem key={video.id} index={index}>
-              <Card
-                padding="md"
-                onPress={() => openVideo(video)}
-                accessibilityLabel={`${video.title}, ${video.category}${video.durationSeconds ? `, ${formatDuration(video.durationSeconds)}` : ''}${video.captionsUrl ? ', con subtítulos' : ''}`}
-                accessibilityHint="Reproduce el video dentro de la app"
-              >
-                <View style={styles.row}>
-                  <VideoThumbnail uri={video.thumbnailUrl} iconSize={16} style={[styles.thumb, { borderRadius: theme.radius.md }]} />
-                  <View style={styles.info}>
-                    <AppText variant="bodyStrong" numberOfLines={2}>
-                      {video.title}
-                    </AppText>
-                    <View style={styles.metaRow}>
-                      <AppText variant="caption" tone="secondary">
-                        {[video.category, formatDuration(video.durationSeconds)].filter(Boolean).join(' • ')}
+          <View style={styles.list}>
+            {filtered.map((video, index) => (
+              <StaggerItem key={video.id} index={index}>
+                <Card
+                  padding="md"
+                  onPress={() => openVideo(video)}
+                  accessibilityLabel={`${video.title}, ${video.category}${video.durationSeconds ? `, ${formatDuration(video.durationSeconds)}` : ''}${video.captionsUrl ? ', con subtítulos' : ''}`}
+                  accessibilityHint="Reproduce el video dentro de la app"
+                >
+                  <View style={styles.row}>
+                    <VideoThumbnail uri={video.thumbnailUrl} iconSize={16} style={[styles.thumb, { borderRadius: theme.radius.md }]} />
+                    <View style={styles.info}>
+                      <AppText variant="bodyStrong" numberOfLines={2}>
+                        {video.title}
                       </AppText>
-                      {video.captionsUrl ? <Badge label="CC" tone="info" icon="text" /> : null}
+                      <View style={styles.metaRow}>
+                        <AppText variant="caption" tone="secondary">
+                          {[video.category, formatDuration(video.durationSeconds)].filter(Boolean).join(' • ')}
+                        </AppText>
+                        {video.captionsUrl ? <Badge label="CC" tone="info" icon="text" /> : null}
+                      </View>
                     </View>
+                    <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
-                </View>
-              </Card>
-            </StaggerItem>
-          ))}
-        </View>
-      )}
+                </Card>
+              </StaggerItem>
+            ))}
+          </View>
+        )}
+      </TutorialTarget>
     </View>
   );
 }

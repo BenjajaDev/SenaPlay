@@ -161,9 +161,13 @@ async function flush() {
   });
 }
 
+// La bienvenida va primero: ya vista, los demás guiones pueden arrancar solos.
+const SEEN_ONBOARDING = { onboarding: 1 };
+const seen = (completed = {}) => ({ 'senaplay.tutorial.v1': { completed: { ...SEEN_ONBOARDING, ...completed } } });
+
 describe('TutorialProvider + CoachMark', () => {
   test('autoStart muestra el guion una vez; los eventos avanzan y al final queda guardado', async () => {
-    const { services, storage } = makeServices();
+    const { services, storage } = makeServices({ initial: seen() });
     await renderWithTutorial(<Memory />, { services });
     await flush();
     expect(screen.getByText('paso 0')).toBeTruthy();
@@ -179,11 +183,11 @@ describe('TutorialProvider + CoachMark', () => {
 
     expect(screen.getByText('sin tutorial')).toBeTruthy();
     expect(screen.queryByTestId('coach-mark')).toBeNull();
-    expect(storage.data.get('senaplay.tutorial.v1')).toEqual({ completed: { 'game.memory': 1 } });
+    expect(storage.data.get('senaplay.tutorial.v1')).toEqual({ completed: { onboarding: 1, 'game.memory': 1 } });
   });
 
   test('saltar cierra y también cuenta como visto: no vuelve a aparecer', async () => {
-    const { services, storage } = makeServices();
+    const { services, storage } = makeServices({ initial: seen() });
     const first = await renderWithTutorial(<Memory />, { services });
     await flush();
     await fireEvent.press(screen.getByRole('button', { name: 'Saltar tutorial' }));
@@ -199,7 +203,7 @@ describe('TutorialProvider + CoachMark', () => {
 
   test('una versión guardada más vieja vuelve a mostrar el guion', async () => {
     // El guion es versión 1: con 0 guardado (o nada) se muestra.
-    const { services } = makeServices({ initial: { 'senaplay.tutorial.v1': { completed: { 'game.memory': 0 } } } });
+    const { services } = makeServices({ initial: seen({ 'game.memory': 0 }) });
     await renderWithTutorial(<Memory />, { services });
     await flush();
     expect(screen.getByText('paso 0')).toBeTruthy();

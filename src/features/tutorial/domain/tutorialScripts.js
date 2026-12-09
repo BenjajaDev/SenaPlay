@@ -100,6 +100,66 @@ export const TUTORIAL_SCRIPTS = Object.freeze({
       { id: 'pista', targetId: 'level.hint', pose: 'piensa', text: 'Yo también me confundo, ¡mira la pista!', completeOn: 'tap', cta: '¡Listo!' },
     ],
   },
+  // Guías de las pantallas principales: cortas (2-3 pasos) y solo por «tap», así nunca
+  // dependen de que la persona haga algo. Arrancan solas la primera vez (flag
+  // `tutorial.screenTours`) y se repiten con el botón «?» de la cabecera.
+  'tab.levels': {
+    id: 'tab.levels',
+    version: 1,
+    steps: [
+      { id: 'ruta', targetId: 'levels.path', pose: 'senala', text: 'Esta es nuestra ruta: toca un nivel para practicar', completeOn: 'tap' },
+      { id: 'candados', targetId: 'levels.progress', pose: 'piensa', text: 'Los candados se abren al completar el nivel anterior', completeOn: 'tap', cta: '¡Listo!' },
+    ],
+  },
+  'tab.dictionary': {
+    id: 'tab.dictionary',
+    version: 1,
+    steps: [
+      { id: 'buscar', targetId: 'dictionary.search', pose: 'senala', text: 'Escribe aquí para buscar una seña', completeOn: 'tap' },
+      { id: 'temas', targetId: 'dictionary.modes', pose: 'piensa', text: 'Elige deletreo o señas reales, y filtra por tema', completeOn: 'tap' },
+      { id: 'ver', pose: 'saluda', text: 'Toca una seña para verla grande y practicarla', completeOn: 'tap', cta: '¡Listo!' },
+    ],
+  },
+  'tab.videos': {
+    id: 'tab.videos',
+    version: 1,
+    steps: [
+      { id: 'lista', targetId: 'videos.list', pose: 'senala', text: 'Videos cortos de personas Sordas, por nivel', completeOn: 'tap' },
+      { id: 'abrir', pose: 'piensa', text: 'Toca uno y practiquemos mirándolo con calma', completeOn: 'tap', cta: '¡Listo!' },
+    ],
+  },
+  'video.player': {
+    id: 'video.player',
+    version: 1,
+    steps: [
+      { id: 'controles', targetId: 'video.frame', pose: 'senala', text: 'Pausa o retrocede el video las veces que quieras', completeOn: 'tap' },
+      { id: 'mas', targetId: 'video.more', pose: 'piensa', text: 'Al terminar, seguimos con otro video', completeOn: 'tap', cta: '¡Listo!' },
+    ],
+  },
+  'tab.games': {
+    id: 'tab.games',
+    version: 1,
+    steps: [
+      { id: 'elige', targetId: 'games.grid', pose: 'senala', text: 'Elige un juego para practicar conmigo', completeOn: 'tap' },
+      { id: 'primera', pose: 'celebra', text: 'Cada juego trae su guía la primera vez', completeOn: 'tap', cta: '¡Listo!' },
+    ],
+  },
+  'tab.progress': {
+    id: 'tab.progress',
+    version: 1,
+    steps: [
+      { id: 'resumen', targetId: 'progress.stats', pose: 'senala', text: 'Aquí vemos lo que hemos practicado', completeOn: 'tap' },
+      { id: 'racha', targetId: 'progress.days', pose: 'celebra', text: 'Practicar seguido suma días. ¡Vamos por más!', completeOn: 'tap', cta: '¡Listo!' },
+    ],
+  },
+  'tab.profile': {
+    id: 'tab.profile',
+    version: 1,
+    steps: [
+      { id: 'ajustes', targetId: 'profile.prefs', pose: 'senala', text: 'Aquí cambias el tema, la vibración y la letra', completeOn: 'tap' },
+      { id: 'guias', targetId: 'profile.guides', pose: 'piensa', text: '¿Quieres ver mis guías otra vez? Toca aquí', completeOn: 'tap', cta: '¡Listo!' },
+    ],
+  },
 });
 
 export function getScript(scriptId) {

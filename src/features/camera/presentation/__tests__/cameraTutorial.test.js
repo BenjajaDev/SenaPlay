@@ -144,3 +144,36 @@ describe('Pantallas de cámara · tutorial montado', () => {
     expect(screen.getByText('Puede fallar: yo también me confundo. ¡Otra vez!')).toBeTruthy();
   });
 });
+
+describe('Juegos con cámara · botón «?»', () => {
+  const HELP = 'Ver la guía de esta pantalla';
+  const WATCHED = {
+    'senaplay.tutorial.v1': {
+      completed: { onboarding: 1, 'game.practice': 1, 'game.spelling': 1, 'game.cameraTranslation': 1, 'game.dynamicMonitor': 1 },
+    },
+  };
+  const GAMES = [
+    ['Práctica', () => <SignPracticeScreen onBack={jest.fn()} />, 'Pon tu mano frente a la cámara: ¡practiquemos!'],
+    ['Deletreo', () => <SpellingGameScreen onBack={jest.fn()} />, 'Miremos la palabra'],
+    ['Traducción', () => <CameraTranslationScreen onBack={jest.fn()} />, 'Practica señas: el texto sale aquí'],
+    ['Señas dinámicas', () => <DynamicSignMonitorScreen onBack={jest.fn()} />, 'Probemos señas con movimiento'],
+  ];
+
+  test.each(GAMES)('%s: repite la guía desde la cabecera', async (_name, ui, firstText) => {
+    await mount(ui(), { initial: WATCHED });
+    expect(screen.queryByTestId('coach-mark')).toBeNull();
+    await fireEvent.press(screen.getByLabelText(HELP));
+    expect(screen.getByText(firstText)).toBeTruthy();
+  });
+
+  test.each(GAMES)('%s: sin permiso de cámara no hay botón', async (_name, ui) => {
+    mockPermission = { granted: false, canAskAgain: true };
+    await mount(ui(), { initial: WATCHED });
+    expect(screen.queryByLabelText(HELP)).toBeNull();
+  });
+
+  test('con tutorial.enabled apagado no hay botón', async () => {
+    await mount(<SignPracticeScreen onBack={jest.fn()} />, { initial: WATCHED, flagRows: [{ key: 'tutorial.enabled', enabled: false }] });
+    expect(screen.queryByLabelText(HELP)).toBeNull();
+  });
+});

@@ -6,7 +6,7 @@ const run = (actions, state = INITIAL_TUTORIAL_STATE) => actions.reduce(tutorial
 describe('guiones del tutorial', () => {
   const scripts = Object.values(TUTORIAL_SCRIPTS);
 
-  test('incluye onboarding, juegos y sesión de nivel', () => {
+  test('incluye onboarding, pantallas principales, juegos y sesión de nivel', () => {
     expect(Object.keys(TUTORIAL_SCRIPTS).sort()).toEqual(
       [
         'onboarding',
@@ -17,6 +17,13 @@ describe('guiones del tutorial', () => {
         'game.cameraTranslation',
         'game.dynamicMonitor',
         'level.session',
+        'tab.levels',
+        'tab.dictionary',
+        'tab.videos',
+        'video.player',
+        'tab.games',
+        'tab.progress',
+        'tab.profile',
       ].sort(),
     );
   });

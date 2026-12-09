@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_TOUCH, radius, spacing } from '../../../shared/theme/tokens/scales';
 import { cameraAlpha, cameraColors } from '../../../shared/theme/tokens/colors';
 import { poppins } from '../../../shared/theme/fonts';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
 import { CameraStage } from './signCamera';
 
 /**
@@ -19,7 +20,7 @@ import { CameraStage } from './signCamera';
  * Antes el video ocupaba toda la pantalla por detrás de la cabecera y de los
  * controles, y tapaban el panel de práctica y el estado del visor.
  */
-export default function CameraLayout({ title, onBack, recog, overlay, rightNode, children }) {
+export default function CameraLayout({ title, onBack, recog, overlay, rightNode, tutorialId, children }) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -29,7 +30,12 @@ export default function CameraLayout({ title, onBack, recog, overlay, rightNode,
         <Text style={styles.title} numberOfLines={2} accessibilityRole="header">
           {title}
         </Text>
-        <View style={styles.side}>{rightNode}</View>
+        <View style={styles.side}>
+          {rightNode}
+          {tutorialId ? (
+            <TutorialHelpButton scriptId={tutorialId} visible={Boolean(recog.permisoCamara?.granted)} component={CameraIconButton} />
+          ) : null}
+        </View>
       </View>
 
       <View style={styles.stage}>
@@ -88,9 +94,10 @@ export function CameraButton({ label, icon, onPress, variant = 'secondary', disa
 }
 
 /** Botón solo con icono (salir, anterior/siguiente): 44 px, con borde. */
-export function CameraIconButton({ icon, label, onPress }) {
+export function CameraIconButton({ icon, label, onPress, testID }) {
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}

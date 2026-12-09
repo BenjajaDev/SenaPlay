@@ -9,6 +9,7 @@ import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { shuffle } from '../../levels/presentation/exercises/useSlots';
 import SignImage from '../../signs/presentation/SignImage';
 import { useSignNameHint } from '../../signs/presentation/SignNameHint';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
 import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
 
@@ -164,7 +165,12 @@ export default function MemoryGameScreen({ onBack }) {
       <ScreenHeader
         title="Memoria de señas"
         onBack={requestExit}
-        rightNode={<IconButton icon="refresh" label="Reiniciar partida" onPress={requestReset} />}
+        rightNode={
+          <View style={styles.headerActions}>
+            <TutorialHelpButton scriptId="game.memory" />
+            <IconButton icon="refresh" label="Reiniciar partida" onPress={requestReset} />
+          </View>
+        }
       />
 
       <Card padding="md" style={styles.stats}>
@@ -203,6 +209,7 @@ function createStyles(theme) {
   const { colors, radius, spacing } = theme;
   return StyleSheet.create({
     screen: { flex: 1, gap: spacing.md },
+    headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
     stats: { flexDirection: 'row', justifyContent: 'space-around' },
     stat: { alignItems: 'center' },
     board: { flex: 1 },

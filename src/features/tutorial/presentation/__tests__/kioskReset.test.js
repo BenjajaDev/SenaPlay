@@ -30,16 +30,34 @@ async function mount(options) {
   return setup;
 }
 
-const SEEN = { 'senaplay.tutorial.v1': { completed: { onboarding: 1, 'game.quiz': 1 } } };
+const SEEN = { 'senaplay.tutorial.v1': { completed: { onboarding: 1, 'tab.profile': 1, 'game.quiz': 1 } } };
 
 describe('Perfil · tutorial', () => {
-  test('«Ver tutorial de nuevo» borra lo visto (bienvenida y juegos) y vuelve a la bienvenida', async () => {
+  test('«Ver las guías de Gesti de nuevo» pide confirmar, borra lo visto, avisa y vuelve a la bienvenida', async () => {
     const { storage } = await mount({ initial: SEEN });
     expect(screen.queryByText('Nuevo visitante')).toBeNull(); // fair.kiosk apagado
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver tutorial de nuevo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver las guías de Gesti de nuevo' }));
+
+    // Nada cambia hasta confirmar.
+    expect(await screen.findByText('¿Ver las guías de nuevo?')).toBeTruthy();
+    expect(storage.data.has('senaplay.tutorial.v1')).toBe(true);
+    expect(screen.getByTestId('probe').props.children).toBe('idle:-');
+
+    await fireEvent.press(screen.getByText('Ver guías'));
     await flush();
-    expect(screen.getByTestId('probe').props.children).toBe('running:onboarding');
+    expect(screen.getByText('Guías reiniciadas')).toBeTruthy();
     expect(storage.data.has('senaplay.tutorial.v1')).toBe(false);
+    expect(screen.getByTestId('probe').props.children).toBe('running:onboarding');
+  });
+
+  test('cancelar la confirmación de las guías no borra nada', async () => {
+    const { storage } = await mount({ initial: SEEN });
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver las guías de Gesti de nuevo' }));
+    await fireEvent.press(await screen.findByText('Cancelar'));
+    await flush();
+    expect(storage.data.get('senaplay.tutorial.v1').completed).toEqual({ onboarding: 1, 'tab.profile': 1, 'game.quiz': 1 });
+    expect(screen.queryByText('Guías reiniciadas')).toBeNull();
+    expect(screen.getByTestId('probe').props.children).toBe('idle:-');
   });
 
   test('modo feria: «Nuevo visitante» pide confirmar y luego reinicia todo y vuelve al onboarding', async () => {
@@ -61,7 +79,7 @@ describe('Perfil · tutorial', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Nuevo visitante' }));
     await fireEvent.press(await screen.findByText('Cancelar'));
     await flush();
-    expect(storage.data.get('senaplay.tutorial.v1').completed).toEqual({ onboarding: 1, 'game.quiz': 1 });
+    expect(storage.data.get('senaplay.tutorial.v1').completed).toEqual({ onboarding: 1, 'tab.profile': 1, 'game.quiz': 1 });
     expect(screen.getByTestId('probe').props.children).toBe('idle:-');
   });
 });

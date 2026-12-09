@@ -5,6 +5,9 @@ import { AppText, Badge, Card, ScreenHeader, StaggerItem } from '../../../shared
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import SignImage from '../../signs/presentation/SignImage';
 import { formatDuration } from '../data/MediaRepository';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
+import useScreenTour from '../../tutorial/presentation/useScreenTour';
 import VideoPlayer from './VideoPlayer';
 import VideoThumbnail from './VideoThumbnail';
 
@@ -20,6 +23,7 @@ export default function VideoPlayerScreen({ video, videos = [], onSelect, onBack
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [ended, setEnded] = useState(false);
   const [captionsFailed, setCaptionsFailed] = useState(false);
+  useScreenTour('video.player');
 
   useEffect(() => {
     setEnded(false);
@@ -45,14 +49,21 @@ export default function VideoPlayerScreen({ video, videos = [], onSelect, onBack
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Video" onBack={onBack} backLabel="Volver a la lista de videos" />
-
-      <VideoPlayer
-        key={video?.id}
-        video={video}
-        onEnded={() => setEnded(true)}
-        onCaptionsError={() => setCaptionsFailed(true)}
+      <ScreenHeader
+        title="Video"
+        onBack={onBack}
+        backLabel="Volver a la lista de videos"
+        rightNode={<TutorialHelpButton scriptId="video.player" />}
       />
+
+      <TutorialTarget id="video.frame">
+        <VideoPlayer
+          key={video?.id}
+          video={video}
+          onEnded={() => setEnded(true)}
+          onCaptionsError={() => setCaptionsFailed(true)}
+        />
+      </TutorialTarget>
 
       <View style={styles.info}>
         <AppText variant="title" accessibilityRole="header">
@@ -90,7 +101,7 @@ export default function VideoPlayerScreen({ video, videos = [], onSelect, onBack
       ) : null}
 
       {upNext.length ? (
-        <View style={styles.upNext}>
+        <TutorialTarget id="video.more" style={styles.upNext}>
           <AppText variant="heading">{ended ? 'Sigue con otro video' : 'Más videos'}</AppText>
           {upNext.map((item, index) => (
             <StaggerItem key={item.id} index={index}>
@@ -114,7 +125,7 @@ export default function VideoPlayerScreen({ video, videos = [], onSelect, onBack
               </Card>
             </StaggerItem>
           ))}
-        </View>
+        </TutorialTarget>
       ) : null}
     </View>
   );

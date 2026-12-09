@@ -10,6 +10,7 @@ import { useRemoteConfig } from '../../remoteConfig/presentation/RemoteConfigPro
 import SignImage from '../../signs/presentation/SignImage';
 import { useSignNameHint } from '../../signs/presentation/SignNameHint';
 import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
 import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 
 const QUESTIONS = [
@@ -116,9 +117,12 @@ export default function QuickQuizGameScreen({ onBack }) {
         title="Quiz rápido"
         onBack={onBack}
         rightNode={
-          <AppText variant="label" tone="brand" accessibilityLabel={`${score} puntos`}>
-            {score} pts
-          </AppText>
+          <View style={styles.headerActions}>
+            <AppText variant="label" tone="brand" accessibilityLabel={`${score} puntos`}>
+              {score} pts
+            </AppText>
+            <TutorialHelpButton scriptId="game.quiz" visible={started} />
+          </View>
         }
       />
 
@@ -205,6 +209,7 @@ export default function QuickQuizGameScreen({ onBack }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, gap: 12 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   welcome: { alignItems: 'center', gap: 12, marginTop: 24 },
   game: { gap: 12 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

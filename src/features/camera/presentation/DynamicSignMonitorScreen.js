@@ -46,6 +46,7 @@ export default function DynamicSignMonitorScreen({ onBack }) {
   return (
     <CameraLayout
       title="Señas dinámicas (beta)"
+      tutorialId="game.dynamicMonitor"
       onBack={onBack}
       recog={recog}
       overlay={

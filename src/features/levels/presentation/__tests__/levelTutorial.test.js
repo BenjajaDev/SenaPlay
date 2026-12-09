@@ -45,3 +45,20 @@ describe('Sesión de nivel · tutorial', () => {
     expect(await screen.findByText('Continuar')).toBeTruthy();
   });
 });
+
+describe('Sesión de nivel · botón «?»', () => {
+  const HELP = 'Ver la guía de esta pantalla';
+  const WATCHED = { 'senaplay.tutorial.v1': { completed: { onboarding: 1, 'level.session': 1 } } };
+
+  test('repite la guía ya vista', async () => {
+    await mount({ initial: WATCHED });
+    expect(screen.queryByTestId('coach-mark')).toBeNull();
+    await fireEvent.press(screen.getByLabelText(HELP));
+    expect(screen.getByText('Responde para avanzar, vamos juntos')).toBeTruthy();
+  });
+
+  test('con tutorial.enabled apagado no se ve', async () => {
+    await mount({ initial: WATCHED, flagRows: [{ key: 'tutorial.enabled', enabled: false }] });
+    expect(screen.queryByLabelText(HELP)).toBeNull();
+  });
+});

@@ -3,6 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, Badge, Card, EmptyState, SectionHeader, StaggerItem } from '../../../shared/ui';
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { useRemoteConfig } from '../../remoteConfig/presentation/RemoteConfigProvider';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
+import useScreenTour from '../../tutorial/presentation/useScreenTour';
 
 // Catálogo de juegos. `flag` permite activarlos/desactivarlos desde el panel
 // web (módulos experimentales o eventos) sin publicar una versión nueva.
@@ -74,15 +77,20 @@ export default function GamesTabScreen({ onOpenGame }) {
   const theme = useAppTheme();
   const { isEnabled } = useRemoteConfig();
   const games = GAMES.filter((game) => isEnabled(game.flag));
+  useScreenTour('tab.games');
 
   return (
     <View style={styles.container}>
-      <SectionHeader title="Juegos" subtitle="Practica jugando con retos interactivos" />
+      <SectionHeader
+        title="Juegos"
+        subtitle="Practica jugando con retos interactivos"
+        right={<TutorialHelpButton scriptId="tab.games" />}
+      />
 
       {games.length === 0 ? (
         <EmptyState icon="game-controller-outline" title="Juegos en pausa" message="Volverán muy pronto." />
       ) : (
-        <View style={styles.grid}>
+        <TutorialTarget id="games.grid" style={styles.grid}>
           {games.map((game, index) => {
             const [soft, strong] = TONE_TOKENS[game.tone];
             return (
@@ -115,7 +123,7 @@ export default function GamesTabScreen({ onOpenGame }) {
               </StaggerItem>
             );
           })}
-        </View>
+        </TutorialTarget>
       )}
     </View>
   );

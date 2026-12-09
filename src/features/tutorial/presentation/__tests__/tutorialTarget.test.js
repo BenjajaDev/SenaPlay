@@ -32,7 +32,7 @@ function Screen() {
 
 describe('useTutorialTarget', () => {
   test('el paso con blanco dibuja el aro en el rectángulo medido', async () => {
-    const { services } = makeServices();
+    const { services } = makeServices({ initial: { 'senaplay.tutorial.v1': { completed: { onboarding: 1 } } } });
     await renderWithTutorial(<Screen />, { services });
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));

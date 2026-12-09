@@ -150,7 +150,8 @@ function describeStep(state) {
  *
  * `autoStart` lo inicia una sola vez por dispositivo (y otra vez si sube la
  * versión del guion o se reinicia el progreso), siempre que el flag
- * `tutorial.enabled` esté activo y no haya otro guion en curso.
+ * `tutorial.enabled` esté activo, no haya otro guion en curso y la bienvenida
+ * (onboarding) ya se haya visto.
  */
 export function useTutorial(scriptId, { autoStart = false } = {}) {
   const ctx = useContext(TutorialContext);
@@ -162,6 +163,9 @@ export function useTutorial(scriptId, { autoStart = false } = {}) {
     if (state.status === 'running') return;
     // Un guion ya terminado en esta sesión no se relanza hasta un reinicio.
     if (state.status === 'done' && state.scriptId === scriptId) return;
+    // La bienvenida va primero: ningún otro guion arranca mientras esté pendiente
+    // (así una pestaña que ya está montada no le gana el turno al onboarding).
+    if (scriptId !== ONBOARDING_ID && needsTutorial(completed, ONBOARDING_ID)) return;
     if (needsTutorial(completed, scriptId)) startScript(scriptId);
   }, [autoStart, enabled, ready, state.status, state.scriptId, completed, scriptId, startScript]);
 

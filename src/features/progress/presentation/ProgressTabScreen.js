@@ -5,6 +5,9 @@ import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { resolveUnlockedIds } from '../../levels/domain/levelProgress';
 import { useCatalog } from '../../levels/presentation/CatalogContext';
 import { currentStreak, toLocalISODate } from '../domain/streak';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
+import useScreenTour from '../../tutorial/presentation/useScreenTour';
 import FrequentMistakesCard from './FrequentMistakesCard';
 
 const plural = (n, singular, pluralWord) => `${n} ${n === 1 ? singular : pluralWord}`;
@@ -13,6 +16,7 @@ const plural = (n, singular, pluralWord) => `${n} ${n === 1 ? singular : pluralW
 export default function ProgressTabScreen({ levelProgress, userStats, isLoading, frequentMistakes, onOpenLevel }) {
   const theme = useAppTheme();
   const { levels, getLevelNumber } = useCatalog();
+  useScreenTour('tab.progress');
 
   const completed = levelProgress?.completed || {};
   const unlocked = resolveUnlockedIds(levels, levelProgress);
@@ -31,7 +35,11 @@ export default function ProgressTabScreen({ levelProgress, userStats, isLoading,
   if (isLoading) {
     return (
       <View style={styles.container}>
-        <SectionHeader title="Tu progreso" subtitle="Resumen de actividad y rendimiento" />
+        <SectionHeader
+      title="Tu progreso"
+      subtitle="Resumen de actividad y rendimiento"
+      right={<TutorialHelpButton scriptId="tab.progress" />}
+    />
         <SkeletonList count={4} lines={1} label="Cargando tu progreso" />
       </View>
     );
@@ -46,22 +54,28 @@ export default function ProgressTabScreen({ levelProgress, userStats, isLoading,
 
   return (
     <View style={styles.container}>
-      <SectionHeader title="Tu progreso" subtitle="Resumen de actividad y rendimiento" />
+      <SectionHeader
+      title="Tu progreso"
+      subtitle="Resumen de actividad y rendimiento"
+      right={<TutorialHelpButton scriptId="tab.progress" />}
+    />
 
-      <View style={styles.statsGrid}>
+      <TutorialTarget id="progress.stats" style={styles.statsGrid}>
         {stats.map((stat, index) => (
           <StaggerItem key={stat.label} index={index} style={styles.statCell}>
             <StatCard {...stat} />
           </StaggerItem>
         ))}
-      </View>
+      </TutorialTarget>
 
-      <Card padding="lg">
-        <AppText variant="heading" style={styles.panelTitle}>
-          Días activos: {totalDays}
-        </AppText>
-        <ProgressBar value={totalLevels ? completedCount / totalLevels : 0} gradient="reward" label="Avance total" />
-      </Card>
+      <TutorialTarget id="progress.days">
+        <Card padding="lg">
+          <AppText variant="heading" style={styles.panelTitle}>
+            Días activos: {totalDays}
+          </AppText>
+          <ProgressBar value={totalLevels ? completedCount / totalLevels : 0} gradient="reward" label="Avance total" />
+        </Card>
+      </TutorialTarget>
 
       <FrequentMistakesCard items={frequentMistakes} onPractice={onOpenLevel} />
 

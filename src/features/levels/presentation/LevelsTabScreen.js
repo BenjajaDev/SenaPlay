@@ -6,6 +6,9 @@ import haptics from '../../../core/feedback/haptics';
 import { AppText, Card, ProgressBar, SectionHeader, SkeletonList, StaggerItem, useFeedback } from '../../../shared/ui';
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { resolveUnlockedIds } from '../domain/levelProgress';
+import TutorialHelpButton from '../../tutorial/presentation/TutorialHelpButton';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
+import useScreenTour from '../../tutorial/presentation/useScreenTour';
 import { useCatalog } from './CatalogContext';
 
 function Stars({ count, theme }) {
@@ -100,6 +103,7 @@ export default function LevelsTabScreen({ levelProgress, onOpenLevel, isLoading,
   const theme = useAppTheme();
   const { notify } = useFeedback();
   const { levels: catalogLevels, getLevelNumber } = useCatalog();
+  useScreenTour('tab.levels');
 
   const levels = useMemo(() => {
     const unlockedIds = resolveUnlockedIds(catalogLevels, levelProgress);
@@ -137,17 +141,23 @@ export default function LevelsTabScreen({ levelProgress, onOpenLevel, isLoading,
 
   return (
     <View style={styles.container}>
-      <SectionHeader title="Ruta de niveles" subtitle="Completa un nivel para desbloquear el siguiente" />
+      <SectionHeader
+        title="Ruta de niveles"
+        subtitle="Completa un nivel para desbloquear el siguiente"
+        right={<TutorialHelpButton scriptId="tab.levels" />}
+      />
 
-      <Card variant="gradient" padding="md">
-        <View style={styles.summaryRow}>
-          <AppText variant="bodyStrong">Tu avance</AppText>
-          <AppText variant="caption" tone="secondary">
-            {completedCount} de {levels.length} niveles
-          </AppText>
-        </View>
-        <ProgressBar value={levels.length ? completedCount / levels.length : 0} label="Niveles completados" />
-      </Card>
+      <TutorialTarget id="levels.progress">
+        <Card variant="gradient" padding="md">
+          <View style={styles.summaryRow}>
+            <AppText variant="bodyStrong">Tu avance</AppText>
+            <AppText variant="caption" tone="secondary">
+              {completedCount} de {levels.length} niveles
+            </AppText>
+          </View>
+          <ProgressBar value={levels.length ? completedCount / levels.length : 0} label="Niveles completados" />
+        </Card>
+      </TutorialTarget>
 
       <LivesPoolCard lives={lives} theme={theme} />
 
@@ -156,17 +166,19 @@ export default function LevelsTabScreen({ levelProgress, onOpenLevel, isLoading,
       ) : (
         rows.map((row, rowIndex) => (
           <StaggerItem key={`row-${row[0].id}`} index={rowIndex}>
-            <View style={styles.pathRow}>
-              <LevelNode item={row[0]} onPress={handleOpen} theme={theme} />
-              {row[1] ? (
-                <>
-                  <View style={[styles.pathLine, { backgroundColor: row[0].completed ? theme.colors.success : theme.colors.border }]} />
-                  <LevelNode item={row[1]} onPress={handleOpen} theme={theme} />
-                </>
-              ) : (
-                <View style={styles.placeholder} />
-              )}
-            </View>
+            <TutorialTarget id={rowIndex === 0 ? 'levels.path' : undefined}>
+              <View style={styles.pathRow}>
+                <LevelNode item={row[0]} onPress={handleOpen} theme={theme} />
+                {row[1] ? (
+                  <>
+                    <View style={[styles.pathLine, { backgroundColor: row[0].completed ? theme.colors.success : theme.colors.border }]} />
+                    <LevelNode item={row[1]} onPress={handleOpen} theme={theme} />
+                  </>
+                ) : (
+                  <View style={styles.placeholder} />
+                )}
+              </View>
+            </TutorialTarget>
           </StaggerItem>
         ))
       )}

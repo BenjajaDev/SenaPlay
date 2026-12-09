@@ -23,7 +23,7 @@ function cargarPaleta() {
   const fuente = readFileSync(join(raiz, 'src', 'shared', 'theme', 'tokens', 'colors.js'), 'utf8');
   const m = fuente.match(/export const mascotColors = (\{[\s\S]*?\n\});/);
   if (!m) throw new Error('No se encontró mascotColors en tokens/colors.js');
-  const pares = [...m[1].matchAll(/^\s*(\w+):\s*'(#[0-9A-Fa-f]{6})'/gm)];
+  const pares = [...m[1].matchAll(/^[ \t]*(\w+):[ \t]*'(#[0-9A-Fa-f]{6})'/gm)];
   if (pares.length === 0) throw new Error('mascotColors no tiene colores #RRGGBB');
   return Object.freeze(Object.fromEntries(pares.map(([, nombre, hex]) => [nombre, hex])));
 }

@@ -57,7 +57,7 @@ export default function useRecognitionPath({ webRef, serverUrl }) {
       extractionStatus.set({ server: serverUrl, capability: result });
       if (!result.ok) timer = setTimeout(load, RETRY_CAPABILITY_MS);
     };
-    load();
+    void load();
     return () => {
       mounted = false;
       clearTimeout(timer);

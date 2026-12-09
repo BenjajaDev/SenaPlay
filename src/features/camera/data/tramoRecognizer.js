@@ -111,7 +111,7 @@ export function createTramoRecognizer({ api, getState, requestJpegFrames, log, n
     } catch (error) {
       jpegResult = { ok: false, ms: now() - t0, error };
     }
-    runShadow(msg, jpegResult, t0, capability); // sin await: la persona no espera a la sombra
+    void runShadow(msg, jpegResult, t0, capability); // sin await: la persona no espera a la sombra
     if (!jpegResult.ok) throw jpegResult.error;
     return jpegResult.data;
   }
@@ -120,10 +120,10 @@ export function createTramoRecognizer({ api, getState, requestJpegFrames, log, n
     const lm = await sendLandmarks(msg, capability);
     const extraction = msg.landmarks;
     if (lm.ok) {
-      safeAppend(buildPrimaryRecord({ id: msg.id || String(t0), at: new Date(t0).toISOString(), lm, extraction, bytes: { lm: lm.bytes } }));
+      void safeAppend(buildPrimaryRecord({ id: msg.id || String(t0), at: new Date(t0).toISOString(), lm, extraction, bytes: { lm: lm.bytes } }));
       return lm.data;
     }
-    safeAppend(
+    void safeAppend(
       buildPrimaryRecord({ id: msg.id || String(t0), at: new Date(t0).toISOString(), lm, fallbackReason: lm.error, extraction }),
     );
     return classifyJpegPath(msg); // respaldo automático
@@ -136,8 +136,8 @@ export function createTramoRecognizer({ api, getState, requestJpegFrames, log, n
     const at = new Date(t0).toISOString();
     const id = msg.id || String(t0);
     const failure = { ok: false, ms: 0, error: reason };
-    if (state.primaryOn) safeAppend(buildPrimaryRecord({ id, at, lm: failure, fallbackReason: reason, extraction: msg.landmarks }));
-    else safeAppend(buildShadowRecord({ id, at, jpeg: null, lm: failure, extraction: msg.landmarks }));
+    if (state.primaryOn) void safeAppend(buildPrimaryRecord({ id, at, lm: failure, fallbackReason: reason, extraction: msg.landmarks }));
+    else void safeAppend(buildShadowRecord({ id, at, jpeg: null, lm: failure, extraction: msg.landmarks }));
   }
 
   return {

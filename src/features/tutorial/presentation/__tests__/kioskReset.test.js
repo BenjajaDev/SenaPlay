@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
+import { APP_EVENTS } from '../../../../core/events/EventBus';
 import ProfileTabScreen from '../../../profile/presentation/ProfileTabScreen';
 import { useTutorialContext } from '../TutorialProvider';
 import { makeServices, renderWithTutorial } from './tutorialHarness';
@@ -35,7 +36,7 @@ const SEEN = { 'senaplay.tutorial.v1': { completed: { onboarding: 1, 'tab.profil
 describe('Perfil · tutorial', () => {
   test('«Ver las guías de Gesti de nuevo» pide confirmar, borra lo visto, avisa y vuelve a la bienvenida', async () => {
     const { storage } = await mount({ initial: SEEN });
-    expect(screen.queryByText('Nuevo visitante')).toBeNull(); // fair.kiosk apagado
+    expect(screen.queryByText('Nuevo participante')).toBeNull(); // fair.kiosk apagado
     await fireEvent.press(screen.getByRole('button', { name: 'Ver las guías de Gesti de nuevo' }));
 
     // Nada cambia hasta confirmar.
@@ -60,26 +61,32 @@ describe('Perfil · tutorial', () => {
     expect(screen.getByTestId('probe').props.children).toBe('idle:-');
   });
 
-  test('modo feria: «Nuevo visitante» pide confirmar y luego reinicia todo y vuelve al onboarding', async () => {
-    const { storage } = await mount({ initial: SEEN, flagRows: [{ key: 'fair.kiosk', enabled: true }] });
-    await fireEvent.press(screen.getByRole('button', { name: 'Nuevo visitante' }));
+  test('modo feria: «Nuevo participante» pide confirmar, borra lo visto y avisa a la app para volver al inicio', async () => {
+    const { storage, services } = await mount({ initial: SEEN, flagRows: [{ key: 'fair.kiosk', enabled: true }] });
+    const started = jest.fn();
+    services.events.on(APP_EVENTS.PARTICIPANT_STARTED, started);
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevo participante' }));
 
     // Nada cambia hasta confirmar.
-    expect(await screen.findByText('¿Nuevo visitante?')).toBeTruthy();
+    expect(await screen.findByText('¿Nuevo participante?')).toBeTruthy();
     expect(storage.data.has('senaplay.tutorial.v1')).toBe(true);
+    expect(started).not.toHaveBeenCalled();
 
-    await fireEvent.press(screen.getByText('Reiniciar'));
+    await fireEvent.press(screen.getByText('Empezar'));
     await flush();
     expect(storage.data.has('senaplay.tutorial.v1')).toBe(false);
-    expect(screen.getByTestId('probe').props.children).toBe('running:onboarding');
+    expect(started).toHaveBeenCalledTimes(1);
   });
 
   test('cancelar la confirmación no borra nada', async () => {
-    const { storage } = await mount({ initial: SEEN, flagRows: [{ key: 'fair.kiosk', enabled: true }] });
-    await fireEvent.press(screen.getByRole('button', { name: 'Nuevo visitante' }));
+    const { storage, services } = await mount({ initial: SEEN, flagRows: [{ key: 'fair.kiosk', enabled: true }] });
+    const started = jest.fn();
+    services.events.on(APP_EVENTS.PARTICIPANT_STARTED, started);
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevo participante' }));
     await fireEvent.press(await screen.findByText('Cancelar'));
     await flush();
     expect(storage.data.get('senaplay.tutorial.v1').completed).toEqual({ onboarding: 1, 'tab.profile': 1, 'game.quiz': 1 });
     expect(screen.getByTestId('probe').props.children).toBe('idle:-');
+    expect(started).not.toHaveBeenCalled();
   });
 });

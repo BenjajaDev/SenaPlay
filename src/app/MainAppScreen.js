@@ -62,6 +62,16 @@ const TAB_TITLES = {
  * transición suave al cambiar de pestaña o entrar/salir de un nivel.
  */
 export default function MainAppScreen() {
+  const { events } = useServices();
+  // «Nuevo participante» (modo feria): se monta todo de nuevo, así no queda nada de
+  // la persona anterior (pestaña, juego o nivel abierto, menús, búsquedas) y la
+  // bienvenida arranca sola porque el tutorial ya se reinició.
+  const [participant, setParticipant] = useState(0);
+  useEffect(() => events.on(APP_EVENTS.PARTICIPANT_STARTED, () => setParticipant((n) => n + 1)), [events]);
+  return <MainAppContent key={participant} />;
+}
+
+function MainAppContent() {
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -70,7 +80,7 @@ export default function MainAppScreen() {
   const { getLevelById, loading: catalogLoading } = useCatalog();
   const { isEnabled } = useRemoteConfig();
   const { confirm, notify } = useFeedback();
-  // Bienvenida de la primera vez (o tras «Nuevo visitante»); respeta `tutorial.enabled`.
+  // Bienvenida de la primera vez (o tras «Nuevo participante»); respeta `tutorial.enabled`.
   const onboarding = useTutorial(ONBOARDING_ID, { autoStart: true });
   const { levelProgress, stats, lives, isLoaded: progressLoaded } = useUserProgress(user?.id);
 

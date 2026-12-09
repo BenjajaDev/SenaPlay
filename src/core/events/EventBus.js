@@ -52,6 +52,8 @@ export const APP_EVENTS = Object.freeze({
   HINT_USED: 'level/hintUsed',
   REMOTE_CONFIG_UPDATED: 'config/updated',
   SESSION_CHANGED: 'auth/sessionChanged',
+  // Modo feria: otra persona toma el teléfono; la app vuelve a su estado inicial.
+  PARTICIPANT_STARTED: 'kiosk/participantStarted',
 });
 
 // Instancia compartida de la app.

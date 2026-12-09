@@ -16,6 +16,10 @@ import { getScript } from './tutorialScripts';
  * descarta un paso `optional` cuyo elemento no existe en esta pantalla. Ambos
  * llevan el id del paso para ignorarse si el juego ya avanzó (carrera entre el
  * evento real y el botón o el temporizador).
+ *
+ * ABORT corta un guion cuya pantalla se desmontó (la persona salió del juego a
+ * mitad de la guía): vuelve a idle SIN marcarlo como visto, para que se muestre
+ * completo la próxima vez y no quede «en curso» bloqueando las demás guías.
  */
 
 // Tiempo que un paso de evento espera la acción de la persona antes de ofrecer «Seguir».
@@ -34,6 +38,7 @@ export const TUTORIAL_ACTIONS = Object.freeze({
   OMIT: 'omit',
   SKIP: 'skip',
   FINISH: 'finish',
+  ABORT: 'abort',
   RESET: 'reset',
 });
 
@@ -45,6 +50,7 @@ export const tutorialActions = {
   omit: (stepId) => ({ type: TUTORIAL_ACTIONS.OMIT, stepId }),
   skip: () => ({ type: TUTORIAL_ACTIONS.SKIP }),
   finish: () => ({ type: TUTORIAL_ACTIONS.FINISH }),
+  abort: (scriptId) => ({ type: TUTORIAL_ACTIONS.ABORT, scriptId }),
   reset: () => ({ type: TUTORIAL_ACTIONS.RESET }),
 };
 
@@ -97,6 +103,8 @@ export function tutorialReducer(state = INITIAL_TUTORIAL_STATE, action) {
       return state.status === 'running' ? { ...state, status: 'done', outcome: 'skipped' } : state;
     case TUTORIAL_ACTIONS.FINISH:
       return state.status === 'running' ? { ...state, status: 'done', outcome: 'completed' } : state;
+    case TUTORIAL_ACTIONS.ABORT:
+      return state.status === 'running' && state.scriptId === action.scriptId ? INITIAL_TUTORIAL_STATE : state;
     case TUTORIAL_ACTIONS.RESET:
       return INITIAL_TUTORIAL_STATE;
     default:

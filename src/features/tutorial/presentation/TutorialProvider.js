@@ -32,6 +32,7 @@ const NOOP_CONTEXT = {
   tap: () => {},
   emit: () => {},
   skip: () => {},
+  abort: () => {},
   resetAll: async () => {},
   registerTarget: () => {},
   unregisterTarget: () => {},
@@ -91,6 +92,7 @@ export function TutorialProvider({ children, renderMascot = defaultRenderMascot 
   const tap = useCallback(() => dispatch(tutorialActions.tap()), []);
   const skip = useCallback(() => dispatch(tutorialActions.skip()), []);
   const continueStep = useCallback((stepId) => dispatch(tutorialActions.continue(stepId)), []);
+  const abort = useCallback((scriptId) => dispatch(tutorialActions.abort(scriptId)), []);
 
   const resetAll = useCallback(async () => {
     await tutorial.resetAll();
@@ -110,8 +112,8 @@ export function TutorialProvider({ children, renderMascot = defaultRenderMascot 
   }, []);
 
   const value = useMemo(
-    () => ({ state, ready, enabled, completed, targets, renderMascot, start, tap, emit, skip, resetAll, registerTarget, unregisterTarget }),
-    [state, ready, enabled, completed, targets, renderMascot, start, tap, emit, skip, resetAll, registerTarget, unregisterTarget],
+    () => ({ state, ready, enabled, completed, targets, renderMascot, start, tap, emit, skip, abort, resetAll, registerTarget, unregisterTarget }),
+    [state, ready, enabled, completed, targets, renderMascot, start, tap, emit, skip, abort, resetAll, registerTarget, unregisterTarget],
   );
 
   const step = describeStep(state);
@@ -186,10 +188,15 @@ function describeStep(state) {
  * versión del guion o se reinicia el progreso), siempre que el flag
  * `tutorial.enabled` esté activo, no haya otro guion en curso y la bienvenida
  * (onboarding) ya se haya visto.
+ *
+ * Lo usa la pantalla DUEÑA del guion: al desmontarse, si su guion sigue en
+ * curso se corta (sin marcarlo como visto). Así salir de un juego a mitad de la
+ * guía no deja una tarjeta huérfana que bloquee las guías de las demás pantallas.
+ * Para solo repetir una guía (botón «?») basta `useTutorialContext().start`.
  */
 export function useTutorial(scriptId, { autoStart = false } = {}) {
   const ctx = useContext(TutorialContext);
-  const { state, ready, enabled, completed, start: startScript, skip: skipScript } = ctx;
+  const { state, ready, enabled, completed, start: startScript, skip: skipScript, abort } = ctx;
   const active = state.status === 'running' && state.scriptId === scriptId;
 
   useEffect(() => {
@@ -202,6 +209,8 @@ export function useTutorial(scriptId, { autoStart = false } = {}) {
     if (scriptId !== ONBOARDING_ID && needsTutorial(completed, ONBOARDING_ID)) return;
     if (needsTutorial(completed, scriptId)) startScript(scriptId);
   }, [autoStart, enabled, ready, state.status, state.scriptId, completed, scriptId, startScript]);
+
+  useEffect(() => () => abort(scriptId), [abort, scriptId]);
 
   const start = useCallback(() => startScript(scriptId), [startScript, scriptId]);
   const skip = useCallback(() => active && skipScript(), [active, skipScript]);

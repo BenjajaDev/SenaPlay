@@ -39,7 +39,7 @@ export const DEFAULT_FLAGS = Object.freeze({
   'feedback.haptics': true,
   'levels.celebration': true,
   'signs.clips': true,
-  // Tutorial guiado con Gesti; `fair.kiosk` habilita «Nuevo visitante» en Perfil
+  // Tutorial guiado con Gesti; `fair.kiosk` habilita «Nuevo participante» en Perfil
   // (modo feria: reinicia el tutorial para la siguiente persona).
   'tutorial.enabled': true,
   // Guías de las pantallas principales (pestañas y reproductor). Solo gobierna que

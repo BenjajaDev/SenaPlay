@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { useServices } from '../../../core/di/ServicesProvider';
+import { APP_EVENTS } from '../../../core/events/EventBus';
 import haptics from '../../../core/feedback/haptics';
 import { AppText, Button, Card, SectionHeader, SegmentedControl, TextField, useFeedback } from '../../../shared/ui';
 import BottomSheet from '../../../shared/ui/feedback/BottomSheet';
@@ -61,7 +62,7 @@ function PreferenceRow({ icon, label, description, value, onChange, theme }) {
  */
 export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTrigger }) {
   const theme = useAppTheme();
-  const { profile } = useServices();
+  const { profile, events } = useServices();
   const { confirm, notify } = useFeedback();
   const { prefs, update: updatePrefs } = usePreferences();
   const { isEnabled } = useRemoteConfig();
@@ -174,17 +175,18 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
   };
 
   // Modo feria: deja el teléfono como nuevo para la siguiente persona.
-  const handleNewVisitor = async () => {
+  // Modo feria: deja la app como recién instalada para la siguiente persona.
+  const handleNewParticipant = async () => {
     try {
       const done = await confirm({
-        title: '¿Nuevo visitante?',
-        message: 'Se reinicia el tutorial y empieza la bienvenida de nuevo.',
+        title: '¿Nuevo participante?',
+        message: 'La app vuelve al inicio y Gesti empieza la bienvenida y sus guías desde cero.',
         tone: 'warning',
         icon: 'person-add-outline',
-        confirmLabel: 'Reiniciar',
+        confirmLabel: 'Empezar',
         onConfirm: () => tutorial.resetAll(),
       });
-      if (done) tutorial.start(ONBOARDING_ID);
+      if (done) events.emit(APP_EVENTS.PARTICIPANT_STARTED);
     } catch (error) {
       notify({ tone: 'danger', title: 'No se pudo reiniciar', message: error.message });
     }
@@ -312,7 +314,7 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
         </TutorialTarget>
       ) : null}
       {isEnabled('fair.kiosk') ? (
-        <Button label="Nuevo visitante" icon="person-add-outline" variant="secondary" onPress={handleNewVisitor} />
+        <Button label="Nuevo participante" icon="person-add-outline" variant="secondary" onPress={handleNewParticipant} />
       ) : null}
       <ExtractionDiagnosticsButton />
       <Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={onLogout} />

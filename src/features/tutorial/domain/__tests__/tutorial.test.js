@@ -123,6 +123,14 @@ describe('tutorialReducer', () => {
     expect(run([a.skip(), a.reset()], running)).toEqual(INITIAL_TUTORIAL_STATE);
   });
 
+  test('abort corta solo el guion indicado mientras corre, sin dejarlo como visto', () => {
+    const running = run([a.start('game.memory'), a.tap()]);
+    expect(run([a.abort('game.memory')], running)).toEqual(INITIAL_TUTORIAL_STATE);
+    expect(run([a.abort('tab.levels')], running)).toBe(running);
+    const done = run([a.skip()], running);
+    expect(run([a.abort('game.memory')], done)).toBe(done);
+  });
+
   test('onboarding recorre sus 5 pasos', () => {
     const state = run([
       a.start('onboarding'),

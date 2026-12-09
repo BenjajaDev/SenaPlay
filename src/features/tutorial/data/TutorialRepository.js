@@ -15,7 +15,7 @@ function normalize(raw) {
 /**
  * Progreso del tutorial (patrón Repository), guardado POR DISPOSITIVO y no por
  * usuario: en una feria varias personas usan el mismo teléfono y el tutorial
- * se reinicia con «Nuevo visitante». Clave: `senaplay.tutorial.v1`.
+ * se reinicia con «Nuevo participante». Clave: `senaplay.tutorial.v1`.
  *
  *   getCompleted()                    → { [scriptId]: version }
  *   isCompleted(scriptId, version)    → ¿visto en esa versión o una posterior?

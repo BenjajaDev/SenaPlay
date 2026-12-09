@@ -1,5 +1,5 @@
 import { IconButton } from '../../../shared/ui';
-import { useTutorial, useTutorialContext } from './TutorialProvider';
+import { useTutorialContext } from './TutorialProvider';
 
 const HELP_LABEL = 'Ver la guía de esta pantalla';
 
@@ -11,8 +11,9 @@ const HELP_LABEL = 'Ver la guía de esta pantalla';
  * recibe { icon, label, onPress, testID }.
  */
 export default function TutorialHelpButton({ scriptId, visible = true, component: Button }) {
-  const { enabled } = useTutorialContext();
-  const { replay } = useTutorial(scriptId);
+  // Solo repite: no es dueño del guion (no lo corta al desmontarse, ver `useTutorial`).
+  const { enabled, start } = useTutorialContext();
+  const replay = () => start(scriptId);
   if (!enabled || !visible) return null;
   const testID = `tutorial-help-${scriptId}`;
   if (Button) return <Button icon="help-circle-outline" label={HELP_LABEL} onPress={replay} testID={testID} />;

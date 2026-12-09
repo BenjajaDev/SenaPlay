@@ -138,3 +138,28 @@ select 'anon stats: ' || public.public_stats()::text;
 reset role;
 update auth.users set email = 'nueva@x.cl' where id = '00000000-0000-0000-0000-000000000001';
 select 'correo confirmado se copia a profiles: ' || (select email from public.profiles where id = '00000000-0000-0000-0000-000000000001');
+
+-- ── Inscripción a la sesión de grabación (feria): solo INSERT público ──
+set role anon;
+insert into public.recording_session_interest (nombre, contacto, rango_edad, relacion_lsch, consentimiento_contacto, version_aviso) values ('Visitante', 'Visita@Correo.cl', '18-29', 'oyente', true, '2026-12-09');
+select 'anon se inscribe (origen por defecto): ok';
+do $$ begin insert into public.recording_session_interest (nombre, contacto, rango_edad, relacion_lsch, consentimiento_contacto, version_aviso) values ('Otra', 'visita@correo.cl', '30-44', 'sorda', true, 'v1'); raise notice 'FALLA: correo duplicado aceptado'; exception when unique_violation then raise notice 'OK correo duplicado (sin mayúsculas) rechazado'; end $$;
+do $$ begin insert into public.recording_session_interest (nombre, contacto, rango_edad, relacion_lsch, consentimiento_contacto, version_aviso) values ('Sin consentimiento', 'a@b.cl', '18-29', 'oyente', false, 'v1'); raise notice 'FALLA: sin consentimiento aceptado'; exception when check_violation or insufficient_privilege then raise notice 'OK sin consentimiento rechazado'; end $$;
+do $$ begin insert into public.recording_session_interest (nombre, contacto, rango_edad, relacion_lsch, consentimiento_contacto, version_aviso) values ('Menor', 'menor@b.cl', '12-17', 'oyente', true, 'v1'); raise notice 'FALLA: menor aceptado'; exception when check_violation or insufficient_privilege then raise notice 'OK rango de edad de menores rechazado'; end $$;
+do $$ begin insert into public.recording_session_interest (nombre, contacto, rango_edad, relacion_lsch, consentimiento_contacto, version_aviso) values (repeat('x', 81), 'largo@b.cl', '18-29', 'oyente', true, 'v1'); raise notice 'FALLA: nombre largo aceptado'; exception when check_violation or insufficient_privilege then raise notice 'OK nombre de más de 80 rechazado'; end $$;
+do $$ begin insert into public.recording_session_interest (nombre, contacto, rango_edad, relacion_lsch, consentimiento_contacto, version_aviso) values ('Mal correo', 'no-es-correo', '18-29', 'oyente', true, 'v1'); raise notice 'FALLA: correo inválido aceptado'; exception when check_violation then raise notice 'OK correo inválido rechazado'; end $$;
+do $$ begin insert into public.recording_session_interest (nombre, contacto, rango_edad, relacion_lsch, consentimiento_contacto, version_aviso) values ('Rel', 'rel@b.cl', '18-29', 'otro-valor', true, 'v1'); raise notice 'FALLA: relación inválida aceptada'; exception when check_violation or insufficient_privilege then raise notice 'OK relación inválida rechazada'; end $$;
+do $$ begin if exists (select 1 from public.recording_session_interest) then raise notice 'FALLA: anon lee inscritos'; else raise notice 'OK anon no lee inscritos'; end if; end $$;
+do $$ begin update public.recording_session_interest set nombre = 'Hack'; if found then raise notice 'FALLA: anon editó inscritos'; else raise notice 'OK anon no edita inscritos'; end if; exception when insufficient_privilege then raise notice 'OK anon no edita inscritos'; end $$;
+do $$ begin delete from public.recording_session_interest; if found then raise notice 'FALLA: anon borró inscritos'; else raise notice 'OK anon no borra inscritos'; end if; exception when insufficient_privilege then raise notice 'OK anon no borra inscritos'; end $$;
+reset role;
+set role authenticated;
+set test.uid = '00000000-0000-0000-0000-000000000001';
+do $$ begin if exists (select 1 from public.recording_session_interest) then raise notice 'FALLA: usuario común lee inscritos'; else raise notice 'OK usuario común no lee inscritos'; end if; end $$;
+do $$ begin delete from public.recording_session_interest; if found then raise notice 'FALLA: usuario común borró inscritos'; else raise notice 'OK usuario común no borra inscritos'; end if; end $$;
+set test.uid = '00000000-0000-0000-0000-000000000002';
+select 'staff (editor) ve inscritos: ' || count(*) from public.recording_session_interest;
+do $$ begin update public.recording_session_interest set nombre = 'Hack'; if found then raise notice 'FALLA: staff actualizó inscritos'; else raise notice 'OK nadie actualiza inscritos'; end if; exception when insufficient_privilege then raise notice 'OK nadie actualiza inscritos'; end $$;
+delete from public.recording_session_interest where lower(contacto) = 'visita@correo.cl';
+select 'staff borra a pedido: quedan ' || count(*) from public.recording_session_interest;
+reset test.uid; reset role;

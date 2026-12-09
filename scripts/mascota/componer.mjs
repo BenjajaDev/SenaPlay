@@ -9,8 +9,8 @@
 // Luego:  NODE_PATH=$(npm root -g) node scripts/mascota/rasterizar.mjs
 //
 // Los colores salen de `mascotColors` (src/shared/theme/tokens/colors.js): se
-// lee ese archivo como texto y se evalúa el objeto, así no hay una segunda
-// tabla que mantener.
+// lee ese archivo como texto y se extraen los pares `nombre: '#RRGGBB'` (sin
+// evaluar código), así no hay una segunda tabla que mantener.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -23,7 +23,9 @@ function cargarPaleta() {
   const fuente = readFileSync(join(raiz, 'src', 'shared', 'theme', 'tokens', 'colors.js'), 'utf8');
   const m = fuente.match(/export const mascotColors = (\{[\s\S]*?\n\});/);
   if (!m) throw new Error('No se encontró mascotColors en tokens/colors.js');
-  return new Function(`return (${m[1]})`)();
+  const pares = [...m[1].matchAll(/^\s*(\w+):\s*'(#[0-9A-Fa-f]{6})'/gm)];
+  if (pares.length === 0) throw new Error('mascotColors no tiene colores #RRGGBB');
+  return Object.freeze(Object.fromEntries(pares.map(([, nombre, hex]) => [nombre, hex])));
 }
 const C = cargarPaleta();
 

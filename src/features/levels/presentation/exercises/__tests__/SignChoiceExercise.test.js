@@ -75,9 +75,9 @@ describe('SignChoiceExercise', () => {
     const chosen = screen.getByRole('radio', { name: 'Opción 3' });
     expect(chosen.props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
     expect(screen.getByRole('radio', { name: 'Opción 1' }).props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
-    // La franja de cada tarjeta dice qué hacer y cuál está elegida, con texto visible.
-    expect(screen.getAllByText('Elegir')).toHaveLength(2);
-    expect(screen.getAllByText('Elegida')).toHaveLength(1);
+    // Ya no hay franja «Elegir»: la tarjeta es el video y se elige tocándola.
+    expect(screen.queryByText('Elegir')).toBeNull();
+    expect(screen.queryByText('Elegida')).toBeNull();
   });
 
   test('el ▶ es un control hermano de la tarjeta: se alcanza aparte y no elige', async () => {

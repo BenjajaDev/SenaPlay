@@ -41,7 +41,8 @@ const MS_PAUSA_ESPACIO = 1800;
  * se agrega al deletreo y una seña léxica (Yo, Mi, Nombre…) como palabra.
  */
 export default function CameraTranslationScreen({ onBack }) {
-  const recog = useSignRecognition({ capturaDinamica: true });
+  // El intento (mano frente a la cámara) avanza el tutorial sin esperar a que la IA lea una seña.
+  const recog = useSignRecognition({ capturaDinamica: true, alDetectarMano: () => emitTutorialEvent('translation.handSeen') });
   useTutorial('game.cameraTranslation', { autoStart: Boolean(recog.permisoCamara?.granted) });
   // Umbral ajustable desde el panel web (difficulty.aiConfidenceThreshold).
   const { config } = useRemoteConfig();
@@ -82,7 +83,6 @@ export default function CameraTranslationScreen({ onBack }) {
     // completa, así que no necesitan el filtro de estabilidad.
     if (iaResultado.dinamica) {
       haptics.tap();
-      emitTutorialEvent('translation.detected');
       setTexto((t) => {
         if (sena.length === 1) return t + sena;
         // Seña léxica: palabra completa, separada de lo que haya antes.
@@ -108,7 +108,6 @@ export default function CameraTranslationScreen({ onBack }) {
       return;
     }
     haptics.tap();
-    emitTutorialEvent('translation.detected');
     setTexto((t) => t + sena);
     ultimaConfirmada.current = { sena, cuando: ahora };
     fijarCandidata(null);
@@ -130,7 +129,10 @@ export default function CameraTranslationScreen({ onBack }) {
     return () => clearInterval(id);
   }, [activo, ultimaDeteccionRef, fijarCandidata]);
 
-  const borrarUltimo = useCallback(() => setTexto((t) => t.slice(0, -1)), []);
+  const borrarUltimo = useCallback(() => {
+    setTexto((t) => t.slice(0, -1));
+    emitTutorialEvent('translation.erased');
+  }, []);
   const limpiar = useCallback(() => {
     setTexto('');
     fijarCandidata(null);
@@ -163,30 +165,34 @@ export default function CameraTranslationScreen({ onBack }) {
       <IaBanner recog={recog} objetivo={null} textoInactivo="Empieza a hacer señas para traducir…" />
 
       {/* Texto traducido */}
-      <View style={propios.salidaBox} accessibilityLabel={texto ? `Traducción: ${texto}` : 'Aún no hay traducción'}>
-        <ScrollView style={propios.salidaScroll} contentContainerStyle={propios.salidaContent}>
-          <Text style={texto ? propios.salidaTexto : propios.salidaVacia}>{texto || 'La traducción aparecerá aquí…'}</Text>
-        </ScrollView>
-      </View>
+      <TutorialTarget id="translation.output">
+        <View style={propios.salidaBox} accessibilityLabel={texto ? `Traducción: ${texto}` : 'Aún no hay traducción'}>
+          <ScrollView style={propios.salidaScroll} contentContainerStyle={propios.salidaContent}>
+            <Text style={texto ? propios.salidaTexto : propios.salidaVacia}>{texto || 'La traducción aparecerá aquí…'}</Text>
+          </ScrollView>
+        </View>
+      </TutorialTarget>
 
       {/* Controles: dos filas para que ningún texto se corte en pantallas angostas */}
-      <View style={propios.controles}>
-        <CameraButton
-          label={activo ? 'Pausar' : 'Reanudar'}
-          icon={activo ? 'pause' : 'play'}
-          variant={activo ? 'secondary' : 'warning'}
-          onPress={() => setActivo((a) => !a)}
-          accessibilityLabel={activo ? 'Pausar traducción' : 'Reanudar traducción'}
-          style={propios.btn}
-        />
-        <CameraButton label="Espacio" icon="add" onPress={agregarEspacio} accessibilityLabel="Agregar espacio" style={propios.btn} />
-      </View>
-      <View style={propios.controles}>
-        <TutorialTarget id="translation.erase" style={propios.btn}>
-          <CameraButton label="Borrar" icon="backspace-outline" onPress={borrarUltimo} accessibilityLabel="Borrar la última letra" />
-        </TutorialTarget>
-        <CameraButton label="Limpiar" icon="trash-outline" onPress={limpiar} accessibilityLabel="Limpiar el texto" style={propios.btn} />
-      </View>
+      <TutorialTarget id="translation.controls" style={propios.grupoControles}>
+        <View style={propios.controles}>
+          <CameraButton
+            label={activo ? 'Pausar' : 'Reanudar'}
+            icon={activo ? 'pause' : 'play'}
+            variant={activo ? 'secondary' : 'warning'}
+            onPress={() => setActivo((a) => !a)}
+            accessibilityLabel={activo ? 'Pausar traducción' : 'Reanudar traducción'}
+            style={propios.btn}
+          />
+          <CameraButton label="Espacio" icon="add" onPress={agregarEspacio} accessibilityLabel="Agregar espacio" style={propios.btn} />
+        </View>
+        <View style={propios.controles}>
+          <TutorialTarget id="translation.erase" style={propios.btn}>
+            <CameraButton label="Borrar" icon="backspace-outline" onPress={borrarUltimo} accessibilityLabel="Borrar la última letra" />
+          </TutorialTarget>
+          <CameraButton label="Limpiar" icon="trash-outline" onPress={limpiar} accessibilityLabel="Limpiar el texto" style={propios.btn} />
+        </View>
+      </TutorialTarget>
     </CameraLayout>
   );
 }
@@ -226,6 +232,7 @@ const propios = StyleSheet.create({
   salidaContent: { padding: 10 },
   salidaTexto: { color: cameraColors.textStrong, fontSize: 19, fontFamily: poppins(700), letterSpacing: 1 },
   salidaVacia: { color: cameraColors.textMuted, fontSize: 13, fontStyle: 'italic' },
+  grupoControles: { gap: 8 },
   controles: { flexDirection: 'row', gap: 8 },
   btn: { flex: 1 },
 });

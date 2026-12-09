@@ -38,8 +38,23 @@ describe('guiones del tutorial', () => {
       expect(step.text.length).toBeLessThanOrEqual(60);
       expect(TUTORIAL_POSES).toContain(step.pose);
       expect(step.completeOn === 'tap' || /^[a-z][A-Za-z]*\.[a-z][A-Za-z]*$/.test(step.completeOn)).toBe(true);
+      // Solo un paso con blanco puede ser opcional: «no existe el elemento» necesita un elemento.
+      if (step.optional) expect(step.targetId).toBeTruthy();
     });
   });
+
+  test('ninguna guía pasa de 5 pasos (una idea por paso)', () => {
+    scripts.forEach((script) => expect(script.steps.length).toBeLessThanOrEqual(5));
+  });
+
+  test.each(['game.practice', 'game.spelling', 'game.cameraTranslation', 'game.dynamicMonitor', 'level.session'])(
+    '%s subió de versión: quien vio la anterior ve la nueva',
+    (id) => {
+      expect(TUTORIAL_SCRIPTS[id].version).toBe(2);
+      expect(needsTutorial({ [id]: 1 }, id)).toBe(true);
+      expect(needsTutorial({ [id]: 2 }, id)).toBe(false);
+    },
+  );
 });
 
 describe('tutorialReducer', () => {
@@ -65,6 +80,39 @@ describe('tutorialReducer', () => {
     expect(run([a.event('memory.cardFlipped')], state).stepIndex).toBe(1);
     const tapStep = run([a.start('game.quiz')]);
     expect(run([a.event('tap')], tapStep)).toBe(tapStep);
+  });
+
+  test('continue avanza un paso de evento, pero solo si el id es el del paso actual', () => {
+    const state = run([a.start('game.memory')]);
+    expect(run([a.continue('carta')], state).stepIndex).toBe(1);
+    expect(run([a.continue('pareja')], state)).toBe(state); // otro paso: llegó tarde
+    const tapStep = run([a.start('game.quiz')]);
+    expect(run([a.continue('mira')], tapStep)).toBe(tapStep); // los pasos tap tienen su botón
+    expect(run([a.continue('carta')])).toBe(INITIAL_TUTORIAL_STATE);
+  });
+
+  test('continue no se cuela si el evento real ya avanzó el paso (sin doble avance)', () => {
+    const state = run([a.start('game.memory'), a.event('memory.cardFlipped'), a.continue('carta')]);
+    expect(state.stepIndex).toBe(1);
+  });
+
+  test('continue en el último paso de evento termina el guion', () => {
+    const state = run([a.start('game.quiz'), a.tap(), a.continue('elige')]);
+    expect(state).toMatchObject({ status: 'done', outcome: 'completed' });
+  });
+
+  test('omit descarta solo pasos opcionales y con el id actual', () => {
+    const start = run([a.start('level.session'), a.tap()]); // «pista» es opcional
+    expect(currentStep(start).id).toBe('pista');
+    expect(run([a.omit('vidas')], start)).toBe(start);
+    expect(currentStep(run([a.omit('pista')], start)).id).toBe('responde');
+    const required = run([a.start('level.session')]); // «vidas» no es opcional
+    expect(run([a.omit('vidas')], required)).toBe(required);
+  });
+
+  test('omit del último paso opcional completa el guion', () => {
+    const state = run([a.start('level.session'), a.tap(), a.tap(), a.event('level.answered'), a.event('level.submitted'), a.omit('sigue')]);
+    expect(state).toMatchObject({ status: 'done', outcome: 'completed' });
   });
 
   test('skip y finish cierran con su resultado; reset vuelve a idle', () => {

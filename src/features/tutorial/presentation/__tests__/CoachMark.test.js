@@ -144,12 +144,15 @@ describe('CoachMark: globo de diálogo de Gesti', () => {
 
 function Memory() {
   const { active, step } = useTutorial('game.memory', { autoStart: true });
-  const target = useTutorialTarget('memory.board');
+  const board = useTutorialTarget('memory.board');
+  const card = useTutorialTarget('memory.card');
   useLayoutEffect(() => {
-    target.ref.current = { measureInWindow: (cb) => cb(10, 200, 300, 100) };
+    board.ref.current = { measureInWindow: (cb) => cb(10, 200, 300, 100) };
+    card.ref.current = { measureInWindow: (cb) => cb(10, 200, 90, 100) };
   });
   return (
-    <View ref={target.ref} onLayout={target.onLayout}>
+    <View ref={board.ref} onLayout={board.onLayout}>
+      <View ref={card.ref} onLayout={card.onLayout} />
       <Text>{active ? `paso ${step.index}` : 'sin tutorial'}</Text>
     </View>
   );

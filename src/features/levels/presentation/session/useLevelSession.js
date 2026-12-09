@@ -5,6 +5,7 @@ import { ANSWER_STATUS, evaluateAnswer } from '../../domain/evaluateAnswer';
 import { resolveHint } from '../../domain/exerciseHint';
 import { computeScore, computeStars } from '../../domain/scoring';
 import { createInitialSession, SESSION_EVENTS, SESSION_STATUS, sessionReducer } from '../../domain/sessionMachine';
+import { emitTutorialEvent } from '../../../tutorial/presentation/tutorialEvents';
 
 const NOTICE_MS = 2600;
 
@@ -92,7 +93,10 @@ export default function useLevelSession({ level, startingLives, scoringRules, on
   const submit = useCallback(
     (value = answer) => {
       if (!exercise) return;
-      dispatch({ type: SESSION_EVENTS.SUBMIT, result: evaluateAnswer(exercise, value) });
+      const evaluation = evaluateAnswer(exercise, value);
+      dispatch({ type: SESSION_EVENTS.SUBMIT, result: evaluation });
+      // Una respuesta incompleta solo avisa: el tutorial espera a que se envíe de verdad.
+      if (evaluation.status !== ANSWER_STATUS.INCOMPLETE) emitTutorialEvent('level.submitted');
     },
     [answer, exercise],
   );
@@ -100,6 +104,7 @@ export default function useLevelSession({ level, startingLives, scoringRules, on
   const changeAnswer = useCallback(
     (value, options = {}) => {
       setAnswer(value);
+      emitTutorialEvent('level.answered');
       if (options.autoSubmit) submit(value);
     },
     [submit],
@@ -108,6 +113,7 @@ export default function useLevelSession({ level, startingLives, scoringRules, on
   // Matching reporta errores pareja por pareja.
   const reportMistake = useCallback((mistake) => {
     dispatch({ type: SESSION_EVENTS.SUBMIT, result: { status: ANSWER_STATUS.INCORRECT, message: mistake.message } });
+    emitTutorialEvent('level.answered');
   }, []);
 
   // Pista de la ampolleta: describe la seña sin nombrarla y cuenta como pista
@@ -125,7 +131,10 @@ export default function useLevelSession({ level, startingLives, scoringRules, on
       changeAnswer,
       submit: () => submit(),
       reportMistake,
-      continue: () => dispatch({ type: SESSION_EVENTS.CONTINUE }),
+      continue: () => {
+        dispatch({ type: SESSION_EVENTS.CONTINUE });
+        emitTutorialEvent('level.continued');
+      },
       restart: (lives) => {
         setResult(null);
         setAttempt((prev) => prev + 1);

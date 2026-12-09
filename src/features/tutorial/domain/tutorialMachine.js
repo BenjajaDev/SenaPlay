@@ -10,7 +10,19 @@ import { getScript } from './tutorialScripts';
  *
  * `outcome` distingue «completed» de «skipped»; para persistir ambos cuentan
  * como visto (no se vuelve a mostrar solo), pero la UI puede diferenciarlos.
+ *
+ * Un paso de evento nunca debe quedar sin salida: CONTINUE lo avanza a mano
+ * (botón «Seguir» que el CoachMark ofrece pasado EVENT_FALLBACK_MS) y OMIT
+ * descarta un paso `optional` cuyo elemento no existe en esta pantalla. Ambos
+ * llevan el id del paso para ignorarse si el juego ya avanzó (carrera entre el
+ * evento real y el botón o el temporizador).
  */
+
+// Tiempo que un paso de evento espera la acción de la persona antes de ofrecer «Seguir».
+export const EVENT_FALLBACK_MS = 6000;
+// Tiempo que se espera a que aparezca el elemento de un paso antes de omitirlo
+// (si es `optional`) o de mostrarlo centrado.
+export const TARGET_GRACE_MS = 500;
 
 export const INITIAL_TUTORIAL_STATE = Object.freeze({ status: 'idle', scriptId: null, stepIndex: 0, outcome: null });
 
@@ -18,6 +30,8 @@ export const TUTORIAL_ACTIONS = Object.freeze({
   START: 'start',
   TAP: 'tap',
   EVENT: 'event',
+  CONTINUE: 'continue',
+  OMIT: 'omit',
   SKIP: 'skip',
   FINISH: 'finish',
   RESET: 'reset',
@@ -27,6 +41,8 @@ export const tutorialActions = {
   start: (scriptId) => ({ type: TUTORIAL_ACTIONS.START, scriptId }),
   tap: () => ({ type: TUTORIAL_ACTIONS.TAP }),
   event: (name) => ({ type: TUTORIAL_ACTIONS.EVENT, name }),
+  continue: (stepId) => ({ type: TUTORIAL_ACTIONS.CONTINUE, stepId }),
+  omit: (stepId) => ({ type: TUTORIAL_ACTIONS.OMIT, stepId }),
   skip: () => ({ type: TUTORIAL_ACTIONS.SKIP }),
   finish: () => ({ type: TUTORIAL_ACTIONS.FINISH }),
   reset: () => ({ type: TUTORIAL_ACTIONS.RESET }),
@@ -67,6 +83,15 @@ export function tutorialReducer(state = INITIAL_TUTORIAL_STATE, action) {
       // Eventos que no corresponden al paso actual se ignoran: el juego puede
       // emitir todo lo que pase sin saber en qué paso va el tutorial.
       return step && step.completeOn !== 'tap' && step.completeOn === action.name ? advance(state) : state;
+    }
+    case TUTORIAL_ACTIONS.CONTINUE: {
+      // Salida de un paso de evento que la persona no logra (o no quiere) hacer.
+      const step = currentStep(state);
+      return step && step.completeOn !== 'tap' && step.id === action.stepId ? advance(state) : state;
+    }
+    case TUTORIAL_ACTIONS.OMIT: {
+      const step = currentStep(state);
+      return step && step.optional && step.id === action.stepId ? advance(state) : state;
     }
     case TUTORIAL_ACTIONS.SKIP:
       return state.status === 'running' ? { ...state, status: 'done', outcome: 'skipped' } : state;

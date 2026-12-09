@@ -65,7 +65,10 @@ export default function LevelSessionScreen({
     [baseLevel, rotateExercises, roll],
   );
 
-  // Tutorial de la primera vez (3 pasos, solo «Siguiente»): nunca bloquea la sesión.
+  // Tutorial de la primera vez. Arranca al montar: el primer ejercicio ya se puede responder
+  // (la sesión nace en «answering»). Los pasos de evento avanzan con lo que la persona hace
+  // (responder, verificar, continuar) y los de elementos que pueden no estar (pista, «Verificar»
+  // en ejercicios que se envían solos) se omiten; nunca bloquea la sesión.
   useTutorial('level.session', { autoStart: true });
 
   const { state, exercise, answer, hint, result, hasProgress, exerciseKey, actions } = useLevelSession({
@@ -225,9 +228,13 @@ export default function LevelSessionScreen({
       ) : null}
 
       {state.feedback && state.status === SESSION_STATUS.FEEDBACK ? (
-        <FeedbackPanel feedback={state.feedback} onContinue={actions.continue} />
+        <TutorialTarget id="level.next">
+          <FeedbackPanel feedback={state.feedback} onContinue={actions.continue} />
+        </TutorialTarget>
       ) : registry?.autoSubmit ? null : (
-        <Button label="Verificar" icon="checkmark-done" onPress={actions.submit} disabled={!answering} haptic />
+        <TutorialTarget id="level.check">
+          <Button label="Verificar" icon="checkmark-done" onPress={actions.submit} disabled={!answering} haptic />
+        </TutorialTarget>
       )}
 
       <MessageDialog

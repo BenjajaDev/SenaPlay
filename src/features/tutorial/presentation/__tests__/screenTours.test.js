@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import DictionaryTabScreen from '../../../dictionary/presentation/DictionaryTabScreen';
 import GamesTabScreen from '../../../games/presentation/GamesTabScreen';
+import LevelBuilder from '../../../levels/domain/LevelBuilder';
+import { CatalogProvider } from '../../../levels/presentation/CatalogContext';
 import LevelsTabScreen from '../../../levels/presentation/LevelsTabScreen';
 import ProgressTabScreen from '../../../progress/presentation/ProgressTabScreen';
 import ProfileTabScreen from '../../../profile/presentation/ProfileTabScreen';
@@ -16,7 +18,16 @@ const VIDEO = { id: 'v1', title: 'Saludos en LSCh', category: 'Básico', duratio
 const OTHER = { id: 'v2', title: 'La familia', category: 'Básico', durationSeconds: 120, url: 'https://cdn.supabase.co/v/familia.mp4' };
 const USER = { id: 'u1', email: 'a@b.cl', user_metadata: { full_name: 'Ana' } };
 
+const LEVELS = [
+  new LevelBuilder(1).title('Letras').addExercise({ type: 'multiple-choice', title: '¿Qué letra es?', sign: 'b', options: ['A', 'B'], correct: 'B' }).build(),
+];
+
 const SERVICES = {
+  catalog: {
+    getLocalLevels: () => LEVELS,
+    getCachedLevels: async () => null,
+    getLevels: async () => ({ levels: LEVELS, source: 'local', warnings: [] }),
+  },
   signs: {
     getDictionary: async () => ({ entries: DICTIONARY_ENTRIES, source: 'local' }),
     getCachedDictionary: async () => null,
@@ -31,7 +42,11 @@ const SERVICES = {
 const SCREENS = [
   {
     id: 'tab.levels',
-    render: () => <LevelsTabScreen levelProgress={{ completed: {} }} onOpenLevel={jest.fn()} isLoading={false} lives={{}} />,
+    render: () => (
+      <CatalogProvider>
+        <LevelsTabScreen levelProgress={{ completed: {} }} onOpenLevel={jest.fn()} isLoading={false} lives={{}} />
+      </CatalogProvider>
+    ),
   },
   { id: 'tab.dictionary', render: () => <DictionaryTabScreen /> },
   { id: 'tab.videos', render: () => <VideosTabScreen onScrollToTop={jest.fn()} /> },

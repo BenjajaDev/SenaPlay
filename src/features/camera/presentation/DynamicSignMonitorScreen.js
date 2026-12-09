@@ -24,8 +24,9 @@ const SEÑAS_ENTRENADAS = [
  * agregan más señas/signantes, así que no compara contra una seña objetivo.
  */
 export default function DynamicSignMonitorScreen({ onBack }) {
-  // «Grabé un clip» llega del visor; el tutorial avanza con ese aviso.
-  const recog = useSignRecognition({ alGrabarVideo: () => emitTutorialEvent('dynamic.recorded') });
+  // El tutorial avanza cuando termina la grabación, salga bien o mal: no depende de que
+  // el servidor responda ni de que el visor pueda grabar en este teléfono.
+  const recog = useSignRecognition({ alTerminarGrabacion: () => emitTutorialEvent('dynamic.recorded') });
   useTutorial('game.dynamicMonitor', { autoStart: Boolean(recog.permisoCamara?.granted) });
   const { iaResultado, iaEstado, grabando, activarModoLibre, iniciarGrabacion } = recog;
 
@@ -50,12 +51,14 @@ export default function DynamicSignMonitorScreen({ onBack }) {
       onBack={onBack}
       recog={recog}
       overlay={
-        <View style={propios.avisoBox}>
+        <TutorialTarget id="dynamic.signs" style={propios.avisoBox}>
           <Text style={propios.avisoTexto}>Señas que reconoce: {SEÑAS_ENTRENADAS.join(', ')}</Text>
-        </View>
+        </TutorialTarget>
       }
     >
-      <IaBanner recog={recog} textoInactivo="Graba una seña con movimiento para probarla" />
+      <TutorialTarget id="dynamic.result">
+        <IaBanner recog={recog} textoInactivo="Graba una seña con movimiento para probarla" />
+      </TutorialTarget>
 
       {iaResultado && typeof iaResultado.ratioConMano === 'number' ? (
         <Text style={propios.diagnostico}>

@@ -45,6 +45,25 @@ export const DEFAULT_FLAGS = Object.freeze({
   'fair.kiosk': false,
 });
 
+/**
+ * Interpreta `EXPO_PUBLIC_FLAG_OVERRIDES` («fair.kiosk=true,signs.clips=false»)
+ * para forzar flags EN ESTE DISPOSITIVO sin depender de Supabase (ej. modo
+ * feria con Expo Go). Solo acepta flags conocidos y valores true/false; lo
+ * demás se ignora, así un typo nunca rompe el arranque.
+ */
+export function parseFlagOverrides(text = '') {
+  const overrides = {};
+  String(text || '')
+    .split(',')
+    .forEach((pair) => {
+      const [rawKey, rawValue] = pair.split('=').map((part) => part.trim());
+      const value = String(rawValue).toLowerCase();
+      if (!(rawKey in DEFAULT_FLAGS) || (value !== 'true' && value !== 'false')) return;
+      overrides[rawKey] = value === 'true';
+    });
+  return overrides;
+}
+
 /** Compara versiones semver simples ('1.2.10' > '1.2.9'). */
 export function compareVersions(a = '0', b = '0') {
   const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);

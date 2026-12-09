@@ -286,7 +286,11 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
           label="Ver tutorial de nuevo"
           icon="school-outline"
           variant="secondary"
-          onPress={() => tutorial.start(ONBOARDING_ID)}
+          onPress={async () => {
+            // Vuelve a mostrar también las ayudas de cada juego, no solo la bienvenida.
+            await tutorial.resetAll();
+            tutorial.start(ONBOARDING_ID);
+          }}
         />
       ) : null}
       {isEnabled('fair.kiosk') ? (

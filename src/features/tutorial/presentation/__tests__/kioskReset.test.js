@@ -33,12 +33,13 @@ async function mount(options) {
 const SEEN = { 'senaplay.tutorial.v1': { completed: { onboarding: 1, 'game.quiz': 1 } } };
 
 describe('Perfil · tutorial', () => {
-  test('«Ver tutorial de nuevo» reinicia el onboarding sin borrar el progreso', async () => {
+  test('«Ver tutorial de nuevo» borra lo visto (bienvenida y juegos) y vuelve a la bienvenida', async () => {
     const { storage } = await mount({ initial: SEEN });
     expect(screen.queryByText('Nuevo visitante')).toBeNull(); // fair.kiosk apagado
     await fireEvent.press(screen.getByRole('button', { name: 'Ver tutorial de nuevo' }));
+    await flush();
     expect(screen.getByTestId('probe').props.children).toBe('running:onboarding');
-    expect(storage.data.get('senaplay.tutorial.v1').completed).toEqual({ onboarding: 1, 'game.quiz': 1 });
+    expect(storage.data.has('senaplay.tutorial.v1')).toBe(false);
   });
 
   test('modo feria: «Nuevo visitante» pide confirmar y luego reinicia todo y vuelve al onboarding', async () => {

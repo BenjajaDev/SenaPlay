@@ -29,8 +29,11 @@
 //                                        cuadros JPEG del tramo + la lectura
 //                                        por trayectoria como respaldo
 //   { tipo:'error-camara',  mensaje }
+//   { tipo:'extractor-estado', … } y { tipo:'tramo-jpeg', … } ← extractor de landmarks (landmarkExtractorScript.js)
 //   { tipo:'video-grabado', datosBase64, mime }  ← clip listo para subir
 //   { tipo:'error-grabacion', mensaje }
+
+import { EXTRACTOR_SCRIPT } from './landmarkExtractorScript';
 
 export const HAND_HTML = `<!DOCTYPE html>
 <html>
@@ -122,6 +125,9 @@ export const HAND_HTML = `<!DOCTYPE html>
   <div id="status">Iniciando…</div>
 
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"><\/script>
+  <!-- Extractor de landmarks en el celular (apagado por defecto; ver landmarkExtractorScript.js).
+       Va en su propio <script>: si fallara, el visor de abajo sigue igual. -->
+  <script>${EXTRACTOR_SCRIPT}<\/script>
   <script>
 
   // ── 1. Canvas de overlay 2D ──────────────────────────────────────────────────
@@ -765,6 +771,8 @@ export const HAND_HTML = `<!DOCTYPE html>
     }
     CTX_CAPTURA.drawImage(VID, 0, 0, w, h);
     bufferCuadros.push({ t: ahora, datos: CANVAS_CAPTURA.toDataURL('image/jpeg', CAPTURA.calidad) });
+    // Mismo canvas (píxeles sin espejar, ≤ 480 px) que acaba de codificarse a JPEG.
+    try { if (window.__ext) window.__ext.alCapturar(ahora, CANVAS_CAPTURA); } catch (e) { /* el extractor no puede romper la captura */ }
     const limite = ahora - CAPTURA.maxMs - CAPTURA.prerollMs;
     while (bufferCuadros.length && bufferCuadros[0].t < limite) bufferCuadros.shift();
   }
@@ -778,9 +786,10 @@ export const HAND_HTML = `<!DOCTYPE html>
       return;
     }
     if (window.ReactNativeWebView) {
-      window.ReactNativeWebView.postMessage(JSON.stringify({
-        tipo: 'tramo-movimiento', frames, fps: CAPTURA.fps, heuristica,
-      }));
+      // Con el extractor apagado (por defecto) es el mensaje de siempre.
+      let msg = { tipo: 'tramo-movimiento', frames, fps: CAPTURA.fps, heuristica };
+      try { if (window.__ext) msg = window.__ext.armarMensaje(inicio - CAPTURA.prerollMs, fin, frames, CAPTURA.fps, heuristica); } catch (e) { /* mensaje de siempre */ }
+      window.ReactNativeWebView.postMessage(JSON.stringify(msg));
     }
   }
 

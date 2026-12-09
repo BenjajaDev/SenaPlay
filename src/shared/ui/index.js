@@ -31,6 +31,9 @@ export { default as BlockingOverlay } from './feedback/BlockingOverlay';
 export { default as BottomSheet } from './feedback/BottomSheet';
 export { FeedbackProvider, useFeedback, useConfirm } from './feedback/FeedbackProvider';
 
+// Mascota
+export { default as Mascot } from './mascot/Mascot';
+
 // Movimiento
 export { default as FadeInView } from './motion/FadeInView';
 export { default as StaggerItem } from './motion/StaggerItem';

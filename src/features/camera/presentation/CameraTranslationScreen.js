@@ -4,6 +4,8 @@ import haptics from '../../../core/feedback/haptics';
 import { useRemoteConfig } from '../../remoteConfig/presentation/RemoteConfigProvider';
 import CameraLayout, { CameraButton } from './CameraLayout';
 import { IaBanner, useSignRecognition } from './signCamera';
+import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import { cameraAlpha, cameraColors } from '../../../shared/theme/tokens/colors';
 import { poppins } from '../../../shared/theme/fonts';
 
@@ -40,6 +42,7 @@ const MS_PAUSA_ESPACIO = 1800;
  */
 export default function CameraTranslationScreen({ onBack }) {
   const recog = useSignRecognition({ capturaDinamica: true });
+  useTutorial('game.cameraTranslation', { autoStart: Boolean(recog.permisoCamara?.granted) });
   // Umbral ajustable desde el panel web (difficulty.aiConfidenceThreshold).
   const { config } = useRemoteConfig();
   const umbralConfianza = Number(config.difficulty?.aiConfidenceThreshold) || UMBRAL_CONFIANZA;
@@ -72,6 +75,7 @@ export default function CameraTranslationScreen({ onBack }) {
     // completa, así que no necesitan el filtro de estabilidad.
     if (iaResultado.dinamica) {
       haptics.tap();
+      emitTutorialEvent('translation.detected');
       setTexto((t) => {
         if (sena.length === 1) return t + sena;
         // Seña léxica: palabra completa, separada de lo que haya antes.
@@ -95,6 +99,7 @@ export default function CameraTranslationScreen({ onBack }) {
 
       if (veces >= LECTURAS_PARA_CONFIRMAR) {
         haptics.tap();
+        emitTutorialEvent('translation.detected');
         setTexto((t) => t + sena);
         ultimaConfirmada.current = { sena, cuando: ahora };
         return null;
@@ -170,7 +175,9 @@ export default function CameraTranslationScreen({ onBack }) {
         <CameraButton label="Espacio" icon="add" onPress={agregarEspacio} accessibilityLabel="Agregar espacio" style={propios.btn} />
       </View>
       <View style={propios.controles}>
-        <CameraButton label="Borrar" icon="backspace-outline" onPress={borrarUltimo} accessibilityLabel="Borrar la última letra" style={propios.btn} />
+        <TutorialTarget id="translation.erase" style={propios.btn}>
+          <CameraButton label="Borrar" icon="backspace-outline" onPress={borrarUltimo} accessibilityLabel="Borrar la última letra" />
+        </TutorialTarget>
         <CameraButton label="Limpiar" icon="trash-outline" onPress={limpiar} accessibilityLabel="Limpiar el texto" style={propios.btn} />
       </View>
     </CameraLayout>

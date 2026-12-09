@@ -3,13 +3,14 @@ Módulo de inferencia (predicción) para señas estáticas y dinámicas.
 
 ClasificadorEstatico  → modelo scikit-learn (RandomForest/SVM) guardado en .pkl.
                         Recibe 21 landmarks CRUDOS de MediaPipe (x,y,z ~0-1).
-ClasificadorDinamico  → TCN, LSTM o GRU de PyTorch (models/), según el meta
-                        del modelo exportado. Recibe landmarks crudos
+ClasificadorDinamico  → TCN, LSTM o GRU, según el meta del modelo exportado; el
+                        motor (PyTorch u onnxruntime, ver model/motores.py)
+                        calcula los logits. Recibe landmarks crudos
                         (SecuenciaCruda: /clasificar_frames, /clasificar_video)
                         o vectores de 527 valores en formato 1.0
                         (/clasificar_secuencia).
   TCNLegado           → adaptador de la TCN de producción (con «ninguna»).
-  LSTMExportado       → adaptador de la LSTM exportada (sin clase de rechazo).
+  ModeloExportado     → adaptador del modelo exportado (TCN/GRU/LSTM, features 2.0).
 """
 
 from __future__ import annotations
@@ -21,8 +22,11 @@ from typing import TYPE_CHECKING
 
 import joblib
 import numpy as np
+import numpy.typing as npt
 
 if TYPE_CHECKING:
+    from model.motores import MotorInferencia
+    from models.checkpoint import MetaDinamico
     from preprocessing.extraction import SecuenciaCruda
     from preprocessing.spec import FeatureSpec
 
@@ -83,32 +87,36 @@ class ModeloInvalido(ValueError):
     """El checkpoint no es el modelo que dice la configuración."""
 
 
+def softmax(logits: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+    """Softmax estable (resta el máximo) en float64; el resultado vuelve a float32."""
+    exponentes = np.exp(logits.astype(np.float64) - np.max(logits))
+    return (exponentes / exponentes.sum()).astype(np.float32)
+
+
 class ClasificadorDinamico:
     """
-    Carga el modelo dinámico exportado por training/select_model.py
+    Modelo dinámico exportado por training/select_model.py
     (models_saved/dinamico.pt + dinamico.meta.json) o el TCN legado de
     scripts/train_model.py. La arquitectura (TCN, LSTM o GRU) y el
-    preprocesamiento se reconstruyen desde el meta; el preprocesamiento es el
-    mismo módulo compartido que usó el entrenamiento (preprocessing/).
+    preprocesamiento salen del meta; el preprocesamiento es el mismo módulo
+    compartido que usó el entrenamiento (preprocessing/). Los logits los calcula
+    el `motor` inyectado (PyTorch u onnxruntime): acá no se lee ningún archivo.
 
     Implementa el puerto `inferencia.puerto.ModeloDinamico`. El servidor usa
-    los adaptadores `TCNLegado` y `LSTMExportado`, que además verifican que el
-    archivo sea el modelo esperado.
+    los adaptadores `TCNLegado` y `ModeloExportado`, que además verifican que el
+    meta sea el del modelo esperado.
     """
 
     nombre: str = ""
 
-    def __init__(self, ruta_modelo: str):
-        if not os.path.exists(ruta_modelo):
-            raise FileNotFoundError(f"Modelo dinámico no encontrado en: {ruta_modelo}")
-
-        from models import checkpoint
+    def __init__(self, meta: MetaDinamico, motor: MotorInferencia):
         from preprocessing.pipeline import Preprocesador
         from preprocessing.spec import FeatureSpec
 
-        self._modelo, self.meta = checkpoint.cargar(ruta_modelo)
-        self._etiquetas: list[str] = list(self.meta["clases"])
-        spec = FeatureSpec.desde_config(self.meta["preprocesamiento"])
+        self.meta = meta
+        self._motor = motor
+        self._etiquetas: list[str] = list(meta["clases"])
+        spec = FeatureSpec.desde_config(meta["preprocesamiento"])
         self._preprocesador = Preprocesador(spec)
         self._longitud_secuencia = spec.T
 
@@ -131,12 +139,7 @@ class ClasificadorDinamico:
         return dict(self._preprocesador.spec.extraccion)
 
     def _ranking(self, entrada: np.ndarray) -> list[tuple[str, float]]:
-        import torch
-        import torch.nn.functional as F
-
-        tensor = torch.from_numpy(entrada).unsqueeze(0)  # (1, T, dim_entrada)
-        with torch.no_grad():
-            probabilidades = F.softmax(self._modelo(tensor), dim=-1)[0].tolist()
+        probabilidades = softmax(self._motor.logits(entrada)).tolist()
         # sorted es estable: ante un empate gana la clase de menor índice, igual que argmax.
         return sorted(zip(self._etiquetas, probabilidades), key=lambda par: -par[1])
 
@@ -157,8 +160,9 @@ class ClasificadorDinamico:
         return self._ranking(self._preprocesador.desde_vectores_v1(matriz))
 
     def describir(self) -> str:
-        return (f"{self.meta['arquitectura'].upper()} (features {self.spec.version}, "
-                f"T={self.spec.T}, entrada {self.spec.dim_entrada}). Clases: {self._etiquetas}")
+        return (f"{self.meta['arquitectura'].upper()} con {self._motor.nombre} "
+                f"(features {self.spec.version}, T={self.spec.T}, entrada {self.spec.dim_entrada}). "
+                f"Clases: {self._etiquetas}")
 
     def _exigir(self, condicion: bool, problema: str) -> None:
         if not condicion:
@@ -175,8 +179,9 @@ class TCNLegado(ClasificadorDinamico):
 
     nombre = "tcn"
 
-    def __init__(self, ruta_modelo: str, cfg_extraccion: Mapping[str, float]):
-        super().__init__(ruta_modelo)
+    def __init__(self, meta: MetaDinamico, motor: MotorInferencia,
+                 cfg_extraccion: Mapping[str, float]):
+        super().__init__(meta, motor)
         self._exigir(self.meta["arquitectura"] == "tcn",
                      f"arquitectura {self.meta['arquitectura']!r}, no 'tcn'")
         self._exigir(self.spec.version == "1.0", f"features {self.spec.version}, no 1.0")
@@ -194,24 +199,21 @@ class TCNLegado(ClasificadorDinamico):
         return dict(self._cfg_extraccion)
 
 
-class LSTMExportado(ClasificadorDinamico):
+class ModeloExportado(ClasificadorDinamico):
     """
-    LSTM exportada por training/select_model.py (models_saved/dinamico.pt):
-    FeatureSpec 2.0 (1577 valores, T = 30), 9 clases y SIN clase de rechazo.
-    Solo para pruebas locales: sin «ninguna», la barrera modelo_sin_seña no
-    existe y cualquier tramo con movimiento recibe alguna seña.
+    Modelo exportado por training/select_model.py (models_saved/dinamico.pt):
+    FeatureSpec 2.0 (1577 valores, T = 30) y arquitectura TCN, GRU o LSTM.
+    Tiene clase de rechazo solo si «ninguna» está entre sus clases; si no, la
+    barrera modelo_sin_seña no existe y cualquier tramo con movimiento recibe
+    alguna seña.
     """
 
-    nombre = "lstm"
+    nombre = "exportado"
+    ARQUITECTURAS = frozenset({"tcn", "gru", "lstm"})
 
-    def __init__(self, ruta_modelo: str):
-        super().__init__(ruta_modelo)
-        self._exigir(self.meta["arquitectura"] == "lstm",
-                     f"arquitectura {self.meta['arquitectura']!r}, no 'lstm'")
+    def __init__(self, meta: MetaDinamico, motor: MotorInferencia):
+        super().__init__(meta, motor)
+        self._exigir(self.meta["arquitectura"] in self.ARQUITECTURAS,
+                     f"arquitectura {self.meta['arquitectura']!r}, no una de "
+                     f"{sorted(self.ARQUITECTURAS)}")
         self._exigir(self.spec.version == "2.0", f"features {self.spec.version}, no 2.0")
-        self._exigir(CLASE_SIN_SEÑA not in self._etiquetas,
-                     f"trae la clase {CLASE_SIN_SEÑA!r}, que este adaptador no contempla")
-
-    @property
-    def clase_rechazo(self) -> None:
-        return None

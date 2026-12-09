@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SIGNS } from '../data/practiceSigns';
 import CameraLayout, { CameraIconButton } from './CameraLayout';
 import { IaBanner, useSignRecognition } from './signCamera';
+import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import { cameraAlpha, cameraColors } from '../../../shared/theme/tokens/colors';
 import { poppins } from '../../../shared/theme/fonts';
 
@@ -29,7 +31,11 @@ const NOMBRE_DEDO = {
  * en una sola pantalla hacía la barra de controles ilegible.
  */
 export default function SignPracticeScreen({ onBack }) {
-  const recog = useSignRecognition();
+  // El visor (WebView) no se puede medir: el tutorial solo resalta controles de
+  // React Native y espera la mano por este aviso.
+  const recog = useSignRecognition({ alDetectarMano: () => emitTutorialEvent('practice.handDetected') });
+  // Sin permiso de cámara no hay mano que detectar: el tutorial espera a tenerlo.
+  useTutorial('game.practice', { autoStart: Boolean(recog.permisoCamara?.granted) });
 
   const [modoActivo, setModoActivo] = useState('libre'); // 'libre' | 'practica'
   const [signIndex, setSignIndex] = useState(0);
@@ -78,32 +84,36 @@ export default function SignPracticeScreen({ onBack }) {
 
   return (
     <CameraLayout title="Práctica de señas" onBack={onBack} recog={recog}>
-      <IaBanner
-        recog={recog}
-        objetivo={modoActivo === 'practica' ? currentSign?.id : null}
-        textoInactivo="Muestra una seña para que la IA la reconozca…"
-      />
+      <TutorialTarget id="practice.banner">
+        <IaBanner
+          recog={recog}
+          objetivo={modoActivo === 'practica' ? currentSign?.id : null}
+          textoInactivo="Muestra una seña para que la IA la reconozca…"
+        />
+      </TutorialTarget>
 
       {/* Libre / Práctica guiada */}
-      <View style={estilos2.toggleContenedor} accessibilityRole="tablist">
-        {MODOS.map((m) => {
-          const activo = modoActivo === m.key;
-          return (
-            <Pressable
-              key={m.key}
-              style={({ pressed }) => [estilos2.toggleBtn, activo && estilos2.toggleActivo, pressed && estilos2.presionado]}
-              onPress={() => cambiarModo(m.key)}
-              accessibilityRole="tab"
-              accessibilityLabel={`Modo ${m.label}`}
-              accessibilityState={{ selected: activo }}
-            >
-              <Text style={[estilos2.toggleTexto, activo && estilos2.toggleTextoActivo]} numberOfLines={1}>
-                {m.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <TutorialTarget id="practice.modes">
+        <View style={estilos2.toggleContenedor} accessibilityRole="tablist">
+          {MODOS.map((m) => {
+            const activo = modoActivo === m.key;
+            return (
+              <Pressable
+                key={m.key}
+                style={({ pressed }) => [estilos2.toggleBtn, activo && estilos2.toggleActivo, pressed && estilos2.presionado]}
+                onPress={() => cambiarModo(m.key)}
+                accessibilityRole="tab"
+                accessibilityLabel={`Modo ${m.label}`}
+                accessibilityState={{ selected: activo }}
+              >
+                <Text style={[estilos2.toggleTexto, activo && estilos2.toggleTextoActivo]} numberOfLines={1}>
+                  {m.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </TutorialTarget>
 
       {modoActivo === 'practica' ? (
         <>

@@ -39,7 +39,35 @@ export const DEFAULT_FLAGS = Object.freeze({
   'feedback.haptics': true,
   'levels.celebration': true,
   'signs.clips': true,
+  // Tutorial guiado con Gesti; `fair.kiosk` habilita «Nuevo visitante» en Perfil
+  // (modo feria: reinicia el tutorial para la siguiente persona).
+  'tutorial.enabled': true,
+  'fair.kiosk': false,
+  // Extracción de landmarks en el celular (docs/12). `Shadow`: se sigue usando el camino JPEG
+  // y en paralelo se compara contra /clasificar_landmarks (panel de diagnóstico en Perfil).
+  // `onDeviceLandmarks`: camino principal, con respaldo automático al JPEG. Gana el segundo.
+  'camera.onDeviceLandmarksShadow': false,
+  'camera.onDeviceLandmarks': false,
 });
+
+/**
+ * Interpreta `EXPO_PUBLIC_FLAG_OVERRIDES` («fair.kiosk=true,signs.clips=false»)
+ * para forzar flags EN ESTE DISPOSITIVO sin depender de Supabase (ej. modo
+ * feria con Expo Go). Solo acepta flags conocidos y valores true/false; lo
+ * demás se ignora, así un typo nunca rompe el arranque.
+ */
+export function parseFlagOverrides(text = '') {
+  const overrides = {};
+  String(text || '')
+    .split(',')
+    .forEach((pair) => {
+      const [rawKey, rawValue] = pair.split('=').map((part) => part.trim());
+      const value = String(rawValue).toLowerCase();
+      if (!(rawKey in DEFAULT_FLAGS) || (value !== 'true' && value !== 'false')) return;
+      overrides[rawKey] = value === 'true';
+    });
+  return overrides;
+}
 
 /** Compara versiones semver simples ('1.2.10' > '1.2.9'). */
 export function compareVersions(a = '0', b = '0') {

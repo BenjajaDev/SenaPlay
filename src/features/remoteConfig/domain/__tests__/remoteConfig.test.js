@@ -5,10 +5,27 @@ import {
   evaluateRemoteState,
   mergeRemoteConfig,
   nextScheduleChange,
+  parseFlagOverrides,
+  DEFAULT_FLAGS,
   rolloutBucket,
 } from '../remoteConfig';
 
 describe('remote config', () => {
+  test('flags del tutorial: activo por defecto; modo feria apagado', () => {
+    expect(DEFAULT_FLAGS['tutorial.enabled']).toBe(true);
+    expect(DEFAULT_FLAGS['fair.kiosk']).toBe(false);
+    expect(evaluateFlags([])['fair.kiosk']).toBe(false);
+    expect(evaluateFlags([{ key: 'fair.kiosk', enabled: true }])['fair.kiosk']).toBe(true);
+  });
+
+  test('flags de extracción de landmarks en el celular: apagados por defecto', () => {
+    ['camera.onDeviceLandmarksShadow', 'camera.onDeviceLandmarks'].forEach((key) => {
+      expect(DEFAULT_FLAGS[key]).toBe(false);
+      expect(evaluateFlags([])[key]).toBe(false);
+      expect(evaluateFlags([{ key, enabled: true }])[key]).toBe(true);
+    });
+  });
+
   test('compara versiones semver', () => {
     expect(compareVersions('1.2.10', '1.2.9')).toBe(1);
     expect(compareVersions('1.0', '1.0.0')).toBe(0);

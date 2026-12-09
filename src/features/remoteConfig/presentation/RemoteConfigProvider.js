@@ -10,6 +10,7 @@ import {
   evaluateFlags,
   evaluateRemoteState,
   mergeRemoteConfig,
+  parseFlagOverrides,
   nextScheduleChange,
 } from '../domain/remoteConfig';
 
@@ -21,6 +22,8 @@ const POLL_INTERVAL_MS = 30 * 1000;
 const FOREGROUND_THROTTLE_MS = 5 * 1000;
 const REALTIME_DEBOUNCE_MS = 400;
 const MAX_SCHEDULE_WAIT_MS = 60 * 60 * 1000;
+
+const LOCAL_FLAG_OVERRIDES = parseFlagOverrides(env.flagOverrides);
 
 const RemoteConfigContext = createContext({
   status: 'ready',
@@ -131,7 +134,8 @@ export function RemoteConfigProvider({ userId, isAdmin = false, children }) {
   }, []);
 
   const value = useMemo(() => {
-    const flags = evaluateFlags(snapshot?.flagRows, { userId, now: clock });
+    // Los overrides locales (EXPO_PUBLIC_FLAG_OVERRIDES) mandan sobre lo remoto.
+    const flags = { ...evaluateFlags(snapshot?.flagRows, { userId, now: clock }), ...LOCAL_FLAG_OVERRIDES };
     const remoteState = evaluateRemoteState(config, { appVersion: env.appVersion, isAdmin, now: clock });
     return {
       status,

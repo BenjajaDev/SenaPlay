@@ -6,6 +6,11 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# El servidor precalienta detectores de MediaPipe al arrancar (RESERVA_DETECTORES, 2 por
+# defecto). Las pruebas que levantan la app con detección simulada no deben crear
+# detectores reales en segundo plano; las de la reserva piden su tamaño explícitamente.
+os.environ.setdefault("RESERVA_DETECTORES", "0")
+
 
 @pytest.fixture(scope="session")
 def dataset_sintetico(tmp_path_factory):

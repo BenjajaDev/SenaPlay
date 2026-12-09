@@ -2,12 +2,17 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import CameraLayout, { CameraButton } from './CameraLayout';
 import { IaBanner, useSignRecognition } from './signCamera';
+import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
 import { cameraAlpha, cameraColors } from '../../../shared/theme/tokens/colors';
 import { poppins } from '../../../shared/theme/fonts';
 
-// Señas que hoy tiene entrenadas el modelo dinámico (TCN). Solo informativo:
-// el modelo igual devuelve su mejor intento con cualquier seña que se grabe.
-const SEÑAS_ENTRENADAS = ['G', 'J', 'Mi', 'Nombre', 'Presento', 'S', 'X', 'Yo', 'Z'];
+// Señas que hoy tiene entrenadas el modelo dinámico (el exportado por
+// training/select_model.py; la TCN legada solo conoce un subconjunto). Solo
+// informativo: el modelo igual devuelve su mejor intento con cualquier seña.
+const SEÑAS_ENTRENADAS = [
+  'Alergia', 'Dolor', 'G', 'J', 'Mi', 'Mucho', 'Nombre', 'Presento', 'S', 'Tengo', 'X', 'Yo', 'Z',
+];
 
 /**
  * Monitoreo del modelo de señas DINÁMICAS (TCN, con movimiento): graba un
@@ -19,7 +24,9 @@ const SEÑAS_ENTRENADAS = ['G', 'J', 'Mi', 'Nombre', 'Presento', 'S', 'X', 'Yo',
  * agregan más señas/signantes, así que no compara contra una seña objetivo.
  */
 export default function DynamicSignMonitorScreen({ onBack }) {
-  const recog = useSignRecognition();
+  // «Grabé un clip» llega del visor; el tutorial avanza con ese aviso.
+  const recog = useSignRecognition({ alGrabarVideo: () => emitTutorialEvent('dynamic.recorded') });
+  useTutorial('game.dynamicMonitor', { autoStart: Boolean(recog.permisoCamara?.granted) });
   const { iaResultado, iaEstado, grabando, activarModoLibre, iniciarGrabacion } = recog;
 
   useEffect(() => {
@@ -43,7 +50,7 @@ export default function DynamicSignMonitorScreen({ onBack }) {
       recog={recog}
       overlay={
         <View style={propios.avisoBox}>
-          <Text style={propios.avisoTexto}>Modelo en entrenamiento · señas: {SEÑAS_ENTRENADAS.join(', ')}</Text>
+          <Text style={propios.avisoTexto}>Señas que reconoce: {SEÑAS_ENTRENADAS.join(', ')}</Text>
         </View>
       }
     >
@@ -55,14 +62,16 @@ export default function DynamicSignMonitorScreen({ onBack }) {
         </Text>
       ) : null}
 
-      <CameraButton
-        label={grabando ? 'Grabando…' : procesando ? 'Procesando…' : 'Grabar seña'}
-        icon="radio-button-on"
-        variant="danger"
-        busy={ocupado}
-        onPress={iniciarGrabacion}
-        accessibilityLabel={grabando ? 'Grabando seña' : procesando ? 'Procesando seña' : 'Grabar seña'}
-      />
+      <TutorialTarget id="dynamic.record">
+        <CameraButton
+          label={grabando ? 'Grabando…' : procesando ? 'Procesando…' : 'Grabar seña'}
+          icon="radio-button-on"
+          variant="danger"
+          busy={ocupado}
+          onPress={iniciarGrabacion}
+          accessibilityLabel={grabando ? 'Grabando seña' : procesando ? 'Procesando seña' : 'Grabar seña'}
+        />
+      </TutorialTarget>
     </CameraLayout>
   );
 }

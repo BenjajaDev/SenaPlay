@@ -18,6 +18,11 @@
 #   variante "contrib"; no instalar opencv-python aparte (ambas proveen cv2 y se
 #   pisan). La TCN se extrajo con OpenCV 4.13.
 # - torch 2.14.0 (CPU en el Dockerfile): la del entrenamiento de la LSTM.
+# - onnxruntime 1.29.0: el motor MOTOR_INFERENCIA=onnx (model/motores.py). Con él el
+#   servidor no importa torch, pero el Space sigue en MOTOR_INFERENCIA=torch (el
+#   defecto) hasta cambiar el Dockerfile; por eso torch todavía va. Los .onnx se
+#   exportan con onnx 1.23.2 y onnxscript 0.7.2 (requirements.txt); onnxruntime
+#   lee opset 18 sin problema.
 # - numpy 2.3.5, fastapi, uvicorn, pydantic, joblib y PyYAML: las del primer
 #   despliegue (fc11281), sin cambios. pydantic-settings: inferencia/ajustes.py.
 #
@@ -31,6 +36,7 @@ numpy==2.3.5
 scikit-learn==1.9.0
 joblib==1.6.0
 torch==2.14.0
+onnxruntime==1.29.0
 mediapipe==0.10.35
 opencv-contrib-python==5.0.0.93
 PyYAML==6.0.3

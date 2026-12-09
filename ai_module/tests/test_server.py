@@ -1,6 +1,6 @@
 """
 Contrato de server.py con los modelos reales, en los dos modos
-(MODELO_DINAMICO=tcn y =lstm). La detección de MediaPipe se reemplaza por
+(MODELO_DINAMICO=tcn y =exportado). La detección de MediaPipe se reemplaza por
 secuencias sintéticas; las pruebas con MediaPipe real están en
 test_server_mediapipe.py.
 """
@@ -20,16 +20,17 @@ from models import checkpoint
 from models.factory import construir_modelo
 from preprocessing.normalization import a_matriz_base, normalizar
 from preprocessing.spec import FeatureSpec
+from tests.detectores_falsos import FuenteFalsa
 from tests.sintetico import secuencia_sintetica
 
 CLAVES_ESTADO = {"app", "modelo_estatico_listo", "modelo_dinamico_listo", "total_señas",
-                 "modelo_dinamico", "clases_dinamicas", "barreras_activas"}
+                 "modelo_dinamico", "clases_dinamicas", "barreras_activas", "landmarks"}
 CLAVES_DINAMICA = {"seña", "confianza", "es_seña", "motivo", "alternativas",
                    "movimiento_muñeca", "frames_procesados", "ratio_con_mano"}
 MOTIVOS = {None, "sin_mano", "poco_movimiento", "modelo_sin_seña"}
 
 
-@pytest.fixture(scope="module", params=["tcn", "lstm"])
+@pytest.fixture(scope="module", params=["tcn", "exportado"])
 def modo(request):
     return request.param
 
@@ -49,9 +50,9 @@ def test_estado(cliente, modo):
     r = cliente.get("/").json()
     assert set(r) == CLAVES_ESTADO
     assert r["modelo_dinamico_listo"] is True and r["modelo_dinamico"] == modo
-    assert ("ninguna" in r["clases_dinamicas"]) is (modo == "tcn")
+    assert "ninguna" in r["clases_dinamicas"]
     assert r["barreras_activas"] == {"sin_mano": True, "poco_movimiento": True,
-                                     "modelo_sin_seña": modo == "tcn"}
+                                     "modelo_sin_seña": True}
 
 
 def test_clasificar_secuencia_mantiene_el_contrato(cliente):
@@ -111,9 +112,7 @@ def test_clasificar_video_mantiene_el_contrato(cliente, modo, monkeypatch, tmp_p
         assert all(set(a) == {"seña", "confianza"} for a in cuerpo["alternativas"])
         assert cuerpo["frames_procesados"] == len(seq)
         assert cuerpo["ratio_con_mano"] == ratio_con_mano(seq)
-        if modo == "lstm":
-            assert cuerpo["motivo"] != "modelo_sin_seña"
-
+        
 
 def test_video_sobre_el_tope_de_cuadros_da_413(monkeypatch, tmp_path, sin_ffprobe):
     seq = secuencia_sintetica(0, 0, np.random.default_rng(0))
@@ -186,9 +185,7 @@ def test_clasificar_frames_mantiene_el_contrato(cliente, modo, monkeypatch):
         assert cuerpo["frames_procesados"] == len(cruda)
         assert cuerpo["seña"] in cliente.app.state.modelo_dinamico.clases
         assert timestamps == [i * 67 for i in range(len(cruda))]   # round(1000 / 15)
-        if modo == "lstm":
-            assert cuerpo["motivo"] != "modelo_sin_seña"
-
+        
 
 def test_clasificar_frames_aplica_las_barreras(cliente, monkeypatch):
     cruda = secuencia_sintetica(0, 0, np.random.default_rng(0))
@@ -204,6 +201,57 @@ def test_clasificar_frames_aplica_las_barreras(cliente, monkeypatch):
     assert r.json()["motivo"] == "poco_movimiento"
 
 
+@pytest.fixture
+def fuente_falsa(monkeypatch):
+    """Reemplaza la fábrica de fuentes del servidor; guarda con qué se la pidió."""
+    import preprocessing.extraction as extraction
+
+    fuente = FuenteFalsa()
+    pedidos = []
+
+    def crear(cfg_extraccion, reserva):
+        pedidos.append((dict(cfg_extraccion), reserva))
+        return fuente
+
+    monkeypatch.setattr(extraction, "crear_fuente_detectores", crear)
+    fuente.pedidos = pedidos
+    return fuente
+
+
+def test_la_fuente_de_detectores_se_crea_al_arrancar_y_se_cierra_al_apagar(fuente_falsa):
+    with TestClient(server.crear_app(cargar_ajustes(reserva_detectores=3))) as c:
+        modelo = c.app.state.modelo_dinamico
+        assert fuente_falsa.pedidos == [(dict(modelo.cfg_extraccion), 3)]
+        assert c.app.state.fuente_detectores is fuente_falsa
+        assert fuente_falsa.cierres == 0
+    assert fuente_falsa.cierres == 1
+
+
+def test_la_fuente_se_cierra_aunque_el_servidor_falle_mientras_corre(fuente_falsa):
+    with pytest.raises(RuntimeError, match="falla"):
+        with TestClient(server.crear_app(cargar_ajustes())):
+            raise RuntimeError("falla")
+    assert fuente_falsa.cierres == 1
+
+
+def test_las_rutas_dinamicas_toman_el_detector_de_la_fuente(fuente_falsa, monkeypatch, tmp_path, sin_ffprobe):
+    import preprocessing.extraction as extraction
+
+    timestamps = []
+    monkeypatch.setattr(extraction, "detectar_frame", lambda d, i, timestamp_ms=None: (
+        timestamps.append(timestamp_ms), {"mano_izq": None, "mano_der": None, "pose": None, "cara": None})[1])
+    with TestClient(server.crear_app(cargar_ajustes())) as c:
+        r = c.post("/clasificar_frames", json={"frames": [_jpeg_b64()] * 3, "fps": 15})
+        assert r.status_code == 200 and fuente_falsa.prestamos == 1
+        assert timestamps == [0, 67, 134]
+        timestamps.clear()
+        r = c.post("/clasificar_video", json={"video_base64": mp4_b64(tmp_path, 4), "mime": "video/mp4"})
+        assert r.status_code == 200 and fuente_falsa.prestamos == 2
+        assert timestamps == [0, 33, 66, 99]
+    # Cada petición usó un detector propio, cerrado al terminar.
+    assert [d.cierres for d in fuente_falsa.fabrica.creados] == [1, 1]
+
+
 def test_sin_arrancar_no_hay_modelo_dinamico():
     # Sin lifespan (TestClient fuera de `with`) no hay modelos cargados: 503.
     r = TestClient(server.crear_app()).post("/clasificar_secuencia", json={"frames": [[0.0] * 527]})
@@ -212,18 +260,33 @@ def test_sin_arrancar_no_hay_modelo_dinamico():
 
 def test_no_arranca_si_el_archivo_no_es_el_modelo_configurado():
     ajustes = cargar_ajustes()
-    cruzados = cargar_ajustes(modelo_dinamico="tcn", ruta_modelo_tcn=ajustes.ruta_modelo_lstm)
+    cruzados = cargar_ajustes(modelo_dinamico="tcn", ruta_modelo_tcn=ajustes.ruta_modelo_exportado)
     with pytest.raises(ModeloInvalido):
         with TestClient(server.crear_app(cruzados)):
             pass
 
 
-def test_modo_lstm_advierte_al_arrancar(caplog):
+def test_modelo_sin_clase_de_rechazo_advierte_al_arrancar(caplog, tmp_path):
+    spec = FeatureSpec(velocidad=False, aceleracion=False)
+    meta = {"arquitectura": "lstm", "hiperparametros": {"oculto": 8, "capas": 1},
+            "clases": ["G", "J"], "T": spec.T, "dim_entrada": spec.dim_entrada,
+            "feature_spec_version": spec.version, "preprocesamiento": spec.a_config()}
+    ruta = tmp_path / "sin_ninguna.pt"
+    checkpoint.guardar(construir_modelo({"arquitectura": "lstm", "oculto": 8, "capas": 1},
+                                        spec.dim_entrada, 2), meta, str(ruta))
+    ajustes = cargar_ajustes(modelo_dinamico="exportado", ruta_modelo_exportado=ruta)
     with caplog.at_level(logging.WARNING, logger="senaplay.ia"):
-        with TestClient(server.crear_app(cargar_ajustes(modelo_dinamico="lstm"))):
+        with TestClient(server.crear_app(ajustes)):
             pass
     avisos = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
     assert any("no tiene clase de rechazo" in m and "modelo_sin_seña" in m for m in avisos)
+
+
+def test_modo_exportado_con_ninguna_no_advierte(caplog):
+    with caplog.at_level(logging.WARNING, logger="senaplay.ia"):
+        with TestClient(server.crear_app(cargar_ajustes(modelo_dinamico="exportado"))):
+            pass
+    assert not [r for r in caplog.records if "clase de rechazo" in r.getMessage()]
 
 
 def test_modo_tcn_no_advierte(caplog):

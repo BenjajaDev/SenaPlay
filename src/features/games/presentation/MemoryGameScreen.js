@@ -8,6 +8,9 @@ import { AppText, Button, Card, IconButton, MessageDialog, ScreenHeader, useFeed
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
 import { shuffle } from '../../levels/presentation/exercises/useSlots';
 import SignImage from '../../signs/presentation/SignImage';
+import { useSignNameHint } from '../../signs/presentation/SignNameHint';
+import TutorialTarget from '../../tutorial/presentation/TutorialTarget';
+import { emitTutorialEvent, useTutorial } from '../../tutorial/presentation/TutorialProvider';
 
 const BASE_PAIRS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const MISMATCH_MS = 750;
@@ -25,6 +28,7 @@ function createCards() {
 export default function MemoryGameScreen({ onBack }) {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const { showSignName } = useSignNameHint();
   const { confirm } = useFeedback();
   const [cards, setCards] = useState(createCards);
   const [flipped, setFlipped] = useState([]);
@@ -34,6 +38,8 @@ export default function MemoryGameScreen({ onBack }) {
   const [score, setScore] = useState(1000);
   const [won, setWon] = useState(false);
   const timer = useRef(null);
+  // Tutorial de la primera vez; si el flag está apagado o se salta, el juego va igual.
+  useTutorial('game.memory', { autoStart: true });
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -68,7 +74,9 @@ export default function MemoryGameScreen({ onBack }) {
     haptics.selection();
     const next = [...flipped, card.id];
     setFlipped(next);
+    emitTutorialEvent('memory.cardFlipped');
     if (next.length < 2) return;
+    emitTutorialEvent('memory.pairAttempted');
 
     setMoves((prev) => prev + 1);
     const [first, second] = next.map((id) => cards.find((item) => item.id === id));
@@ -101,11 +109,15 @@ export default function MemoryGameScreen({ onBack }) {
     const isSign = item.type === 'sign';
     const label = faceUp ? (isSign ? `Seña ${item.group.toUpperCase()}` : `Letra ${item.group.toUpperCase()}`) : 'Carta boca abajo';
 
-    return (
+    const card = (
       <Pressable
         onPress={() => handlePress(item)}
+        // Solo una seña ya dada vuelta: boca abajo no se revela nada.
+        onLongPress={faceUp && isSign ? () => showSignName(item.group) : undefined}
+        delayLongPress={400}
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityHint={faceUp && isSign ? 'Mantén presionado para ver su nombre' : undefined}
         accessibilityState={{ checked: matched }}
         style={({ pressed }) => [styles.cardWrap, pressed && !faceUp && styles.pressed]}
       >
@@ -130,6 +142,14 @@ export default function MemoryGameScreen({ onBack }) {
           </LinearGradient>
         )}
       </Pressable>
+    );
+    // La primera carta del tablero es el blanco del paso «Toca una carta».
+    return item.id === cards[0].id ? (
+      <TutorialTarget id="memory.card" style={styles.targetFill}>
+        {card}
+      </TutorialTarget>
+    ) : (
+      card
     );
   };
 
@@ -158,7 +178,9 @@ export default function MemoryGameScreen({ onBack }) {
         ))}
       </Card>
 
-      <FlatList data={cards} numColumns={3} keyExtractor={(item) => item.id} renderItem={renderCard} contentContainerStyle={styles.grid} />
+      <TutorialTarget id="memory.board" style={styles.board}>
+        <FlatList data={cards} numColumns={3} keyExtractor={(item) => item.id} renderItem={renderCard} contentContainerStyle={styles.grid} />
+      </TutorialTarget>
 
       <Button label="Salir" variant="secondary" icon="exit-outline" onPress={requestExit} />
 
@@ -183,6 +205,8 @@ function createStyles(theme) {
     screen: { flex: 1, gap: spacing.md },
     stats: { flexDirection: 'row', justifyContent: 'space-around' },
     stat: { alignItems: 'center' },
+    board: { flex: 1 },
+    targetFill: { flex: 1 },
     grid: { gap: spacing.sm, paddingBottom: spacing.sm },
     cardWrap: { flex: 1, margin: spacing.xs },
     card: {

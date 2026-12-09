@@ -135,7 +135,7 @@ El servidor usa ~500 MB de RAM con los dos modelos cargados, más que los 512 MB
 2. En GitHub, **Settings → Secrets and variables → Actions**:
    - *Secret* `HF_TOKEN` con ese token.
    - *Variable* `HF_SPACE` (opcional): nombre del Space. Por defecto `senaplay-ia`, en la cuenta dueña del token.
-3. **Actions → Desplegar IA → Run workflow** (o cualquier push a `main` que toque `ai_module/`). El script crea el Space si no existe y sube solo código, config y modelos.
+3. **Actions → Desplegar IA → Run workflow** (o cualquier push a `main` que toque `ai_module/`). El script crea el Space si no existe y sube solo código, config y modelos. Qué paquetes y archivos sube está en `PAQUETES` y `DATOS` de `ai_module/despliegue/huggingface/subir_space.py`; `ai_module/tests/test_subida_space.py` levanta el servidor con exactamente eso y falla si falta algo (si el servidor importa un paquete nuevo, súmalo a `PAQUETES`).
 
 **Verificar** en `https://<usuario-de-hf>-senaplay-ia.hf.space/`:
 
@@ -149,5 +149,13 @@ El servidor usa ~500 MB de RAM con los dos modelos cargados, más que los 512 MB
 docker build -t senaplay-ia ai_module
 docker run --rm -p 7860:7860 senaplay-ia
 ```
+
+**Motor de inferencia.** El Space calcula los logits con PyTorch (`MOTOR_INFERENCIA=torch`, el valor por defecto). Con `MOTOR_INFERENCIA=onnx` usa onnxruntime desde `models_saved/dinamico.onnx` y `data/models/dinamico_tcn.onnx` (que `subir_space.py` ya sube) y `HILOS_ONNX` (defecto `1`) fija sus hilos de CPU. Tras reentrenar hay que correr `python -m training.exportar_onnx` y commitear los `.onnx`; la guía está en `ai_module/README.md` §3.4. Las imágenes siguen trayendo torch hasta que se cambie el `Dockerfile`.
+
+**Reserva de detectores.** `RESERVA_DETECTORES` (0 a 8, defecto `2`) fija cuántos detectores de MediaPipe se crean por adelantado, en segundo plano, para `/clasificar_frames` y `/clasificar_video`. Cada uno sirve para una sola petición y luego se cierra (no se reutiliza: arrastraría el seguimiento de la petición anterior), así la salida es idéntica; si no queda ninguno listo, se crea en el acto. Cada detector guardado ocupa unos 125 MB de RAM. Con `0` se vuelve a crear uno por petición.
+
+**Space de pruebas.** *Actions → Desplegar IA → Run workflow* tiene la entrada `destino`: `produccion` (por defecto, también en los push a `main`) o `pruebas`. Con `pruebas` el script publica en `senaplay-ia-pruebas`, en la misma cuenta dueña del token, y no toca el Space de producción. Sirve para probar `POST /clasificar_landmarks` con la app real antes de decidir; el procedimiento está en [12](12-extraccion-en-el-celular.md). La app se apunta a él con `EXPO_PUBLIC_AI_SERVER_URL=https://<usuario>-senaplay-ia-pruebas.hf.space`.
+
+**Landmarks desde el celular.** `GET /` anuncia `landmarks` (versión, `spec_id`, índices y huella del modelo), `POST /clasificar_landmarks` recibe los landmarks ya extraídos (mismo caso de uso y mismos límites que `/clasificar_frames`) y `GET /modelos/holistic_landmarker.task` sirve el modelo de MediaPipe para el visor.
 
 Las versiones de `ai_module/requirements-server.txt` están fijas a las del entrenamiento: `models_saved/estatico.pkl` es un pickle de scikit-learn y debe cargarse con la misma versión. Si se reentrena con otras versiones, actualizar ese archivo en el mismo commit.

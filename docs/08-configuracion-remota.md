@@ -47,6 +47,10 @@ Si Supabase no responde se usa la última configuración guardada. Si no existe 
 | `feedback.haptics` | vibración global (se combina con la preferencia del usuario) |
 | `levels.celebration` | confeti al completar un nivel |
 | `signs.clips` | señas en video; apagado, la app vuelve a las fotos fijas (ver [10](10-senas-en-video.md)) |
+| `tutorial.enabled` | tutorial guiado con Gesti (bienvenida al entrar y ayudas en los juegos) |
+| `fair.kiosk` | modo feria, apagado por defecto: Perfil muestra «Nuevo visitante», que reinicia el tutorial para la siguiente persona |
+| `camera.onDeviceLandmarksShadow` | apagado por defecto. Prueba en sombra de la extracción de landmarks en el celular: la persona sigue viendo el resultado del camino JPEG y, en paralelo, se compara con `POST /clasificar_landmarks`. Los resultados quedan en el panel «Diagnóstico de extracción» de Perfil (ver [12](12-extraccion-en-el-celular.md)) |
+| `camera.onDeviceLandmarks` | apagado por defecto. El reconocimiento de señas con movimiento usa los landmarks extraídos en el celular; ante cualquier problema vuelve solo al camino JPEG. Si está junto con el anterior, gana este |
 | `events.*` | eventos temporales: se crean desde el panel con fechas de inicio y fin |
 
 **Evaluación** (`evaluateFlags`): `enabled` **y** dentro de la ventana `[starts_at, ends_at]` **y** `rolloutBucket(key, userId) < rollout_percentage`. El bucket es un hash FNV‑1a estable, así que el mismo usuario siempre cae en el mismo grupo.
@@ -60,3 +64,28 @@ Si Supabase no responde se usa la última configuración guardada. Si no existe 
 | Probar un juego nuevo con pocos usuarios | Flag con `rollout_percentage` en 10–20 % y subir de a poco. |
 | Una versión vieja tiene un bug grave | Subir `appVersion.minimum` y poner `storeUrl`. |
 | Revertir un cambio | `/admin/audit` muestra el valor anterior de cada cambio. |
+
+## 8.5 Modo feria (`fair.kiosk`) y tutorial
+
+El tutorial guiado (`tutorial.enabled`, encendido por defecto) muestra la bienvenida con Gesti la primera vez que se entra y una ayuda breve la primera vez que se abre cada juego. `fair.kiosk` está **apagado por defecto** y agrega el botón **Nuevo visitante** en Perfil: pide confirmación, borra lo visto (bienvenida y ayudas de los juegos) y vuelve a la bienvenida para la siguiente persona. «Ver tutorial de nuevo» (Perfil) también reinicia todo. Los juegos nunca esperan al tutorial: con `tutorial.enabled` apagado o al tocar «Saltar tutorial» funcionan igual que siempre.
+
+**Antes de la feria (una sola vez):** aplicar la migración `supabase/migrations/20261115000100_tutorial_flags.sql` en Supabase (`supabase db push` o pegarla en el SQL Editor). Es idempotente y crea las filas `tutorial.enabled = true` y `fair.kiosk = false` en `feature_flags`. Sin esa migración las filas no existen y el panel no las lista (la app igual usa los defaults); como alternativa de último minuto, crear `fair.kiosk` con «Nuevo flag» en `/admin/flags`.
+
+### Opción A: desde el panel (necesita Supabase)
+
+1. Entrar a `/admin/flags` con una cuenta de administrador.
+2. Activar `fair.kiosk` (`enabled` = sí, `rollout_percentage` = 100, sin fechas).
+3. Los teléfonos con la app abierta lo reciben en segundos (Realtime). Quedan además en la caché local: si después falla el Wi-Fi del recinto, el botón sigue disponible.
+4. Terminada la feria, apagarlo de la misma forma.
+
+### Opción B: local, sin Supabase (Expo Go o build de desarrollo)
+
+Para un teléfono de demostración sin red a la base, definir en `.env` (no se versiona):
+
+```
+EXPO_PUBLIC_FLAG_OVERRIDES=fair.kiosk=true
+```
+
+y reiniciar Metro con caché limpia: `npx expo start -c`. Acepta varios flags separados por coma (`fair.kiosk=true,tutorial.enabled=true`); solo flags conocidos y valores `true`/`false`, lo demás se ignora. Un override local **manda sobre** lo que diga el panel en ese dispositivo. Los defaults del código no cambian: sin la variable, `fair.kiosk` sigue apagado.
+
+> Los valores `EXPO_PUBLIC_*` quedan dentro del paquete de la app: no uses esta variable en builds de tienda.

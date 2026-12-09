@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useCameraPermissions } from 'expo-camera';
 import { HAND_HTML } from './handTrackingHtml';
+import useRecognitionPath from './useRecognitionPath';
 import env from '../../../core/config/env';
 import { cameraAlpha, cameraColors } from '../../../shared/theme/tokens/colors';
 import { poppins } from '../../../shared/theme/fonts';
@@ -44,7 +45,7 @@ const MS_RETENCION_DINAMICA = 1800;
  * La usan la práctica de señas, el deletreo y la traducción en tiempo real.
  * Cada pantalla decide qué hacer con los resultados; este hook solo los produce.
  */
-export function useSignRecognition({ capturaDinamica = false } = {}) {
+export function useSignRecognition({ capturaDinamica = false, alDetectarMano, alGrabarVideo } = {}) {
   const webRef = useRef(null);
   const enClasificacion = useRef(false);
   const enClasificacionTramo = useRef(false);
@@ -56,6 +57,13 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
   // Timestamp del último frame CON mano. La traducción lo usa para detectar
   // pausas (mano fuera de cuadro) y separar palabras.
   const ultimaDeteccionRef = useRef(0);
+  // Aviso opcional «llegó una mano» (lo usa el tutorial). Va en un ref para no
+  // recrear manejarMensaje, y se limita a 1 por segundo: no hace falta más.
+  const alDetectarManoRef = useRef(alDetectarMano);
+  alDetectarManoRef.current = alDetectarMano;
+  const ultimoAvisoManoRef = useRef(0);
+  const alGrabarVideoRef = useRef(alGrabarVideo);
+  alGrabarVideoRef.current = alGrabarVideo;
 
   // { sena, confianza, origen: 'estatico'|'dinamico'|'trayectoria', dinamica?, alternativas?, framesProcesados?, ratioConMano? }
   const [iaResultado, setIaResultado] = useState(null);
@@ -69,6 +77,9 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
   const subiendoVideo = useRef(false);
 
   const [permisoCamara, pedirPermisoCamara] = useCameraPermissions();
+  // Camino de los tramos con movimiento: JPEG (por defecto) o landmarks extraídos en el celular
+  // (flags camera.onDeviceLandmarks*; ver useRecognitionPath.js).
+  const camino = useRecognitionPath({ webRef, serverUrl: SERVIDOR_IA });
 
   // ── Clasificación estática contra el servidor ──
   const clasificarSena = useCallback(async (landmarks) => {
@@ -106,22 +117,13 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
   // ── Tramo con movimiento → modelo dinámico (captura automática) ──
   // Si el servidor no tiene el modelo dinámico o no responde, queda como
   // respaldo la lectura por trayectoria (J/Z) que ya hizo el WebView.
-  const clasificarTramo = useCallback(async ({ frames, fps, heuristica }) => {
+  const clasificarTramo = useCallback(async (tramo) => {
+    const { heuristica } = tramo;
     if (enClasificacionTramo.current) return; // un tramo a la vez
     enClasificacionTramo.current = true;
     setAnalizandoMovimiento(true);
     try {
-      const ctrl = new AbortController();
-      const timeout = setTimeout(() => ctrl.abort(), 10000);
-      const resp = await fetch(`${SERVIDOR_IA}/clasificar_frames`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ frames, fps }),
-        signal: ctrl.signal,
-      });
-      clearTimeout(timeout);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
+      const data = await camino.classifyTramo(tramo);
       if (data.es_seña && data.confianza >= UMBRAL_DINAMICO) {
         mostrarDinamica({
           sena: data['seña'],
@@ -136,7 +138,7 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
       enClasificacionTramo.current = false;
       setAnalizandoMovimiento(false);
     }
-  }, [mostrarDinamica]);
+  }, [mostrarDinamica, camino.classifyTramo]);
 
   // ── Clip de video → clasificación dinámica (TCN) contra el servidor ──
   const subirVideo = useCallback(async (datosBase64, mime) => {
@@ -185,6 +187,10 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
         movimientoRef.current = !!msg.movimiento;
         if (Array.isArray(msg.landmarks)) {
           ultimaDeteccionRef.current = Date.now();
+          if (msg.landmarks.length > 0 && ultimaDeteccionRef.current - ultimoAvisoManoRef.current > 1000) {
+            ultimoAvisoManoRef.current = ultimaDeteccionRef.current;
+            alDetectarManoRef.current?.();
+          }
           clasificarSena(msg.landmarks);
         }
       } else if (msg.tipo === 'sena-dinamica') {
@@ -195,20 +201,24 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
         clasificarTramo(msg);
       } else if (msg.tipo === 'video-grabado') {
         setGrabando(false);
+        alGrabarVideoRef.current?.();
         subirVideo(msg.datosBase64, msg.mime);
       } else if (msg.tipo === 'error-grabacion') {
         setGrabando(false);
         setErrorCamara(msg.mensaje);
       } else if (msg.tipo === 'error-camara') {
         setErrorCamara(msg.mensaje);
+      } else {
+        camino.handleMessage(msg); // extractor de landmarks (estado, JPEG bajo demanda)
       }
     } catch (_) {}
-  }, [clasificarSena, subirVideo, mostrarDinamica, clasificarTramo]);
+  }, [clasificarSena, subirVideo, mostrarDinamica, clasificarTramo, camino.handleMessage]);
 
   // El visor arranca con la captura dinámica apagada; se enciende al cargar.
   const alCargarVisor = useCallback(() => {
     if (capturaDinamica) webRef.current?.injectJavaScript('activarCapturaDinamica(true); true;');
-  }, [capturaDinamica]);
+    camino.onViewerLoaded();
+  }, [capturaDinamica, camino.onViewerLoaded]);
 
   // ── Comandos hacia el WebView ──
   const activarModoLibre = useCallback(() => {
@@ -248,6 +258,7 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
     movimientoRef,
     ultimaDeteccionRef,
     manejarMensaje,
+    mixedContentMode: camino.mixedContentMode,
     activarModoLibre,
     activarModoPractica,
     limpiarResultado: () => setIaResultado(null),
@@ -259,7 +270,7 @@ export function useSignRecognition({ capturaDinamica = false } = {}) {
  * pantalla que lo solicita en vez del WebView.
  */
 export function CameraStage({ recog }) {
-  const { permisoCamara, pedirPermisoCamara, webRef, manejarMensaje, alCargarVisor } = recog;
+  const { permisoCamara, pedirPermisoCamara, webRef, manejarMensaje, alCargarVisor, mixedContentMode } = recog;
 
   if (!permisoCamara?.granted) {
     return (
@@ -300,6 +311,7 @@ export function CameraStage({ recog }) {
       mediaPlaybackRequiresUserAction={false}
       mediaCapturePermissionGrantType="grant"
       onPermissionRequest={(e) => e.nativeEvent.request.grant(e.nativeEvent.request.resources)}
+      mixedContentMode={mixedContentMode}
       onMessage={manejarMensaje}
       onLoadEnd={alCargarVisor}
     />

@@ -10,6 +10,7 @@ import { DICTIONARY_ENTRIES } from '../../features/signs/data/local/dictionaryDa
 import { REAL_SIGNS } from '../../features/signs/data/local/signsData';
 import { createSignClipsRepository } from '../../features/signs/data/SignClipsRepository';
 import { createSignsRepository } from '../../features/signs/data/SignsRepository';
+import { createTutorialRepository } from '../../features/tutorial/data/TutorialRepository';
 import { createMediaRepository } from '../../features/videos/data/MediaRepository';
 import { appEvents } from '../events/EventBus';
 import { jsonStorage } from '../storage/jsonStorage';
@@ -40,6 +41,8 @@ export function createServices({ supabase = defaultSupabase, storage = jsonStora
     signClips: createSignClipsRepository({ supabase, storage }),
     media: createMediaRepository({ supabase, storage }),
     remoteConfig: createRemoteConfigRepository({ supabase, storage }),
+    // Por dispositivo (no por usuario): ver el tutorial no depende de la cuenta.
+    tutorial: createTutorialRepository({ storage }),
   };
 }
 

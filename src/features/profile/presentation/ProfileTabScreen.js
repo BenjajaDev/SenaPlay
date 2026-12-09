@@ -7,6 +7,10 @@ import haptics from '../../../core/feedback/haptics';
 import { AppText, Button, Card, SectionHeader, SegmentedControl, TextField, useFeedback } from '../../../shared/ui';
 import BottomSheet from '../../../shared/ui/feedback/BottomSheet';
 import { FONT_SCALES, useAppTheme } from '../../../shared/theme/ThemeProvider';
+import { ONBOARDING_ID } from '../../tutorial/domain/tutorialScripts';
+import { useTutorialContext } from '../../tutorial/presentation/TutorialProvider';
+import { useRemoteConfig } from '../../remoteConfig/presentation/RemoteConfigProvider';
+import ExtractionDiagnosticsButton from '../../camera/presentation/ExtractionDiagnostics';
 import AvatarViewer from './AvatarViewer';
 import ChangePasswordSheet from './ChangePasswordSheet';
 import usePreferences from './usePreferences';
@@ -57,6 +61,8 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
   const { profile } = useServices();
   const { confirm, notify } = useFeedback();
   const { prefs, update: updatePrefs } = usePreferences();
+  const { isEnabled } = useRemoteConfig();
+  const tutorial = useTutorialContext();
   const meta = user?.user_metadata || {};
 
   const [editVisible, setEditVisible] = useState(false);
@@ -163,6 +169,23 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
     }
   };
 
+  // Modo feria: deja el teléfono como nuevo para la siguiente persona.
+  const handleNewVisitor = async () => {
+    try {
+      const done = await confirm({
+        title: '¿Nuevo visitante?',
+        message: 'Se reinicia el tutorial y empieza la bienvenida de nuevo.',
+        tone: 'warning',
+        icon: 'person-add-outline',
+        confirmLabel: 'Reiniciar',
+        onConfirm: () => tutorial.resetAll(),
+      });
+      if (done) tutorial.start(ONBOARDING_ID);
+    } catch (error) {
+      notify({ tone: 'danger', title: 'No se pudo reiniciar', message: error.message });
+    }
+  };
+
   const avatarUrl = meta.avatar_url || null;
   const details = [
     meta.phone ? { icon: 'call-outline', text: meta.phone } : null,
@@ -259,6 +282,22 @@ export default function ProfileTabScreen({ user, onLogout, onRefreshUser, editTr
 
       <Button label="Editar mis datos" icon="create-outline" onPress={openEdit} />
       <Button label="Cambiar contraseña" icon="key-outline" variant="secondary" onPress={() => setPasswordVisible(true)} />
+      {isEnabled('tutorial.enabled') ? (
+        <Button
+          label="Ver tutorial de nuevo"
+          icon="school-outline"
+          variant="secondary"
+          onPress={async () => {
+            // Vuelve a mostrar también las ayudas de cada juego, no solo la bienvenida.
+            await tutorial.resetAll();
+            tutorial.start(ONBOARDING_ID);
+          }}
+        />
+      ) : null}
+      {isEnabled('fair.kiosk') ? (
+        <Button label="Nuevo visitante" icon="person-add-outline" variant="secondary" onPress={handleNewVisitor} />
+      ) : null}
+      <ExtractionDiagnosticsButton />
       <Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={onLogout} />
 
       <BottomSheet

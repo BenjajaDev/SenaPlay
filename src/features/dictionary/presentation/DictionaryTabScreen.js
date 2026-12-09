@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { memo, useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import useStaleWhileRevalidate from '../../../core/data/useStaleWhileRevalidate';
 import { useServices } from '../../../core/di/ServicesProvider';
 import {
@@ -15,9 +15,20 @@ import {
   TextField,
 } from '../../../shared/ui';
 import { useAppTheme } from '../../../shared/theme/ThemeProvider';
-import { DICTIONARY_ENTRIES, DICTIONARY_FILTERS } from '../../signs/data/local/dictionaryData';
-import { REAL_SIGNS, SIGN_THEMES } from '../../signs/data/local/signsData';
+import { CLUB_INDEX } from '../../signs/data/local/clubCatalog';
+import { DICTIONARY_ENTRIES } from '../../signs/data/local/dictionaryData';
+import { REAL_SIGNS } from '../../signs/data/local/signsData';
 import SignImage from '../../signs/presentation/SignImage';
+import {
+  ALL_THEMES,
+  buildSearchIndex,
+  filterSigns,
+  groupSignsByTheme,
+  groupSpellingEntries,
+  signToDetail,
+  spellingFilters,
+  themeFilters,
+} from '../domain/vocabulary';
 import SignDetailModal from './SignDetailModal';
 
 const LOCAL_DICTIONARY = { entries: DICTIONARY_ENTRIES, source: 'local' };
@@ -27,12 +38,6 @@ const MODES = [
   { key: 'deletreo', label: 'Deletreo' },
   { key: 'senas', label: 'Señas reales' },
 ];
-
-const normalizeText = (value) =>
-  String(value || '')
-    .toLocaleLowerCase('es')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
 
 // Las entradas de deletreo y las señas léxicas vienen con formas distintas.
 // Se normalizan aquí para que el modal reciba siempre el mismo objeto.
@@ -46,18 +51,6 @@ function entryToDetail(entry) {
     badgeTone: badge.tone,
     badgeIcon: badge.icon,
     howTo: entry.description,
-  };
-}
-
-function signToDetail(sign) {
-  return {
-    signKey: sign.word,
-    title: sign.word,
-    subtitle: sign.theme,
-    badge: sign.type,
-    description: sign.meaning,
-    howTo: sign.howTo,
-    source: sign.page ? `Diccionario MINEDUC · pág. ${sign.page}` : null,
   };
 }
 
@@ -106,6 +99,7 @@ const SignListCard = memo(function SignListCard({ item, onPress, styles, theme }
             </AppText>
             {item.type ? <Badge label={item.type} /> : null}
           </View>
+          {/* El tema ya es el encabezado de la sección: solo se repite el significado. */}
           {item.meaning ? (
             <AppText variant="caption" tone="secondary" numberOfLines={2}>
               {item.meaning}
@@ -123,12 +117,33 @@ const SignListCard = memo(function SignListCard({ item, onPress, styles, theme }
   );
 });
 
+// La grilla de deletreo va en filas de dos: SectionList no tiene numColumns.
+const GRID_COLUMNS = 2;
+const toRows = (items) =>
+  Array.from({ length: Math.ceil(items.length / GRID_COLUMNS) }, (_, row) => items.slice(row * GRID_COLUMNS, (row + 1) * GRID_COLUMNS));
+
+const countLabel = (count) => `${count} ${count === 1 ? 'seña' : 'señas'}`;
+
+/** Encabezado fijo de cada sección: el tema y cuántas señas tiene. */
+const SectionTitle = memo(function SectionTitle({ title, count, styles }) {
+  return (
+    <View style={styles.sectionHeader} accessible accessibilityRole="header" accessibilityLabel={`${title}, ${countLabel(count)}`}>
+      <AppText variant="heading" style={styles.shrink}>
+        {title}
+      </AppText>
+      <AppText variant="label" tone="secondary">
+        {count}
+      </AppText>
+    </View>
+  );
+});
+
 export default function DictionaryTabScreen() {
   const theme = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { signs: signsRepository } = useServices();
   const [mode, setMode] = useState('deletreo');
-  const [filter, setFilter] = useState('Todos');
+  const [filter, setFilter] = useState(ALL_THEMES);
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState(null);
   // El contenido empaquetado se ve desde el primer frame; la caché y luego el
@@ -149,37 +164,54 @@ export default function DictionaryTabScreen() {
   // Al cambiar de modo se resetea el filtro: las categorías difieren.
   const handleModeChange = (nextMode) => {
     setMode(nextMode);
-    setFilter('Todos');
+    setFilter(ALL_THEMES);
   };
 
-  const filters = mode === 'deletreo' ? DICTIONARY_FILTERS : SIGN_THEMES;
-  const search = normalizeText(query.trim());
+  // Los temas salen de los datos: si el remoto trae más (o menos) que lo guardado, los chips se ajustan.
+  const themes = useMemo(() => themeFilters(signs), [signs]);
+  const filters = useMemo(() => (mode === 'deletreo' ? spellingFilters(entries) : themes), [mode, entries, themes]);
+  const activeFilter = filters.includes(filter) ? filter : ALL_THEMES;
 
-  const dictionaryItems = useMemo(
+  // Secciones con el número total de señas (no de filas): la grilla agrupa de a dos.
+  const spellingSections = useMemo(
     () =>
-      entries.filter(
-        (entry) =>
-          (filter === 'Todos' || entry.category === filter) &&
-          (!search || normalizeText(`${entry.letter} ${entry.description}`).includes(search)),
-      ),
-    [entries, filter, search],
+      groupSpellingEntries(entries, { section: activeFilter, query }).map((section) => ({
+        title: section.title,
+        count: section.data.length,
+        data: toRows(section.data),
+      })),
+    [entries, activeFilter, query],
   );
 
-  const signItems = useMemo(
+  // El texto de búsqueda se normaliza una vez por lista de señas, no en cada tecla.
+  const searchIndex = useMemo(() => buildSearchIndex(signs), [signs]);
+  const signSections = useMemo(
     () =>
-      signs.filter(
-        (sign) =>
-          (filter === 'Todos' || sign.theme === filter) &&
-          (!search || normalizeText(`${sign.word} ${sign.meaning}`).includes(search)),
-      ),
-    [signs, filter, search],
+      groupSignsByTheme(filterSigns(searchIndex, { theme: activeFilter, query }), CLUB_INDEX.positionByKey).map((section) => ({
+        ...section,
+        count: section.data.length,
+      })),
+    [searchIndex, activeFilter, query],
   );
+  const signCount = useMemo(() => signSections.reduce((total, section) => total + section.count, 0), [signSections]);
+
+  // Salida del estado vacío: vuelve a la lista completa sin borrar a mano.
+  const clearSearch = useCallback(() => {
+    setQuery('');
+    setFilter(ALL_THEMES);
+  }, []);
 
   const openEntryDetail = useCallback((item) => setDetail(entryToDetail(item)), []);
   const openSignDetail = useCallback((item) => setDetail(signToDetail(item)), []);
 
-  const renderDictionaryItem = useCallback(
-    ({ item }) => <DictionaryCard item={item} onPress={openEntryDetail} styles={styles} theme={theme} />,
+  const renderDictionaryRow = useCallback(
+    ({ item }) => (
+      <View style={styles.gridRow}>
+        {item.map((entry) => (
+          <DictionaryCard key={`${entry.letter}-${entry.sign}`} item={entry} onPress={openEntryDetail} styles={styles} theme={theme} />
+        ))}
+      </View>
+    ),
     [openEntryDetail, styles, theme],
   );
   const renderSignItem = useCallback(
@@ -187,11 +219,18 @@ export default function DictionaryTabScreen() {
     [openSignDetail, styles, theme],
   );
 
+  const renderSectionHeader = useCallback(
+    ({ section }) => <SectionTitle title={section.title} count={section.count} styles={styles} />,
+    [styles],
+  );
+
   const header = (
     <View style={styles.header}>
       <SectionHeader
         title="Diccionario de señas"
-        subtitle={mode === 'deletreo' ? 'Letras, números y acciones por categoría' : 'Señas reales (un gesto por palabra)'}
+        subtitle={
+          mode === 'deletreo' ? 'Abecedario y acciones, en orden' : `Señas reales · ${countLabel(signCount)} por tema, en el orden del curso`
+        }
       />
       <SegmentedControl options={MODES} value={mode} onChange={handleModeChange} />
       <TextField
@@ -203,16 +242,38 @@ export default function DictionaryTabScreen() {
         returnKeyType="search"
         autoCorrect={false}
       />
-      <View style={styles.filtersRow}>
-        {filters.map((item) => (
-          <Chip key={item} label={item} selected={item === filter} onPress={() => setFilter(item)} />
-        ))}
-      </View>
+      {mode === 'deletreo' ? (
+        <View style={styles.filtersRow}>
+          {filters.map((item) => (
+            <Chip key={item} label={item} selected={item === activeFilter} onPress={() => setFilter(item)} />
+          ))}
+        </View>
+      ) : (
+        // Con una veintena de temas, un chip por fila ocuparía media pantalla: se desplazan de lado.
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={styles.filtersScrollView}
+          contentContainerStyle={styles.filtersScroll}
+          accessibilityLabel="Filtrar por tema"
+        >
+          {filters.map((item) => (
+            <Chip key={item} label={item} selected={item === activeFilter} onPress={() => setFilter(item)} />
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 
   const empty = (
-    <EmptyState icon="search" title="Sin resultados" message="Prueba con otra palabra o quita el filtro." />
+    <EmptyState
+      icon="search"
+      title="Sin resultados"
+      message="Prueba con otra palabra o quita el filtro."
+      actionLabel={query || activeFilter !== ALL_THEMES ? 'Ver todo' : undefined}
+      onAction={clearSearch}
+    />
   );
 
   const listProps = {
@@ -221,6 +282,8 @@ export default function DictionaryTabScreen() {
     contentContainerStyle: styles.listContent,
     showsVerticalScrollIndicator: false,
     keyboardShouldPersistTaps: 'handled',
+    // El tema queda fijo arriba mientras se recorre: se sabe siempre dónde se está.
+    stickySectionHeadersEnabled: true,
     // Solo se monta/decodifica lo visible (+colchón): con fotos reales de
     // ~300KB cada una, esto evita el jank al hacer scroll.
     initialNumToRender: 8,
@@ -232,21 +295,21 @@ export default function DictionaryTabScreen() {
   return (
     <View style={styles.container}>
       {mode === 'deletreo' ? (
-        <FlatList
+        <SectionList
           key="grid"
-          data={dictionaryItems}
-          keyExtractor={(item) => `${item.letter}-${item.sign}`}
-          numColumns={2}
-          columnWrapperStyle={styles.gridRow}
-          renderItem={renderDictionaryItem}
+          sections={spellingSections}
+          keyExtractor={(row) => row.map((entry) => `${entry.letter}-${entry.sign}`).join('|')}
+          renderItem={renderDictionaryRow}
+          renderSectionHeader={renderSectionHeader}
           {...listProps}
         />
       ) : (
-        <FlatList
+        <SectionList
           key="list"
-          data={signItems}
+          sections={signSections}
           keyExtractor={(item) => item.word}
           renderItem={renderSignItem}
+          renderSectionHeader={renderSectionHeader}
           {...listProps}
         />
       )}
@@ -262,8 +325,23 @@ function createStyles(theme) {
     container: { flex: 1 },
     header: { gap: spacing.md, paddingBottom: spacing.md },
     listContent: { paddingBottom: spacing.md },
+    // El ScrollView mide lo que el chip (36 px) y en Android recorta su hitSlop:
+    // el relleno vertical devuelve el área táctil a 44 px y el margen negativo
+    // mantiene el ritmo del encabezado.
+    filtersScrollView: { marginVertical: -spacing.xs },
+    filtersScroll: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.md, paddingVertical: spacing.xs },
     filtersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-    gridRow: { justifyContent: 'space-between' },
+    gridRow: { flexDirection: 'row', justifyContent: 'space-between' },
+    sectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.sm,
+      // Fijo arriba: tapa lo que pasa por debajo con el mismo fondo de la pantalla.
+      backgroundColor: theme.colors.background,
+    },
     gridCard: { width: '48.5%', marginBottom: spacing.sm + 2 },
     listCard: { marginBottom: spacing.sm + 2 },
     cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },

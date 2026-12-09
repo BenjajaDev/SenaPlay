@@ -1,10 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Gesti, el loro tricahue de SeñaPlay. Pose: saluda (ojos cerrados para el parpadeo).
-     Lienzo 512x512, pies sobre y=460. Colores de la paleta en docs/mascota/README.md. -->
+<!-- Gesti, el loro tricahue de SeñaPlay. Pose: saluda (parpadeo).
+     GENERADO por scripts/mascota/componer.mjs: no lo edites a mano.
+     Lienzo 512x512, pies sobre y=460. Colores: mascotColors (docs/mascota/README.md). -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <clipPath id="cuerpo"><path d="M256,66 C345,66 398,128 402,205 C406,265 420,330 400,385 C385,428 330,448 256,448 C182,448 127,428 112,385 C92,330 106,265 110,205 C114,128 167,66 256,66 Z"/></clipPath>
-    <!-- Halo blanco de 4 px (2 px a escala 256) para que se lea sobre fondos oscuros -->
+    <radialGradient id="gCuerpo" cx="0.32" cy="0.22" r="0.95"><stop offset="0" stop-color="#8A9C42"/><stop offset="0.5" stop-color="#6E7F2E"/><stop offset="1" stop-color="#55641F"/></radialGradient>
+    <radialGradient id="gCabeza" cx="0.3" cy="0.2" r="0.95"><stop offset="0" stop-color="#8A9C42"/><stop offset="0.5" stop-color="#6E7F2E"/><stop offset="1" stop-color="#55641F"/></radialGradient>
+    <radialGradient id="gVientre" cx="0.35" cy="0.25" r="0.9"><stop offset="0" stop-color="#F8DE7A"/><stop offset="0.55" stop-color="#F2C230"/><stop offset="1" stop-color="#D9961C"/></radialGradient>
+    <radialGradient id="gRojo" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="#E0596A"/><stop offset="0.6" stop-color="#C8323C"/><stop offset="1" stop-color="#8E1F2E"/></radialGradient>
+    <linearGradient id="gAla" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5E97D4"/><stop offset="0.5" stop-color="#2F6FB5"/><stop offset="1" stop-color="#193F73"/></linearGradient>
+    <linearGradient id="gDedo" x1="0" y1="1" x2="0.3" y2="0"><stop offset="0" stop-color="#2F6FB5"/><stop offset="0.6" stop-color="#2F6FB5"/><stop offset="1" stop-color="#5E97D4"/></linearGradient>
+    <linearGradient id="gPico" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#F6F2E8"/><stop offset="0.55" stop-color="#DAD2C0"/><stop offset="1" stop-color="#B9B0A0"/></linearGradient>
+    <linearGradient id="gPata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9B0A0"/><stop offset="1" stop-color="#6F6759"/></linearGradient>
+    <linearGradient id="gBufanda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B450CF"/><stop offset="0.5" stop-color="#8F1EAE"/><stop offset="1" stop-color="#6E1789"/></linearGradient>
+    <radialGradient id="gAnillo" cx="0.5" cy="0.5" r="0.5"><stop offset="0.75" stop-color="#F5F0DF" stop-opacity="0.6"/><stop offset="1" stop-color="#F5F0DF" stop-opacity="0.25"/></radialGradient>
+    <radialGradient id="gEsclera" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.7" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9DFE6"/></radialGradient>
+    <radialGradient id="gIris" cx="0.5" cy="0.78" r="0.8"><stop offset="0" stop-color="#C98B2E"/><stop offset="0.55" stop-color="#4A2A14"/><stop offset="1" stop-color="#1B120C"/></radialGradient>
+    <linearGradient id="gPalpebra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33400F" stop-opacity="0.45"/><stop offset="1" stop-color="#33400F" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gMejilla" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#F0627A" stop-opacity="0.85"/><stop offset="0.6" stop-color="#F0627A" stop-opacity="0.4"/><stop offset="1" stop-color="#F0627A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gSuelo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2B1733" stop-opacity="0.34"/><stop offset="1" stop-color="#2B1733" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gOclusion" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#33400F" stop-opacity="0.5"/><stop offset="1" stop-color="#33400F" stop-opacity="0"/></radialGradient>
+    <clipPath id="cuerpo"><path d="M256,240 C346,240 382,300 385,365 C387,420 340,452 256,452 C172,452 125,420 127,365 C130,300 166,240 256,240 Z"/></clipPath>
+    <!-- Halo blanco de 4 px (estilo sticker) para que se lea sobre fondos oscuros -->
     <filter id="halo" x="-5%" y="-5%" width="110%" height="110%">
       <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="grueso"/>
       <feFlood flood-color="#FFFFFF"/>
@@ -12,84 +29,82 @@
       <feMerge><feMergeNode in="blanco"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-
+  <!-- Sombra de contacto (fuera del halo) -->
+  <ellipse cx="256" cy="466" rx="128" ry="15" fill="url(#gSuelo)"/>
   <g id="gesti" filter="url(#halo)" stroke-linejoin="round" stroke-linecap="round">
-    <!-- Cola corta (detrás del cuerpo) -->
-    <g id="cola" fill="#2F6FB5" stroke="#2A2A2A" stroke-width="6">
-      <ellipse cx="226" cy="450" rx="19" ry="30" transform="rotate(14 226 450)"/>
-      <ellipse cx="286" cy="450" rx="19" ry="30" transform="rotate(-14 286 450)"/>
-      <ellipse cx="256" cy="452" rx="19" ry="32"/>
+    <g id="cola" fill="url(#gAla)" stroke="#193F73" stroke-width="4"><ellipse cx="224" cy="452" rx="19" ry="29" transform="rotate(15 224 452)"/><ellipse cx="288" cy="452" rx="19" ry="29" transform="rotate(-15 288 452)"/><ellipse cx="256" cy="452" rx="19" ry="33" transform="rotate(0 256 452)"/></g>
+    <g id="cuerpo">
+    <path d="M256,240 C346,240 382,300 385,365 C387,420 340,452 256,452 C172,452 125,420 127,365 C130,300 166,240 256,240 Z" fill="url(#gCuerpo)"/>
+    <g clip-path="url(#cuerpo)">
+      <ellipse cx="256" cy="392" rx="84" ry="62" fill="url(#gVientre)"/>
+      <ellipse cx="256" cy="420" rx="44" ry="28" fill="url(#gRojo)"/>
+      <g fill="none" stroke="#D9961C" stroke-width="3" stroke-linecap="round" opacity="0.4"><path d="M207,366 Q218,375 229,366"/><path d="M245,360 Q256,369 267,360"/><path d="M283,366 Q294,375 305,366"/><path d="M225,392 Q236,401 247,392"/><path d="M265,392 Q276,401 287,392"/></g>
+      <ellipse cx="170" cy="330" rx="16" ry="48" fill="#8A9C42" opacity="0.4" transform="rotate(6 170 330)"/>
+      <!-- Sombra de oclusión: la cabeza da sombra sobre el cuerpo -->
+      <ellipse cx="256" cy="290" rx="130" ry="34" fill="url(#gOclusion)"/>
+      <!-- Luz de borde (rim light) abajo a la derecha -->
+      <path d="M366,330 C376,380 350,428 296,447" fill="none" stroke="#8A9C42" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
     </g>
-
-    <!-- Patas -->
-    <g id="patas" fill="#B9B0A0" stroke="#2A2A2A" stroke-width="6">
-      <g id="pata-izq"><circle cx="186" cy="456" r="11"/><circle cx="206" cy="460" r="11"/><circle cx="226" cy="456" r="11"/><ellipse cx="206" cy="446" rx="30" ry="12"/></g>
-      <g id="pata-der"><circle cx="286" cy="456" r="11"/><circle cx="306" cy="460" r="11"/><circle cx="326" cy="456" r="11"/><ellipse cx="306" cy="446" rx="30" ry="12"/></g>
+    <path d="M256,240 C346,240 382,300 385,365 C387,420 340,452 256,452 C172,452 125,420 127,365 C130,300 166,240 256,240 Z" fill="none" stroke="#33400F" stroke-width="4.5" stroke-linejoin="round"/>
+  </g>
+    <g id="patas" fill="url(#gPata)" stroke="#6F6759" stroke-width="3"><g><ellipse cx="206" cy="446" rx="30" ry="11"/><circle cx="186" cy="453" r="9"/><circle cx="206" cy="456" r="9"/><circle cx="226" cy="453" r="9"/></g><g><ellipse cx="306" cy="446" rx="30" ry="11"/><circle cx="286" cy="453" r="9"/><circle cx="306" cy="456" r="9"/><circle cx="326" cy="453" r="9"/></g></g>
+    <g id="bufanda" stroke="#52106A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M148,282 Q256,330 364,282 L368,312 Q256,362 144,312 Z" fill="url(#gBufanda)"/>
+    <path d="M168,300 Q256,344 346,300" fill="none" stroke="#B450CF" stroke-width="4" opacity="0.7"/>
+    <path d="M196,318 Q256,342 316,318" fill="none" stroke="#52106A" stroke-width="3" opacity="0.45"/>
+  </g>
+    <g id="cabeza" transform="rotate(6 256 282)">
+    <!-- Penacho de tres plumas -->
+    <g fill="url(#gCuerpo)" stroke="#33400F" stroke-width="3.5">
+      <path d="M262,66 Q236,36 252,18 Q272,34 276,68 Z"/>
+      <path d="M278,64 Q272,30 296,20 Q304,42 292,68 Z"/>
+      <path d="M244,68 Q214,48 218,28 Q240,36 254,68 Z"/>
     </g>
-
-    <!-- Cuerpo y cabeza en una sola forma -->
-    <path d="M256,66 C345,66 398,128 402,205 C406,265 420,330 400,385 C385,428 330,448 256,448 C182,448 127,428 112,385 C92,330 106,265 110,205 C114,128 167,66 256,66 Z" fill="#6E7F2E"/>
-    <g id="relieve" clip-path="url(#cuerpo)">
-      <ellipse cx="190" cy="104" rx="62" ry="24" transform="rotate(-18 190 104)" fill="#8A9C42"/>
-      <ellipse cx="146" cy="300" rx="22" ry="54" fill="#8A9C42" opacity="0.55"/>
-      <ellipse cx="256" cy="372" rx="98" ry="78" fill="#F2C230"/>
-      <ellipse cx="256" cy="402" rx="58" ry="40" fill="#C8323C"/>
-      <!-- Bufanda -->
-      <path d="M96,262 Q256,336 416,262 L416,304 Q256,382 96,304 Z" fill="#8F1EAE" stroke="#2A2A2A" stroke-width="5"/>
-      <path d="M130,290 Q256,350 382,290" fill="none" stroke="#6E1789" stroke-width="5" opacity="0.8"/>
-    </g>
-    <path d="M256,66 C345,66 398,128 402,205 C406,265 420,330 400,385 C385,428 330,448 256,448 C182,448 127,428 112,385 C92,330 106,265 110,205 C114,128 167,66 256,66 Z" fill="none" stroke="#2A2A2A" stroke-width="6"/>
-
-    <!-- Nudo y colas de la bufanda -->
-    <g id="nudo" fill="#8F1EAE" stroke="#2A2A2A" stroke-width="5">
-      <path d="M312,330 L296,402 Q314,412 330,398 L340,338 Z"/>
-      <path d="M338,326 L358,394 Q376,398 384,382 L362,318 Z"/>
-      <circle cx="334" cy="320" r="26"/>
-    </g>
-    <path d="M326,310 Q336,306 344,314" fill="none" stroke="#6E1789" stroke-width="5"/>
-
-    <!-- Mejillas -->
-    <ellipse cx="146" cy="222" rx="22" ry="13" fill="#C8323C" opacity="0.3"/>
-    <ellipse cx="366" cy="222" rx="22" ry="13" fill="#C8323C" opacity="0.3"/>
-
-    <!-- Ojos con anillo blanco -->
-    <g id="ojos">
-      <circle cx="190" cy="172" r="46" fill="#FFFFFF" stroke="#2A2A2A" stroke-width="5"/>
-      <path d="M166,182 Q190,152 214,182" fill="none" stroke="#2A2A2A" stroke-width="7" stroke-linecap="round"/>
-      <circle cx="322" cy="172" r="46" fill="#FFFFFF" stroke="#2A2A2A" stroke-width="5"/>
-      <path d="M298,182 Q322,152 346,182" fill="none" stroke="#2A2A2A" stroke-width="7" stroke-linecap="round"/>
-    </g>
-
-    <!-- Pico pequeño y curvo -->
-    <g id="pico" stroke="#2A2A2A" stroke-width="5">
-      <path d="M226,194 Q256,170 286,194 Q294,234 266,256 Q256,264 248,250 Q226,230 226,194 Z" fill="#E4DED0"/>
-      <path d="M242,196 Q256,186 270,196" fill="none" stroke="#FFFFFF" stroke-width="5"/>
-    </g>
-
-    <!-- Alas -->
-    <g id="alas">
-    <g transform="translate(128 270) rotate(14) scale(0.88)">
-      <g fill="#2F6FB5" stroke="#2A2A2A" stroke-width="6" stroke-linejoin="round">
-        <circle cx="-25" cy="104" r="15"/>
-        <circle cx="0" cy="113" r="16"/>
-        <circle cx="25" cy="104" r="15"/>
-        <path d="M-16,0 C-40,22 -46,70 -38,98 Q0,120 38,98 C46,70 40,22 16,0 Q0,-10 -16,0 Z"/>
-      </g>
-      <path d="M-18,14 C-30,36 -33,64 -29,84 Q-20,72 -17,52 Z" fill="#5E97D4"/>
-    </g>
-    <g transform="translate(384 266) rotate(-148) scale(0.88)">
-      <g fill="#2F6FB5" stroke="#2A2A2A" stroke-width="6" stroke-linejoin="round">
-        <circle cx="-25" cy="104" r="15"/>
-        <circle cx="0" cy="113" r="16"/>
-        <circle cx="25" cy="104" r="15"/>
-        <path d="M-16,0 C-40,22 -46,70 -38,98 Q0,120 38,98 C46,70 40,22 16,0 Q0,-10 -16,0 Z"/>
-      </g>
-      <path d="M-18,14 C-30,36 -33,64 -29,84 Q-20,72 -17,52 Z" fill="#5E97D4"/>
-    </g>
-    </g>
-    <g fill="none" stroke="#2A2A2A" stroke-width="6" stroke-linecap="round">
-      <path d="M474,128 Q494,146 488,174"/>
-      <path d="M452,98 Q486,108 500,134"/>
-    </g>
+    <ellipse cx="256" cy="168" rx="134" ry="116" fill="url(#gCabeza)"/>
+    <!-- Luz de borde sutil abajo a la derecha -->
+    <path d="M372,214 A134,116 0 0 1 306,272" fill="none" stroke="#8A9C42" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+    <ellipse cx="256" cy="168" rx="134" ry="116" fill="none" stroke="#33400F" stroke-width="4.5"/>
+    <!-- Brillo especular en la coronilla -->
+    <ellipse cx="204" cy="86" rx="42" ry="13" transform="rotate(-20 204 86)" fill="#FFFFFF" opacity="0.38"/>
+    <circle cx="254" cy="73" r="5" fill="#FFFFFF" opacity="0.5"/>
+    <g id="mejillas"><ellipse cx="168" cy="238" rx="25" ry="16" fill="url(#gMejilla)"/><ellipse cx="344" cy="238" rx="25" ry="16" fill="url(#gMejilla)"/></g>
+    <g id="ojos"><ellipse cx="190" cy="178" rx="43" ry="49" fill="url(#gAnillo)"/><ellipse cx="322" cy="178" rx="43" ry="49" fill="url(#gAnillo)"/><g class="ojo-cerrado" fill="none" stroke="#33400F" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M162,186 Q190,152 218,186" stroke-width="8"/>
+    <path d="M162,186 L152,179" stroke-width="5"/>
+  </g><g class="ojo-cerrado" fill="none" stroke="#33400F" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M294,186 Q322,152 350,186" stroke-width="8"/>
+    <path d="M350,186 L360,179" stroke-width="5"/>
+  </g></g>
+    <g id="cejas" fill="none" stroke="#33400F" stroke-width="6" stroke-linecap="round"><path d="M168,119 Q190,107 212,117" transform="rotate(-8 190 114)"/><path d="M300,115 Q322,101 344,113" transform="rotate(8 322 110)"/></g>
+    <g id="pico">
+    <path d="M228,238 Q256,230 284,238 Q292,282 256,290 Q220,282 228,238 Z" fill="url(#gPico)" stroke="#7A7160" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M238,242 Q256,235 274,242 Q277,274 256,280 Q235,274 238,242 Z" fill="#8A2A3A"/>
+    <ellipse cx="256" cy="270" rx="13" ry="7.5" fill="#F27C92"/>
+    <path d="M232,202 Q256,180 280,202 Q290,226 274,242 Q256,252 238,242 Q222,226 232,202 Z" fill="url(#gPico)" stroke="#7A7160" stroke-width="4.5" stroke-linejoin="round"/><path d="M238,198 Q256,188 274,198" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  </g>
+    <g id="nudo" stroke="#52106A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M314,326 L303,384 Q319,393 332,381 L338,334 Z" fill="url(#gBufanda)"/>
+    <path d="M334,330 L352,382 Q367,386 373,372 L357,322 Z" fill="url(#gBufanda)"/>
+    <circle cx="334" cy="322" r="20" fill="url(#gBufanda)"/>
+    <path d="M324,314 Q334,308 344,314" fill="none" stroke="#B450CF" stroke-width="4" opacity="0.8"/>
+    <path d="M318,334 Q334,342 350,334" fill="none" stroke="#52106A" stroke-width="3" opacity="0.5"/>
+  </g>
+    <g id="alas"><g class="ala" transform="translate(154 322) rotate(198) scale(0.82)">
+    <rect x="-9.5" y="-20" width="19" height="34" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-21 -86) rotate(-7)"/><rect x="-9.5" y="-25" width="19" height="39" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-7 -86) rotate(-2)"/><rect x="-9.5" y="-25" width="19" height="39" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(7 -86) rotate(2)"/><rect x="-9.5" y="-20" width="19" height="34" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(21 -86) rotate(7)"/>
+    <path d="M-26,4 C-37,-22 -33,-62 -25,-88 Q0,-99 25,-88 C33,-62 37,-22 26,4 Q0,16 -26,4 Z" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M-14,-10 C-18,-34 -16,-58 -12,-76" fill="none" stroke="#193F73" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+    <path d="M10,-6 C14,-30 14,-54 11,-72" fill="none" stroke="#193F73" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
+    <ellipse cx="-17" cy="-48" rx="4.5" ry="22" fill="#FFFFFF" opacity="0.28" transform="rotate(3 -17 -48)"/>
+    <path d="M-4,-12 L-4,-4" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-21 -86) rotate(-7)"/><path d="M-4,-17 L-4,-9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-7 -86) rotate(-2)"/><path d="M-4,-17 L-4,-9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(7 -86) rotate(2)"/><path d="M-4,-12 L-4,-4" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(21 -86) rotate(7)"/>
+  </g><g class="ala" transform="translate(372 322) rotate(20) scale(0.98)">
+    <rect x="-9.5" y="-34" width="19" height="48" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-21 -86) rotate(-28)"/><rect x="-9.5" y="-41" width="19" height="55" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(-7 -86) rotate(-9)"/><rect x="-9.5" y="-41" width="19" height="55" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(7 -86) rotate(9)"/><rect x="-9.5" y="-34" width="19" height="48" rx="9.5" fill="url(#gDedo)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round" transform="translate(21 -86) rotate(28)"/>
+    <path d="M-26,4 C-37,-22 -33,-62 -25,-88 Q0,-99 25,-88 C33,-62 37,-22 26,4 Q0,16 -26,4 Z" fill="url(#gAla)" stroke="#193F73" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M-14,-10 C-18,-34 -16,-58 -12,-76" fill="none" stroke="#193F73" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+    <path d="M10,-6 C14,-30 14,-54 11,-72" fill="none" stroke="#193F73" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
+    <ellipse cx="-17" cy="-48" rx="4.5" ry="22" fill="#FFFFFF" opacity="0.28" transform="rotate(3 -17 -48)"/>
+    <path d="M-4,-26 L-4,-18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-21 -86) rotate(-28)"/><path d="M-4,-33 L-4,-25" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(-7 -86) rotate(-9)"/><path d="M-4,-33 L-4,-25" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(7 -86) rotate(9)"/><path d="M-4,-26 L-4,-18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(21 -86) rotate(28)"/>
+  </g></g>
+    <g id="efectos"><path d="M452,178 Q474,214 456,252" fill="none" stroke="#F2C230" stroke-width="7" stroke-linecap="round"/><path d="M470,160 Q502,214 474,268" fill="none" stroke="#F2C230" stroke-width="6" stroke-linecap="round"/><path d="M436,150 Q446,134 462,130" fill="none" stroke="#F2C230" stroke-width="6" stroke-linecap="round"/></g>
   </g>
 </svg>

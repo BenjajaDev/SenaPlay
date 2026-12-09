@@ -12,11 +12,11 @@
 
 ### Flujo para actualizar el arte
 
-1. **Descargar de Canva** las cuatro poses (PNG o JPG, fondo blanco, cualquier tamaño; lo ideal ≥ 1000 px) y nombrarlas `saluda`, `senala`, `celebra` y `piensa` en una carpeta.
+1. **Descargar de Canva** las cuatro poses (PNG o JPG, fondo blanco, cualquier tamaño; lo ideal ≥ 1000 px) y nombrarlas `saluda`, `senala`, `celebra` y `piensa` en una carpeta. Los originales vigentes (1264 × 1264) están en el diseño de Canva «Gesti export temporal (SeñaPlay)», una página por pose en ese orden: se exporta como PNG y se renombra.
 2. **Procesar** (Python 3; `pip install pillow numpy scipy`, no son dependencias del proyecto):
 
    ```bash
-   python3 scripts/mascota/procesar_ilustrada.py <carpeta> --hoja /tmp/hoja.png
+   python3 scripts/mascota/procesar_ilustrada.py <carpeta> --bufanda violeta --borde violeta-blanco --puntas dorado --hoja /tmp/hoja.png
    ```
 
    El script quita el fondo blanco por inundación desde los bordes (los blancos interiores, como ojos y brillos, se conservan; el borde queda con alfa suave y sin halo), normaliza el encuadre entre poses, escribe los PNG optimizados y `assets/mascota/gesti_meta.json`. Imprime el peso de cada archivo (meta: @3x ≤ 190 KB).
